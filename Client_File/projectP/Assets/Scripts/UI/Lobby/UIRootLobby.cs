@@ -16,6 +16,8 @@ public class UIRootLobby : UIWndBase
     // 오른쪽 열(세로 탭 + 창고 패널 + 층 이동 목록). 메뉴 버튼(창고/상점가/직원/배치/도감/업그레이드)은 모두 여기로 옮겼다(로비 UX 개편).
     [Header("Side Panel")]
     [SerializeField] private UILobbySidePanel mSidePanel;
+    // 배치 화면 아래 가구 카드 트레이(배치 모드일 때만 보인다). 오른쪽 '선택 가구' 패널의 [보관함]이 참조한다.
+    [SerializeField] private UIPlacementTray mPlacementTray;
 
     public override eUIType GetUIType() => eUIType.RootLobby;
 
@@ -48,6 +50,10 @@ public class UIRootLobby : UIWndBase
         // G키 그리드 오버레이 표시(지금 보고 있는 층 영역에만). 층 영역이 모두 등록된 뒤라 여기서 초기화한다.
         if (GetComponent<PlacementGridOverlay>() == null)
             gameObject.AddComponent<PlacementGridOverlay>().Init();
+
+        // 트레이가 배치 모드 구독을 먼저 걸어야 사이드 패널이 배치 모드를 켜고 끌 때 함께 열리고 닫힌다.
+        if (mPlacementTray != null)
+            mPlacementTray.Init();
 
         if (mSidePanel != null)
             mSidePanel.Init(mFloorCamera);

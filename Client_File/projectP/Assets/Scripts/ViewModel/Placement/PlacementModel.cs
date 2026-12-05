@@ -23,6 +23,45 @@ public class PlacedFurnitureRecord
     public bool FlipX;
     // 층 기본 배치(FloorPresetData)의 고정 가구. 옮기기/철거 불가, 보유·배치 수에 안 잡히고 가구 리셋에도 남는다.
     public bool Fixed;
+
+    public PlacedFurnitureRecord Clone() => (PlacedFurnitureRecord)MemberwiseClone();
+}
+
+// 배치 화면 '선택 가구' — 들고 있는 가구, 또는 방금 놓거나 옮긴 가구. PlacementId<0 = 아직 놓지 않은(새로 꺼낸) 가구.
+public readonly struct SelectedFurniture
+{
+    public static readonly SelectedFurniture None = new SelectedFurniture(0, false, -1);
+
+    public readonly int Tid;
+    public readonly bool IsSub;
+    public readonly int PlacementId;
+
+    public SelectedFurniture(int tid, bool isSub, int placementId)
+    {
+        Tid = tid;
+        IsSub = isSub;
+        PlacementId = placementId;
+    }
+
+    public bool IsValid => Tid > 0;
+}
+
+// 배치 화면 [되돌리기] 한 번에 되돌릴 작업 묶음(놓기 1번, 철거 1번, 드래그 칠하기 1번 등).
+public class PlacementUndoEntry
+{
+    // 새로 놓은 배치 id(되돌리면 치운다).
+    public readonly List<int> AddedIds = new List<int>();
+    // 치운 배치(되돌리면 같은 id·칸에 다시 놓는다). 값은 치우기 직전 기록의 복사본.
+    public readonly List<KeyValuePair<int, PlacedFurnitureRecord>> RemovedRecords = new List<KeyValuePair<int, PlacedFurnitureRecord>>();
+    // 옮긴 배치(되돌리면 원래 칸·방향으로). 값은 옮기기 직전 기록의 복사본.
+    public readonly List<KeyValuePair<int, PlacedFurnitureRecord>> MovedFrom = new List<KeyValuePair<int, PlacedFurnitureRecord>>();
+    // 바뀐 바닥 칸의 바뀌기 전 Tid(0 = 비어 있었음). 한 묶음 안에서 처음 바뀐 값만 남긴다.
+    public readonly Dictionary<(int floor, Vector2Int cell), int> FloorTilesBefore = new Dictionary<(int floor, Vector2Int cell), int>();
+    // 이 작업으로 골드를 내고 산 가구(되돌리면 보유 -1, 골드 환불).
+    public readonly List<(int tid, bool isSub, long price)> Purchases = new List<(int tid, bool isSub, long price)>();
+
+    public bool IsEmpty => AddedIds.Count == 0 && RemovedRecords.Count == 0 && MovedFrom.Count == 0
+        && FloorTilesBefore.Count == 0 && Purchases.Count == 0;
 }
 
 public partial class PlacementModel : IModelBase
@@ -80,6 +119,21 @@ public partial class PlacementModel : IModelBase
     // (IsSub, Tid) -> 아트 설정(CSV VisualPath로 로드). 로드 실패(null)도 기록해 경고를 한 번만 남긴다.
     private readonly Dictionary<(bool isSub, int tid), FurnitureVisualData> mDicVisual = new();
 
+    // 배치 화면 '선택 가구'(오른쪽 패널, 트레이 카드 체크 표시).
+    public IReadOnlyReactiveProperty<SelectedFurniture> Selected => mSelected;
+    private readonly ReactiveProperty<SelectedFurniture> mSelected = new ReactiveProperty<SelectedFurniture>(SelectedFurniture.None);
+
+    // [되돌리기] 기록. 배치 모드를 켜고 끌 때와 배치 초기화 때 비운다.
+    public IReadOnlyReactiveProperty<bool> IsUndoAvailable => mIsUndoAvailable;
+    private readonly ReactiveProperty<bool> mIsUndoAvailable = new ReactiveProperty<bool>(false);
+    private readonly List<PlacementUndoEntry> mUndoStack = new List<PlacementUndoEntry>();
+    // 드래그 칠하기·지우기처럼 여러 프레임에 걸친 작업을 한 번에 되돌리도록 모으는 중인 묶음(CloseUndoGroup에서 쌓는다).
+    private PlacementUndoEntry mOpenUndoGroup;
+    // 들고 있는 새 가구를 꺼낼 때 골드로 산 값(놓기를 되돌리면 환불). 0 = 보관품을 꺼냄.
+    private long mHoldingPurchasePrice;
+    // 이미 놓인 가구를 집었을 때 집기 전 기록(놓기 확정 시 옮기기 되돌리기 기록으로 쓴다).
+    private PlacedFurnitureRecord mHoldingMoveBefore;
+
     public void Init() { }
 
     public void Dispose()
@@ -91,6 +145,11 @@ public partial class PlacementModel : IModelBase
         mIsGridOverlayOn.Dispose();
         mPlacedLayoutChanged.Dispose();
         mInventoryVersion.Dispose();
+        mSelected.Dispose();
+        mIsUndoAvailable.Dispose();
+        mUndoStack.Clear();
+        mOpenUndoGroup = null;
+        mHoldingMoveBefore = null;
         mDicPlacedFurniture.Clear();
         mFloorTiles.Clear();
         mOwnedFurniture.Clear();

@@ -13,5 +13,6 @@ namespace CTable
         public int UnlockOrder;
         public long UnlockCost;
         public string Desc;
+        public int MaxPlacement;
     }
 }

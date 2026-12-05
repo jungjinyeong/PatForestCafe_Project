@@ -271,6 +271,8 @@ public class PlacementInputController : MonoBehaviour
         else
         {
             mIsDemolishDragTiles = false;
+            // 버튼을 떼면 드래그로 지운 바닥 칸을 되돌리기 한 번으로 묶는다.
+            placement.CloseUndoGroup();
         }
 
         // 바닥 칸을 지우며 드래그하는 동안에는 지나가는 가구를 표시하지 않는다(지워지는 건 바닥뿐).
@@ -379,11 +381,14 @@ public class PlacementInputController : MonoBehaviour
         else if (mBulkMode == eBulkMode.Rect && mPlace.WasReleasedThisFrame())
         {
             placement.PlaceBulk(FilterToFootprintGrid(GetRectCells(mBulkStartCell, cell), placement.PlacingFootprint));
+            placement.CloseUndoGroup();
             mBulkMode = eBulkMode.None;
         }
         else if (!mPlace.IsPressed())
         {
             mBulkMode = eBulkMode.None;
+            // 버튼을 떼면 드래그로 칠한 칸을 되돌리기 한 번으로 묶는다.
+            placement.CloseUndoGroup();
         }
     }
 

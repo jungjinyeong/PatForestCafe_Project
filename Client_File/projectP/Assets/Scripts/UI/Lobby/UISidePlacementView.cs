@@ -1,83 +1,108 @@
 using UniRx;
 using UnityEngine;
+using UnityEngine.UI;
+using TMPro;
 using Extension;
 
 // 로비 오른쪽 패널의 가구 배치 화면(UI_Root_Lobby/Sidebar/TabArea/ContentSlot/PlacementView). 오른쪽 세로 탭 [가구 배치]가 켠다.
 // 이 화면이 보이는 동안이 배치 모드(PlacementModel.IsEditMode)다 — 켜고 끄는 건 UILobbySidePanel이 맡는다.
-// 카테고리 탭(2줄) + 가구 목록(줄 전체가 버튼) + [모두 회수] / [완료]. 구매/스폰/리셋 로직은 PlacementModel+Ctrl에 있다(예전 UIPopupFurnitureList와 같다).
+// 배치 화면 개편(12-06): 가구 목록은 아래 트레이(UIPlacementTray), 버튼 줄은 위(UIPlacementActionBar)로 옮겼고,
+// 여기는 [창고 1][창고 2][+](모양만, 준비 중) + '선택 가구'(그림·이름·크기·사용 장소·보유) + [회수] [보관함]이다.
 // UILobbySidePanel.Init()에서 Init()을 호출한다.
 public class UISidePlacementView : MonoBehaviour
 {
-    [SerializeField] private UIScrollEx mScrollEx;
-    [Tooltip("목록 줄 템플릿(UIScrollFurniture). 스크롤 Content 안에 꺼 둔다.")]
-    [SerializeField] private GameObject mRowTemplate;
-    [SerializeField] private UIFurnitureCategoryTabs mCategoryTabs;
-    [SerializeField] private UIButtonEx mBtnReset;
-    [SerializeField] private UIButtonEx mBtnDone;
+    [Header("Storage Tabs (준비 중)")]
+    [SerializeField] private UIButtonEx[] mStorageTabButtons;
+
+    [Header("Selected Furniture")]
+    [SerializeField] private GameObject mSelectedRoot;
+    [Tooltip("선택한 가구가 없을 때 안내")]
+    [SerializeField] private GameObject mEmptyRoot;
+    [SerializeField] private Image mIcon;
+    [SerializeField] private TextMeshProUGUI mTextName;
+    [SerializeField] private TextMeshProUGUI mTextSize;
+    [SerializeField] private TextMeshProUGUI mTextPlace;
+    [SerializeField] private TextMeshProUGUI mTextOwned;
+
+    [Header("Buttons")]
+    [SerializeField] private UIButtonEx mBtnRetrieve;
+    [SerializeField] private UIButtonEx mBtnStorage;
+    [Tooltip("보관함 보기가 켜져 있을 때 표시(선택)")]
+    [SerializeField] private GameObject mStorageOnMark;
+    [Tooltip("아래 트레이 — [보관함]이 보관 중인 가구만 보기를 켜고 끈다")]
+    [SerializeField] private UIPlacementTray mTray;
 
     private bool mIsInitialized;
-
-    private void OnEnable()
-    {
-        // 열 때마다 [전체] 탭, 목록 처음부터.
-        if (mIsInitialized)
-            SelectAll();
-    }
 
     public void Init()
     {
         if (mIsInitialized) return;
         mIsInitialized = true;
 
-        mScrollEx.Init(mRowTemplate);
-        mScrollEx.SetOnSelect(OnClickAdd);
+        if (mStorageTabButtons != null)
+        {
+            foreach (var button in mStorageTabButtons)
+            {
+                if (button != null)
+                    button.OnSubscribeOnClick(OpenStorageComingSoon).AddTo(this);
+            }
+        }
 
-        if (mCategoryTabs != null)
-            mCategoryTabs.Init(_ => RefreshList(true));
+        var placement = GameInstance.Model.Placement;
+        if (mBtnRetrieve != null)
+            mBtnRetrieve.OnSubscribeOnClick(() => placement.RetrieveSelected()).AddTo(this);
+        if (mBtnStorage != null)
+            mBtnStorage.OnSubscribeOnClick(OnClickStorage).AddTo(this);
 
-        if (mBtnReset != null)
-            mBtnReset.OnSubscribeOnClick(OnClickReset).AddTo(this);
-        if (mBtnDone != null)
-            mBtnDone.OnSubscribeOnClick(() => GameInstance.Model.Placement.SetEditMode(false)).AddTo(this);
-
-        // 구매·배치·리셋으로 보관 수가 바뀌면 가격/보관 표시를 다시 그린다(스크롤 위치 유지).
-        GameInstance.Model.Placement.InventoryVersion
-            .Skip(1)
-            .Where(_ => gameObject.activeInHierarchy)
-            .Subscribe(_ => RefreshList(false))
+        placement.Selected.AsUnitObservable()
+            .Merge(placement.InventoryVersion.AsUnitObservable())
+            .Merge(placement.IsPlacing.AsUnitObservable())
+            .Subscribe(_ => RefreshSelected())
             .AddTo(this);
 
-        if (isActiveAndEnabled)
-            SelectAll();
+        if (mTray != null && mStorageOnMark != null)
+        {
+            mTray.IsStoredOnly
+                .Subscribe(isOn => mStorageOnMark.SetActive(isOn))
+                .AddTo(this);
+        }
     }
 
-    private void SelectAll()
+    private void RefreshSelected()
     {
-        if (mCategoryTabs != null)
-            mCategoryTabs.Select(CTable.eFurnitureCategory.All);
-        else
-            RefreshList(true);
-    }
+        var selected = GameInstance.Model.Placement.Selected.Value;
+        var data = selected.IsValid ? GameInstance.Model.Placement.GetFurnitureData(selected.Tid, selected.IsSub) : null;
 
-    private void RefreshList(bool scrollToTop)
-    {
-        var category = mCategoryTabs != null ? mCategoryTabs.Selected : CTable.eFurnitureCategory.All;
-        mScrollEx.SetData(GameInstance.Model.Placement.BuildFurnitureShopData(category));
-        if (scrollToTop)
-            mScrollEx.ScrollToTop();
-    }
+        if (mSelectedRoot != null)
+            mSelectedRoot.SetActive(data != null);
+        if (mEmptyRoot != null)
+            mEmptyRoot.SetActive(data == null);
+        if (mBtnRetrieve != null)
+            mBtnRetrieve.interactable = data != null;
 
-    private void OnClickAdd(UIScrollRow row)
-    {
-        if (row is not UIScrollFurniture furnitureRow || furnitureRow.CurrentData == null)
+        if (data == null)
             return;
 
-        // 보관 중인 가구가 있으면 골드 없이 꺼내 놓고, 없으면 산다.
-        GameInstance.Model.Placement.TryPlaceOrPurchase(furnitureRow.CurrentData);
+        var icon = GameInstance.Model.Placement.GetFurnitureIcon(data.Tid, data.IsSub);
+        mIcon.sprite = icon;
+        mIcon.preserveAspect = true;
+        mIcon.enabled = icon != null;
+
+        mTextName.SetTextEx(data.Name);
+        mTextSize.SetTextEx($"{data.Width}×{data.Height}칸");
+        mTextPlace.SetTextEx(PlacementModel.GetUsePlaceText(data.Tid, data.IsSub));
+        mTextOwned.SetTextEx(data.IsUnlimitedUnlocked ? "보유" : $"{data.OwnedCount}개");
     }
 
-    private void OnClickReset()
+    private void OnClickStorage()
     {
-        GameInstance.Model.Placement.ResetAllPlacedFurniture();
+        if (mTray != null)
+            mTray.SetStoredOnly(!mTray.IsStoredOnly.Value);
+    }
+
+    private static void OpenStorageComingSoon()
+    {
+        GameInstance.UI.Open<UIPopupComingSoon, UIPopupComingSoon.Param>(eUIType.PopupComingSoon,
+            new UIPopupComingSoon.Param { Message = "창고 확장은 준비 중이에요" });
     }
 }

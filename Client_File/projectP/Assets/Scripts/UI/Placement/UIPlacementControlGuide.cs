@@ -10,6 +10,10 @@ public class UIPlacementControlGuide : MonoBehaviour
 {
     [SerializeField] private GameObject mRoot;
     [SerializeField] private TextMeshProUGUI mTextGuide;
+    [Tooltip("한 줄로 이어 쓴다(배치 화면 아래 트레이 안내). 끄면 항목마다 줄을 바꾼다.")]
+    [SerializeField] private bool mSingleLine;
+    [Tooltip("배치 모드 동안은 숨긴다(배치 모드 안내는 트레이가 맡고, 이 안내는 상점가 구매로 들고 있을 때만 보인다).")]
+    [SerializeField] private bool mHideInEditMode;
 
     private readonly StringBuilder mBuilder = new StringBuilder();
     private readonly SerialDisposable mBindingsChangedSubscription = new SerialDisposable();
@@ -49,7 +53,8 @@ public class UIPlacementControlGuide : MonoBehaviour
         var controller = PlacementInputController.Current.Value;
 
         // 상점가 구매처럼 배치 모드 밖에서 들고 있기에 들어간 경우에도 조작법을 보여 준다.
-        bool isVisible = (placement.IsEditMode.Value || placement.IsPlacing.Value) && controller != null;
+        bool isVisible = (placement.IsEditMode.Value || placement.IsPlacing.Value) && controller != null
+            && !(mHideInEditMode && placement.IsEditMode.Value);
         if (mRoot != null)
             mRoot.SetActive(isVisible);
 
@@ -60,7 +65,7 @@ public class UIPlacementControlGuide : MonoBehaviour
 
         if (placement.IsDemolishMode.Value)
         {
-            mBuilder.Append("<color=#FF7A7A><b>철거 모드</b></color>\n");
+            mBuilder.Append("<color=#FF7A7A><b>철거 모드</b></color>").Append(Separator);
             AppendLine(controller, PlacementInputController.ACTION_PLACE, "철거 (보관함으로 회수) · 바닥은 드래그로 지우기");
             AppendKeyLine($"{controller.GetKeyDisplayName(PlacementInputController.ACTION_DEMOLISH)} / {controller.GetKeyDisplayName(PlacementInputController.ACTION_CANCEL)}",
                 "철거 모드 끄기");
@@ -89,8 +94,10 @@ public class UIPlacementControlGuide : MonoBehaviour
             AppendLine(controller, PlacementInputController.ACTION_TOGGLE_GRID, "그리드 표시");
         }
 
-        mTextGuide.text = mBuilder.ToString().TrimEnd();
+        mTextGuide.text = mBuilder.ToString().TrimEnd().TrimEnd('·').TrimEnd();
     }
+
+    private string Separator => mSingleLine ? "  ·  " : "\n";
 
     private void AppendLine(PlacementInputController controller, string actionName, string description)
     {
@@ -102,6 +109,6 @@ public class UIPlacementControlGuide : MonoBehaviour
         if (string.IsNullOrEmpty(key))
             return;
 
-        mBuilder.Append("<b>").Append(key).Append("</b>  ").Append(description).Append('\n');
+        mBuilder.Append("<b>").Append(key).Append("</b>  ").Append(description).Append(Separator);
     }
 }

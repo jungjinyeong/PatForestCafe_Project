@@ -20,6 +20,10 @@ public class UIScrollFurnitureData
     public int StoredCount;
     // 이미 산 무제한 설치 가구(바닥타일·벽지). true면 골드 없이 몇 개든 놓는다.
     public bool IsUnlimitedUnlocked;
+    // 보유 수(배치된 것 포함). 배치 화면 '선택 가구' 패널에 쓴다.
+    public int OwnedCount;
+    // 배치 화면 트레이의 잠긴 카드(보관품 없음 + 골드 부족). PlacementModel.BuildPlacementCardData가 채운다.
+    public bool IsLocked;
 
     public string SizeText => $"{Width}×{Height}";
 }

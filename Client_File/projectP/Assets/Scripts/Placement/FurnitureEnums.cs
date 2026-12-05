@@ -55,6 +55,15 @@ namespace CTable
         // 바닥타일은 회전하지 않는다(None). 예전 바닥타일 그림 회전(3)은 없앴다 — 새 값을 추가할 때 3을 재사용하지 말 것.
     }
 
+    // 배치 화면 아래 트레이의 상위 탭. 표의 FurnitureType/FixedType으로 정한다(PlacementModel.GetPlaceGroup).
+    public enum eFurniturePlaceGroup
+    {
+        FloorFurniture, // 바닥가구 — 아래 그룹이 아닌 가구 전부 + sub가구
+        WallFurniture,  // 벽가구 — 벽고정(FixedType=1) 가구(벽지 제외)
+        FloorTile,      // 바닥 타일 — FurnitureType=타일
+        WallTile,       // 벽 타일 — FurnitureType=벽(벽지)
+    }
+
     // FurnitureRow.Category / SubFurnitureRow.Category(int)를 코드에서 읽을 때 쓰는 타입. 가구 구입 목록의 탭 분류.
     // All은 표에 쓰지 않는 "전체" 탭 전용 값이다.
     public enum eFurnitureCategory

@@ -151,6 +151,13 @@ public partial class PlacementModel
         if (!isEdit)
             mIsDemolishMode.Value = false;
 
+        // 되돌리기·선택은 배치 모드 한 번(켜기~끄기) 안에서만 의미가 있다.
+        if (mIsEditMode.Value != isEdit)
+        {
+            ClearUndo();
+            mSelected.Value = SelectedFurniture.None;
+        }
+
         mIsEditMode.Value = isEdit;
     }
 
@@ -199,11 +206,20 @@ public partial class PlacementModel
             }
         }
 
+        CloseUndoGroup();
+        var undo = new PlacementUndoEntry();
         foreach (var victim in victims)
         {
+            if (mDicPlacedFurniture.TryGetValue(victim.PlacementId, out var record))
+                undo.RemovedRecords.Add(new KeyValuePair<int, PlacedFurnitureRecord>(victim.PlacementId, record.Clone()));
+            if (mSelected.Value.PlacementId == victim.PlacementId)
+                mSelected.Value = SelectedFurniture.None;
+
+            int victimId = victim.PlacementId; // ReleasePlacedObject가 id를 비우므로 먼저 받아 둔다.
             ReleasePlacedObject(victim);
-            mDicPlacedFurniture.Remove(victim.PlacementId);
+            mDicPlacedFurniture.Remove(victimId);
         }
+        PushUndo(undo);
 
         mInventoryVersion.Value++;
         Physics2D.SyncTransforms();
@@ -212,6 +228,7 @@ public partial class PlacementModel
     }
 
     // 배치된 오브젝트를 씬에서 치운다(칸 점유 해제 + 빵 진열대 정리 + 파괴). 배치 기록 정리는 호출부가 한다.
+    // 끝나면 placeable.PlacementId가 -1이 되므로, 호출부는 id가 필요하면 미리 받아 두어야 한다.
     // Destroy는 프레임 끝에 일어나므로 먼저 비활성화해 같은 프레임의 클릭 판정(FindTopmostAt)에 다시 걸리지 않게 한다.
     private static void ReleasePlacedObject(PlaceableObject placeable)
     {
@@ -219,6 +236,8 @@ public partial class PlacementModel
             placeable.DessertStand.ReturnDisplayedDessertToStorage();
         if (placeable.Area != null)
             placeable.Area.ReleaseByPlacementId(placeable.PlacementId);
+        // Destroy는 프레임 끝에 일어나므로, 그 전에 같은 id로 다시 놓인 오브젝트(되돌리기)와 헷갈리지 않게 id를 비운다.
+        placeable.SetPlacementId(-1);
         placeable.gameObject.SetActive(false);
         Object.Destroy(placeable.gameObject);
     }
@@ -242,6 +261,14 @@ public partial class PlacementModel
 
             area.ReleaseByPlacementId(placeable.PlacementId);
         }
+
+        // 드래그 칠하기 묶음이 열려 있었다면 여기서 끝낸다(새 작업은 따로 되돌린다).
+        CloseUndoGroup();
+        mHoldingMoveBefore = placeable != null && placeable.PlacementId >= 0 && mDicPlacedFurniture.TryGetValue(placeable.PlacementId, out var moveBefore)
+            ? moveBefore.Clone()
+            : null;
+        if (placeable != null && placeable.FurnitureTid > 0)
+            mSelected.Value = new SelectedFurniture(placeable.FurnitureTid, placeable.IsSubFurniture, placeable.PlacementId);
 
         // 철거 모드에서 목록으로 새 가구를 꺼내는 경우 등 — 들고 있는 동안은 철거 모드가 아니다.
         mIsDemolishMode.Value = false;
@@ -359,8 +386,19 @@ public partial class PlacementModel
                 existing.Tid == tid && existing.Cell == cell && existing.Direction == mPlaceable.Direction && existing.FlipX == mPlaceable.FlipX)
                 continue;
 
+            var undo = GetOpenUndoGroup();
             foreach (int occupantId in occupantIds)
+            {
+                // 같은 드래그에서 방금 붙인 벽지를 다시 덮었으면 "추가"에서만 빼고 "치움"으로 기록하지 않는다(되돌리면 원래 빈 벽이어야 한다).
+                if (undo.AddedIds.Remove(occupantId))
+                {
+                    RemovePlacedObject(occupantId);
+                    continue;
+                }
+                if (mDicPlacedFurniture.TryGetValue(occupantId, out var replaced))
+                    undo.RemovedRecords.Add(new KeyValuePair<int, PlacedFurnitureRecord>(occupantId, replaced.Clone()));
                 RemovePlacedObject(occupantId);
+            }
 
             var position = mArea.GetFootprintCenterWorld(origin, mFootprint, mTarget.position.z);
             var instance = Object.Instantiate(prefab, position, Quaternion.identity, mArea.transform);
@@ -375,6 +413,7 @@ public partial class PlacementModel
             placeable.SetOrientation(mPlaceable.Direction, mPlaceable.FlipX);
             placeable.SetArea(mArea);
             placeable.SetPlacementId(RegisterPlacement(tid, position, mArea.Floor, cell, placeable.Direction, placeable.FlipX, notify: false));
+            undo.AddedIds.Add(placeable.PlacementId);
             mArea.OccupyBase(position, placeable.Footprint, placeable.PlacementId, placeable.GroupId, placeable.LayoutOrder,
                 placeable.AccessOffsets, placeable.ClearanceOffsets);
             placed++;
@@ -421,7 +460,7 @@ public partial class PlacementModel
             return 0;
 
         return IsFloorTileFurniture(mPlaceable.FurnitureTid, false)
-            ? PaintFloorTiles(mArea, mPlaceable.FurnitureTid, cells, mFootprint)
+            ? PaintFloorTiles(mArea, mPlaceable.FurnitureTid, cells, mFootprint, GetOpenUndoGroup())
             : PlaceWallpapers(cells);
     }
 
@@ -441,10 +480,13 @@ public partial class PlacementModel
     // 그림이 아니라 기록으로 판단한다 — 아트 설정이 빠져 그려지지 않은 칸도 지울 수 있게.
     public bool EraseFloorTile(TilePlacementArea area, Vector3Int cell)
     {
+        var key = new Vector2Int(cell.x, cell.y);
         if (area == null || mIsPlacing.Value || !mFloorTiles.TryGetValue(area.Floor, out var floorTiles) ||
-            !floorTiles.Remove(new Vector2Int(cell.x, cell.y)))
+            !floorTiles.TryGetValue(key, out int erasedTid))
             return false;
 
+        floorTiles.Remove(key);
+        RecordFloorTileBefore(GetOpenUndoGroup(), area.Floor, key, erasedTid);
         area.EraseFloorTile(cell);
         return true;
     }
@@ -470,7 +512,8 @@ public partial class PlacementModel
     }
 
     // origins = footprint 기준 셀(좌하단). 1×1보다 큰 바닥타일이면 footprint 칸을 모두 칠한다.
-    private int PaintFloorTiles(TilePlacementArea area, int tid, IReadOnlyList<Vector3Int> origins, Vector2Int footprint)
+    // undo가 있으면 바뀌는 칸의 이전 값을 기록한다(배치 화면 드래그 칠하기). 층 기본 배치는 기록하지 않는다.
+    private int PaintFloorTiles(TilePlacementArea area, int tid, IReadOnlyList<Vector3Int> origins, Vector2Int footprint, PlacementUndoEntry undo = null)
     {
         var tile = GetFurnitureVisual(tid, false)?.FloorTile;
         if (tile == null)
@@ -493,6 +536,8 @@ public partial class PlacementModel
                     if (!area.IsFloorPaintable(cell) || (floorTiles.TryGetValue(key, out int current) && current == tid && area.HasFloorTile(cell)))
                         continue;
 
+                    if (undo != null)
+                        RecordFloorTileBefore(undo, area.Floor, key, floorTiles.TryGetValue(key, out int before) ? before : 0);
                     floorTiles[key] = tid;
                     painted.Add(cell);
                 }
@@ -640,10 +685,24 @@ public partial class PlacementModel
                 return;
             }
 
+            var undo = new PlacementUndoEntry();
             if (placeable.PlacementId < 0)
+            {
                 placeable.SetPlacementId(RegisterPlacement(placeable.FurnitureTid, mTarget.position, mArea.Floor, cell, placeable.Direction, placeable.FlipX, placeable.IsSubFurniture));
+                undo.AddedIds.Add(placeable.PlacementId);
+                if (mHoldingPurchasePrice > 0)
+                    undo.Purchases.Add((placeable.FurnitureTid, placeable.IsSubFurniture, mHoldingPurchasePrice));
+            }
             else
+            {
                 UpdatePlacementPosition(placeable.PlacementId, mTarget.position, mArea.Floor, cell, placeable.Direction, placeable.FlipX);
+                // 제자리에 같은 방향으로 다시 놓았으면 되돌릴 것이 없다.
+                if (mHoldingMoveBefore != null && (mHoldingMoveBefore.Cell != cell || mHoldingMoveBefore.Floor != mArea.Floor
+                    || mHoldingMoveBefore.Direction != placeable.Direction || mHoldingMoveBefore.FlipX != placeable.FlipX))
+                    undo.MovedFrom.Add(new KeyValuePair<int, PlacedFurnitureRecord>(placeable.PlacementId, mHoldingMoveBefore));
+            }
+            PushUndo(undo);
+            mSelected.Value = new SelectedFurniture(placeable.FurnitureTid, placeable.IsSubFurniture, placeable.PlacementId);
 
             if (placeable.IsSubFurniture)
                 mArea.OccupySub(mTarget.position, mFootprint, placeable.PlacementId);
@@ -656,6 +715,8 @@ public partial class PlacementModel
         mTarget = null;
         mPlaceable = null;
         mArea = null;
+        mHoldingPurchasePrice = 0;
+        mHoldingMoveBefore = null;
         mIsPlacing.Value = false;
     }
 
@@ -665,6 +726,12 @@ public partial class PlacementModel
             return;
 
         var placeable = mPlaceable;
+        CloseUndoGroup();
+        mHoldingPurchasePrice = 0;
+        mHoldingMoveBefore = null;
+        // 새로 꺼낸 가구를 내려놓지 않고 취소하면 선택할 가구가 없다(옮기던 가구는 원위치에 있으니 선택을 유지한다).
+        if (placeable == null || placeable.PlacementId < 0)
+            mSelected.Value = SelectedFurniture.None;
 
         // 아직 한 번도 확정된 적 없는(방금 사거나 보관함에서 꺼낸) 가구를 취소하면 오브젝트만 제거한다.
         // 보유 수는 그대로라 보관 중으로 돌아간다(가구는 팔지 않으므로 골드 환불도 없다).
@@ -724,7 +791,7 @@ public partial class PlacementModel
             foreach (var row in furnitureGroup.All.Values)
                 dataList.Add(new UIScrollFurnitureData { Tid = row.Tid, Name = row.Name, Price = row.Price, IsSub = false,
                     Category = (CTable.eFurnitureCategory)row.Category, Width = Mathf.Max(1, row.Width), Height = Mathf.Max(1, row.Height),
-                    StoredCount = GetStoredCount(row.Tid, false), IsUnlimitedUnlocked = IsUnlimitedUnlocked(row.Tid, false) });
+                    StoredCount = GetStoredCount(row.Tid, false), IsUnlimitedUnlocked = IsUnlimitedUnlocked(row.Tid, false), OwnedCount = GetOwnedCount(row.Tid, false) });
         }
 
         var subFurnitureGroup = GameInstance.Table.GetTable<CTable.SubFurnitureRow>();
@@ -733,7 +800,7 @@ public partial class PlacementModel
             foreach (var row in subFurnitureGroup.All.Values)
                 dataList.Add(new UIScrollFurnitureData { Tid = row.Tid, Name = row.Name, Price = row.Price, IsSub = true,
                     Category = (CTable.eFurnitureCategory)row.Category, Width = Mathf.Max(1, row.Width), Height = Mathf.Max(1, row.Height),
-                    StoredCount = GetStoredCount(row.Tid, true) });
+                    StoredCount = GetStoredCount(row.Tid, true), OwnedCount = GetOwnedCount(row.Tid, true) });
         }
 
         if (category != CTable.eFurnitureCategory.All)
@@ -773,11 +840,21 @@ public partial class PlacementModel
             return false;
         }
 
+        // 층마다 놓을 수 있는 가구 수(Floor.csv MaxPlacement)를 넘지 않게 한다. 바닥타일·벽지는 세지 않는다.
+        bool isUnlimited = IsUnlimitedFurniture(data.Tid, data.IsSub);
+        if (!isUnlimited && IsFloorFull(area.Floor))
+        {
+            GameInstance.Model.Notice.Push(eNoticeType.Business, $"이 층에는 가구를 최대 {GetMaxPlacement(area.Floor)}개까지 놓을 수 있어요");
+            return false;
+        }
+
         var prefab = LoadFurniturePrefab(data.Tid, data.IsSub);
         if (prefab == null)
             return false;
 
-        bool hasUnit = useStored || IsUnlimitedFurniture(data.Tid, data.IsSub)
+        // 골드로 새로 사는지(놓기를 되돌리면 환불한다). 무제한 설치 가구는 한 번 산 뒤 계속 쓰므로 환불 대상이 아니다.
+        bool willPurchase = !isUnlimited && (!useStored || GetStoredCount(data.Tid, data.IsSub) <= 0);
+        bool hasUnit = useStored || isUnlimited
             ? TryConsumeForPlacement(data.Tid, data.IsSub, data.Price, reservedStoredCount: 0)
             : TryPurchase(data.Tid, data.IsSub, data.Price);
         if (!hasUnit)
@@ -802,6 +879,8 @@ public partial class PlacementModel
             placeable.SetFurnitureTid(data.Tid);
 
         placeable.BeginPlacementFromSpawn(area);
+        // BeginPlacement가 들고 있기 상태를 새로 잡은 뒤에 기록한다(Cancel이 앞의 값을 지우므로).
+        mHoldingPurchasePrice = willPurchase ? data.Price : 0;
 
         // Table.prefab처럼 가구에 Intaraction_DessertStand가 같이 붙어 있으면(다른 가구는 없음) 여기서 Init() —
         // 새로 놓는 가구는 mTableId==0(미지정)으로 시작해, 이후 UIPopupDessertSelect에서 처음 넣는 빵으로 종류가 정해진다.
@@ -858,6 +937,10 @@ public partial class PlacementModel
     {
         if (mIsPlacing.Value)
             Cancel();
+
+        // 초기화는 되돌리지 않는다(배치 id 발급도 다시 시작하므로 이전 기록이 맞지 않게 된다).
+        ClearUndo();
+        mSelected.Value = SelectedFurniture.None;
 
         var allAreas = Object.FindObjectsByType<TilePlacementArea>(FindObjectsSortMode.None);
         var placeables = Object.FindObjectsByType<PlaceableObject>(FindObjectsSortMode.None)
@@ -1050,6 +1133,9 @@ public partial class PlacementModel
         if (mIsPlacing.Value)
             Cancel();
 
+        ClearUndo();
+        mSelected.Value = SelectedFurniture.None;
+
         foreach (var placeable in Object.FindObjectsByType<PlaceableObject>(FindObjectsSortMode.None))
         {
             if (placeable == null || placeable.PlacementId < 0 || (placeable.IsFixed && !includeFixed))
@@ -1057,8 +1143,9 @@ public partial class PlacementModel
             if (!mDicPlacedFurniture.TryGetValue(placeable.PlacementId, out var record) || record.Floor != floor)
                 continue;
 
+            int placementId = placeable.PlacementId; // ReleasePlacedObject가 id를 비우므로 먼저 받아 둔다.
             ReleasePlacedObject(placeable);
-            mDicPlacedFurniture.Remove(placeable.PlacementId);
+            mDicPlacedFurniture.Remove(placementId);
         }
 
         foreach (var area in Object.FindObjectsByType<TilePlacementArea>(FindObjectsSortMode.None))
@@ -1115,7 +1202,8 @@ public partial class PlacementModel
 
     // 배치 기록 하나를 씬에 생성해 층 영역에 연결하고 칸을 점유한다(세이브 복원 / 층 기본 배치 공통).
     // validate=true면 놓기 전에 칸 유효성(겹침·벽/바닥·손님 칸·층 역할)을 검사해 안 되면 생성한 오브젝트를 치우고 false.
-    private bool SpawnRecord(int placementId, PlacedFurnitureRecord record, TilePlacementArea[] allAreas, bool validate)
+    // syncDessertDisplay=false(되돌리기)면 진열 디저트를 세이브 수량으로 채우지 않는다 — 철거 때 보관함으로 돌린 디저트는 그대로 둔다.
+    private bool SpawnRecord(int placementId, PlacedFurnitureRecord record, TilePlacementArea[] allAreas, bool validate, bool syncDessertDisplay = true)
     {
         var prefab = LoadFurniturePrefab(record.Tid, record.IsSub);
         if (prefab == null)
@@ -1192,7 +1280,8 @@ public partial class PlacementModel
         {
             dessertStand.Init();
             dessertStand.RestoreAssignedDessertType(record.AssignedDessertTid);
-            dessertStand.SyncDisplayToSavedCount();
+            if (syncDessertDisplay)
+                dessertStand.SyncDisplayToSavedCount();
         }
 
         return true;
@@ -1325,6 +1414,306 @@ public partial class PlacementModel
 
         Logger.Warning($"[PlacementModel] 위치 {position}를 포함하는 TilePlacementArea를 찾지 못했습니다. 복원된 가구는 재드래그가 불가능합니다.");
         return null;
+    }
+
+    #endregion
+
+    #region Placement Screen (배치 화면: 그룹·카드·배치 수·회수)
+
+    // 아래 트레이 상위 탭 분류. 벽지·바닥타일은 FurnitureType으로, 벽가구는 벽고정(FixedType)으로 나눈다.
+    public static CTable.eFurniturePlaceGroup GetPlaceGroup(int tid, bool isSub)
+    {
+        if (isSub)
+            return CTable.eFurniturePlaceGroup.FloorFurniture;
+        if (IsFloorTileFurniture(tid, false))
+            return CTable.eFurniturePlaceGroup.FloorTile;
+        if (IsWallpaperFurniture(tid, false))
+            return CTable.eFurniturePlaceGroup.WallTile;
+
+        var row = GameInstance.Table.Get<CTable.FurnitureRow>(tid);
+        return row != null && row.FixedType == (int)CTable.eFurnitureFixedType.WallFixed
+            ? CTable.eFurniturePlaceGroup.WallFurniture
+            : CTable.eFurniturePlaceGroup.FloorFurniture;
+    }
+
+    // 트레이 카드 목록. 타일 그룹에서는 하위 카테고리를 쓰지 않는다. storedOnly면 보관 중인 가구만(이미 산 타일·벽지 포함).
+    public List<UIScrollFurnitureData> BuildPlacementCardData(CTable.eFurniturePlaceGroup group, CTable.eFurnitureCategory category, bool storedOnly)
+    {
+        bool isTileGroup = group == CTable.eFurniturePlaceGroup.FloorTile || group == CTable.eFurniturePlaceGroup.WallTile;
+        var dataList = BuildFurnitureShopData(isTileGroup ? CTable.eFurnitureCategory.All : category);
+        dataList.RemoveAll(data => GetPlaceGroup(data.Tid, data.IsSub) != group
+            || (storedOnly && data.StoredCount <= 0 && !data.IsUnlimitedUnlocked));
+
+        foreach (var data in dataList)
+            data.IsLocked = IsLockedForPurchase(data);
+        return dataList;
+    }
+
+    // 오른쪽 '선택 가구' 패널용 한 개짜리 데이터. 표에 없으면 null.
+    public UIScrollFurnitureData GetFurnitureData(int tid, bool isSub)
+    {
+        if (isSub)
+        {
+            var subRow = GameInstance.Table.Get<CTable.SubFurnitureRow>(tid);
+            return subRow == null ? null : new UIScrollFurnitureData { Tid = tid, Name = subRow.Name, Price = subRow.Price, IsSub = true,
+                Category = (CTable.eFurnitureCategory)subRow.Category, Width = Mathf.Max(1, subRow.Width), Height = Mathf.Max(1, subRow.Height),
+                StoredCount = GetStoredCount(tid, true), OwnedCount = GetOwnedCount(tid, true) };
+        }
+
+        var row = GameInstance.Table.Get<CTable.FurnitureRow>(tid);
+        return row == null ? null : new UIScrollFurnitureData { Tid = tid, Name = row.Name, Price = row.Price, IsSub = false,
+            Category = (CTable.eFurnitureCategory)row.Category, Width = Mathf.Max(1, row.Width), Height = Mathf.Max(1, row.Height),
+            StoredCount = GetStoredCount(tid, false), IsUnlimitedUnlocked = IsUnlimitedUnlocked(tid, false), OwnedCount = GetOwnedCount(tid, false) };
+    }
+
+    // 잠긴 카드: 보관품이 없고(이미 산 타일·벽지도 아니고) 골드가 모자라 살 수 없는 가구.
+    public bool IsLockedForPurchase(UIScrollFurnitureData data)
+    {
+        if (data == null || data.StoredCount > 0 || data.IsUnlimitedUnlocked)
+            return false;
+
+        var gold = GameInstance.Model.Item.GetWealth(CTable.eMoneyType.Gold);
+        return gold == null || gold.Count.Value < data.Price;
+    }
+
+    // 사용 장소 문구(매장 전용 / 테라스 전용 / 둘 다).
+    public static string GetUsePlaceText(int tid, bool isSub)
+    {
+        if (!isSub && IsStoreOnlyFurniture(tid))
+            return "매장";
+        if (!isSub && IsTerraceOnlyFurniture(tid))
+            return "테라스";
+        return "매장 · 테라스";
+    }
+
+    // 층에 놓인 가구 수(배치 수 제한 기준). 고정 가구·바닥타일·벽지는 세지 않는다.
+    public int GetPlacedCountOnFloor(int floor)
+    {
+        int count = 0;
+        foreach (var record in mDicPlacedFurniture.Values)
+        {
+            if (record.Floor == floor && !record.Fixed && !IsUnlimitedFurniture(record.Tid, record.IsSub))
+                count++;
+        }
+        return count;
+    }
+
+    // 층별 최대 배치 수(Floor.csv MaxPlacement). 0 = 무제한.
+    public int GetMaxPlacement(int floor)
+    {
+        var row = GameInstance.Table.Get<CTable.FloorRow>(floor);
+        return row != null ? Mathf.Max(0, row.MaxPlacement) : 0;
+    }
+
+    public bool IsFloorFull(int floor)
+    {
+        int max = GetMaxPlacement(floor);
+        return max > 0 && GetPlacedCountOnFloor(floor) >= max;
+    }
+
+    // [회수] — 선택 가구를 보관함으로 돌려놓는다.
+    // 새로 꺼내 들고 있던 가구는 취소(보관함으로), 옮기던 가구는 원위치로 돌린 뒤 철거, 놓인 가구는 바로 철거한다.
+    public bool RetrieveSelected()
+    {
+        var selected = mSelected.Value;
+        if (!selected.IsValid)
+            return false;
+
+        PlaceableObject target = null;
+        if (mIsPlacing.Value)
+        {
+            var holding = mPlaceable;
+            Cancel();
+            if (holding == null || holding.PlacementId < 0)
+            {
+                mSelected.Value = SelectedFurniture.None;
+                return true;
+            }
+            target = holding;
+        }
+        else if (selected.PlacementId >= 0 && mDicPlacedFurniture.TryGetValue(selected.PlacementId, out var record))
+        {
+            var area = FindAreaByFloor(Object.FindObjectsByType<TilePlacementArea>(FindObjectsSortMode.None), record.Floor);
+            target = area != null ? PlaceableObject.FindByPlacementId(area, selected.PlacementId) : null;
+        }
+
+        if (target == null || target.IsFixed)
+            return false;
+
+        // 위에 고정 sub가구가 있는 베이스 등 철거할 수 없으면 선택은 그대로 둔다.
+        bool isRetrieved = Demolish(target);
+        if (isRetrieved)
+            mSelected.Value = SelectedFurniture.None;
+        return isRetrieved;
+    }
+
+    #endregion
+
+    #region Undo (배치 화면 [되돌리기])
+
+    private const int MAX_UNDO_COUNT = 50;
+
+    // 드래그 칠하기·지우기 묶음을 끝낸다(입력 컨트롤러가 버튼을 뗄 때 부른다). 빈 묶음은 쌓지 않는다.
+    public void CloseUndoGroup()
+    {
+        var group = mOpenUndoGroup;
+        mOpenUndoGroup = null;
+        PushUndo(group);
+    }
+
+    // 마지막 작업 하나를 되돌린다. 들고 있던 가구는 먼저 내려놓는다(취소).
+    // 순서: 새로 놓은 것 치우기 → 옮긴 것 원위치 → 치운 것 다시 놓기(베이스 먼저) → 바닥 칸 → 환불.
+    public void Undo()
+    {
+        if (mIsPlacing.Value)
+            Cancel();
+        CloseUndoGroup();
+
+        if (mUndoStack.Count == 0)
+            return;
+
+        var entry = mUndoStack[mUndoStack.Count - 1];
+        mUndoStack.RemoveAt(mUndoStack.Count - 1);
+
+        var allAreas = Object.FindObjectsByType<TilePlacementArea>(FindObjectsSortMode.None);
+
+        for (int i = entry.AddedIds.Count - 1; i >= 0; i--)
+            RemovePlacementForUndo(entry.AddedIds[i], allAreas);
+
+        foreach (var moved in entry.MovedFrom)
+            MoveBackForUndo(moved.Key, moved.Value, allAreas);
+
+        foreach (var removed in entry.RemovedRecords.OrderBy(pair => pair.Value.IsSub ? 1 : 0))
+        {
+            if (mDicPlacedFurniture.ContainsKey(removed.Key))
+                continue;
+
+            var record = removed.Value.Clone();
+            if (SpawnRecord(removed.Key, record, allAreas, validate: true, syncDessertDisplay: false))
+                mDicPlacedFurniture[removed.Key] = record;
+            else
+                Logger.Warning($"[PlacementModel] 되돌리기: 칸 {record.Cell}에 다시 놓을 수 없어 보관함에 둡니다. Tid={record.Tid}");
+        }
+
+        RestoreFloorTilesForUndo(entry.FloorTilesBefore, allAreas);
+
+        var gold = GameInstance.Model.Item.GetWealth(CTable.eMoneyType.Gold);
+        foreach (var purchase in entry.Purchases)
+        {
+            RemoveOwned(purchase.tid, purchase.isSub);
+            gold?.Add((int)purchase.price);
+        }
+
+        // 되돌린 뒤 선택 가구가 더 이상 놓여 있지 않으면 선택을 지운다.
+        var selected = mSelected.Value;
+        if (selected.IsValid && (selected.PlacementId < 0 || !mDicPlacedFurniture.ContainsKey(selected.PlacementId)))
+            mSelected.Value = SelectedFurniture.None;
+
+        Physics2D.SyncTransforms();
+        mInventoryVersion.Value++;
+        mPlacedLayoutChanged.OnNext(Unit.Default);
+        mIsUndoAvailable.Value = mUndoStack.Count > 0;
+    }
+
+    private void ClearUndo()
+    {
+        mOpenUndoGroup = null;
+        mUndoStack.Clear();
+        mIsUndoAvailable.Value = false;
+    }
+
+    private void PushUndo(PlacementUndoEntry entry)
+    {
+        if (entry == null || entry.IsEmpty)
+            return;
+
+        mUndoStack.Add(entry);
+        if (mUndoStack.Count > MAX_UNDO_COUNT)
+            mUndoStack.RemoveAt(0);
+        mIsUndoAvailable.Value = true;
+    }
+
+    private PlacementUndoEntry GetOpenUndoGroup()
+    {
+        mOpenUndoGroup ??= new PlacementUndoEntry();
+        return mOpenUndoGroup;
+    }
+
+    private static void RecordFloorTileBefore(PlacementUndoEntry undo, int floor, Vector2Int cell, int beforeTid)
+    {
+        if (undo != null && !undo.FloorTilesBefore.ContainsKey((floor, cell)))
+            undo.FloorTilesBefore[(floor, cell)] = beforeTid;
+    }
+
+    private void RemovePlacementForUndo(int placementId, TilePlacementArea[] allAreas)
+    {
+        if (!mDicPlacedFurniture.TryGetValue(placementId, out var record))
+            return;
+
+        var area = FindAreaByFloor(allAreas, record.Floor);
+        var placeable = area != null ? PlaceableObject.FindByPlacementId(area, placementId) : null;
+        if (placeable != null)
+            ReleasePlacedObject(placeable);
+        else
+            area?.ReleaseByPlacementId(placementId);
+
+        mDicPlacedFurniture.Remove(placementId);
+    }
+
+    private void MoveBackForUndo(int placementId, PlacedFurnitureRecord before, TilePlacementArea[] allAreas)
+    {
+        if (!mDicPlacedFurniture.TryGetValue(placementId, out var record))
+            return;
+
+        var area = FindAreaByFloor(allAreas, record.Floor);
+        var placeable = area != null ? PlaceableObject.FindByPlacementId(area, placementId) : null;
+        if (placeable == null)
+            return;
+
+        area.ReleaseByPlacementId(placementId);
+        placeable.SetOrientation(before.Direction, before.FlipX);
+        placeable.transform.position = before.Position;
+        OccupyPlaceable(placeable);
+        UpdatePlacementPosition(placementId, before.Position, before.Floor, before.Cell, before.Direction, before.FlipX);
+    }
+
+    private void RestoreFloorTilesForUndo(Dictionary<(int floor, Vector2Int cell), int> tilesBefore, TilePlacementArea[] allAreas)
+    {
+        foreach (var floorGroup in tilesBefore.GroupBy(pair => pair.Key.floor))
+        {
+            var area = FindAreaByFloor(allAreas, floorGroup.Key);
+            var floorTiles = GetOrCreateFloorTiles(floorGroup.Key);
+
+            foreach (var tidGroup in floorGroup.GroupBy(pair => pair.Value))
+            {
+                var cells = tidGroup.Select(pair => new Vector3Int(pair.Key.cell.x, pair.Key.cell.y, 0)).ToList();
+                if (tidGroup.Key <= 0)
+                {
+                    foreach (var pair in tidGroup)
+                        floorTiles.Remove(pair.Key.cell);
+                    if (area != null)
+                        foreach (var cell in cells)
+                            area.EraseFloorTile(cell);
+                    continue;
+                }
+
+                foreach (var pair in tidGroup)
+                    floorTiles[pair.Key.cell] = tidGroup.Key;
+                var tile = GetFurnitureVisual(tidGroup.Key, false)?.FloorTile;
+                if (area != null && tile != null)
+                    area.SetFloorTiles(cells, tile);
+            }
+        }
+    }
+
+    // 되돌리기 환불 전용 — 산 가구 1개를 보유에서 뺀다.
+    private void RemoveOwned(int tid, bool isSub)
+    {
+        int count = GetOwnedCount(tid, isSub) - 1;
+        if (count > 0)
+            mOwnedFurniture[(isSub, tid)] = count;
+        else
+            mOwnedFurniture.Remove((isSub, tid));
     }
 
     #endregion

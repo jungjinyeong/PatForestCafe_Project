@@ -158,6 +158,26 @@ public class UIScrollEx : UIBase
             mScrollRect.verticalNormalizedPosition = 0f;
     }
 
+    public void ScrollToLeft()
+    {
+        if (mScrollRect != null)
+            mScrollRect.horizontalNormalizedPosition = 0f;
+    }
+
+    // 가로 목록을 보이는 폭만큼 한 페이지 넘긴다(direction: -1 왼쪽, +1 오른쪽).
+    public void ScrollPageHorizontal(int direction)
+    {
+        if (mScrollRect == null || mScrollRect.content == null || mScrollRect.viewport == null)
+            return;
+
+        float hiddenWidth = mScrollRect.content.rect.width - mScrollRect.viewport.rect.width;
+        if (hiddenWidth <= 0f)
+            return;
+
+        float step = mScrollRect.viewport.rect.width / hiddenWidth;
+        mScrollRect.horizontalNormalizedPosition = Mathf.Clamp01(mScrollRect.horizontalNormalizedPosition + direction * step);
+    }
+
     private UIScrollRow GetOrCreateRow()
     {
         if (mRowPool.Count > 0)
