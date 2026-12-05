@@ -5,7 +5,7 @@ using UnityEngine;
 // 층 기본 배치. 첫 실행(처음부터 열린 층)과 층 해금 시 PlacementModel.ApplyFloorPreset이 이 배치를 그 층에 깐다.
 // 가구 리셋 때도 고정이 아닌 항목을 보관 재고로 다시 깐다.
 // 에셋은 Datas/FloorPreset/FP_{층Tid}이고 Addressables 주소 FloorPreset/FP_{층Tid}로 자동 등록된다(FloorPresetTool).
-// 내용은 Play 모드에서 실제로 배치한 뒤 Tools/Furniture/층 기본 배치 창으로 저장한다. Fixed는 인스펙터에서 항목마다 켠다.
+// 내용은 가구 테스트 창(Tools/Furniture/가구 테스트 창)의 "층 기본 배치"에서 층을 띄워 배치한 뒤 저장한다. Fixed는 인스펙터에서 항목마다 켠다.
 [CreateAssetMenu(fileName = "FP_0", menuName = "Furniture/Floor Preset")]
 public class FloorPresetData : ScriptableObject
 {

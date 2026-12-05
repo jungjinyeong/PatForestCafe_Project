@@ -166,6 +166,96 @@ public class FurnitureTestWindow : OdinEditorWindow
 
     #endregion
 
+    #region 층 기본 배치
+
+    [Title("층 기본 배치", "실제 층을 띄워 그 위에 배치하고 FP_{층Tid} 에셋으로 저장한다")]
+    [LabelText("층 프리팹"), ValueDropdown(nameof(GetFloorPrefabDropdown)), AssetsOnly]
+    [PropertyTooltip("루트에 WaypointGroup이 붙은 층 프리팹(World_*). 층 번호는 WaypointGroup.Order(= Floor.csv Tid).")]
+    [SerializeField] private GameObject mFloorPrefab;
+
+    [ShowInInspector, LabelText("띄운 층"), DisplayAsString, ShowIf(nameof(IsTestPlaying))]
+    private string StageStatus => StageFloor > 0 ? $"{GetFloorName(StageFloor)} (Tid {StageFloor})" : "없음 (테스트 영역)";
+
+    [Button("층 띄우기", ButtonSizes.Large), EnableIf(nameof(CanLoadFloor))]
+    [PropertyTooltip("고른 층 프리팹을 테스트 씬에 띄우고 카메라를 옮긴다. 이후 '배치해 보기'는 그 층에 놓인다.\nFP_{층Tid} 에셋이 있으면 그 내용을 바로 깐다.")]
+    private void LoadFloor()
+    {
+        if (!GameModeFurnitureTest.Current.LoadFloorStage(mFloorPrefab))
+            return;
+
+        int floor = StageFloor;
+        mPreset = FloorPresetEditorUtility.FindPreset(floor);
+        if (mPreset != null)
+            FloorPresetEditorUtility.Load(mPreset, floor);
+        FocusGameView();
+    }
+
+    [Button("층 닫기"), EnableIf(nameof(HasStage))]
+    [PropertyTooltip("띄운 층과 그 위에 놓은 가구를 치우고 테스트 영역으로 돌아간다. 저장하지 않은 배치는 사라진다.")]
+    private void UnloadFloor()
+    {
+        GameModeFurnitureTest.Current.UnloadFloorStage();
+    }
+
+    [LabelText("기본 배치 에셋"), AssetsOnly]
+    [PropertyTooltip("층을 띄우면 FP_{층Tid} 에셋을 자동으로 찾는다. 없으면 저장할 때 새로 만든다.\n아래에서 항목마다 Fixed(옮기기/철거 불가)를 켤 수 있다.")]
+    [InlineEditor(InlineEditorObjectFieldModes.Foldout)]
+    [SerializeField] private FloorPresetData mPreset;
+
+    [HorizontalGroup("PresetButtons")]
+    [Button("현재 배치 → 저장", ButtonSizes.Medium), EnableIf(nameof(HasStage))]
+    [PropertyTooltip("띄운 층에 지금 놓인 가구·바닥타일·벽지를 에셋에 쓴다. 에셋이 없으면 FP_{층Tid}로 새로 만든다.\n인스펙터에서 켜 둔 Fixed는 같은 가구·같은 칸이면 유지된다.")]
+    private void SavePreset()
+    {
+        int floor = StageFloor;
+        if (mPreset == null)
+            mPreset = FloorPresetEditorUtility.FindPreset(floor) ?? FloorPresetEditorUtility.CreatePreset(floor);
+        if (mPreset == null || !FloorPresetEditorUtility.ConfirmFloorMatch(mPreset, floor, "저장"))
+            return;
+
+        FloorPresetEditorUtility.Capture(mPreset, floor);
+    }
+
+    [HorizontalGroup("PresetButtons")]
+    [Button("에셋 → 다시 깔기", ButtonSizes.Medium), EnableIf(nameof(CanReloadPreset))]
+    [PropertyTooltip("띄운 층을 비우고 에셋 내용을 다시 깐다. 저장하지 않은 배치는 사라진다.")]
+    private void ReloadPreset()
+    {
+        if (FloorPresetEditorUtility.ConfirmFloorMatch(mPreset, StageFloor, "깔기"))
+            FloorPresetEditorUtility.Load(mPreset, StageFloor);
+    }
+
+    [HorizontalGroup("PresetButtons")]
+    [Button("층 비우기", ButtonSizes.Medium), EnableIf(nameof(HasStage))]
+    [PropertyTooltip("띄운 층의 가구(고정 포함)와 바닥타일을 모두 치운다. 에셋은 바뀌지 않는다.")]
+    private void ClearFloor()
+    {
+        GameInstance.Model.Placement.ClearFloorPlacements(StageFloor, includeFixed: true);
+    }
+
+    #endregion
+
+    private int StageFloor => IsTestPlaying ? GameModeFurnitureTest.Current.StageFloor : 0;
+    private bool HasStage => StageFloor > 0;
+    private bool CanLoadFloor => IsTestPlaying && mFloorPrefab != null;
+    private bool CanReloadPreset => HasStage && mPreset != null;
+
+    private static string GetFloorName(int floor)
+    {
+        return GameInstance.Model?.Floor != null ? GameInstance.Model.Floor.GetName(floor) : floor.ToString();
+    }
+
+    // 모든 프리팹을 훑으므로 창이 열릴 때 한 번만 모은다(창은 계속 다시 그려진다).
+    private List<ValueDropdownItem<GameObject>> mFloorPrefabItems;
+
+    private IEnumerable<ValueDropdownItem<GameObject>> GetFloorPrefabDropdown()
+    {
+        mFloorPrefabItems ??= FloorPresetEditorUtility.FindFloorPrefabs()
+            .Select(pair => new ValueDropdownItem<GameObject>($"{pair.floor}: {pair.prefab.name}", pair.prefab))
+            .ToList();
+        return mFloorPrefabItems;
+    }
+
     private bool IsPlaying => EditorApplication.isPlaying;
     private bool HasSelected => mSelected != null;
     private bool IsTestPlaying => EditorApplication.isPlaying && GameModeFurnitureTest.Current != null && GameModeFurnitureTest.Current.IsReady;

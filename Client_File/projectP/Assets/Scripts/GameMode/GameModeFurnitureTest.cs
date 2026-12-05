@@ -5,6 +5,7 @@ using UnityEngine;
 // 조작은 에디터 창 Tools/Furniture/가구 테스트 창(FurnitureTestWindow)에서 한다.
 // - 실제 세이브를 덮어쓰지 않도록 저장을 끈다(로드한 데이터는 그대로 쓴다).
 // - 골드/보유 수 처리 없이 가구를 바로 꺼내 들고 있게 한다.
+// - 층 기본 배치 제작: 실제 층 프리팹(World_*)을 테스트 영역과 떨어진 곳에 띄워 그 층의 칸 위에서 배치한다(LoadFloorStage).
 // GameInstance.Init() → SceneManager.Init() → Init() 순서로 호출된다(GameInstance 의존 초기화 규칙).
 public class GameModeFurnitureTest : GameModeBase
 {
@@ -14,6 +15,8 @@ public class GameModeFurnitureTest : GameModeBase
     private const int SHOWCASE_LABEL_SORTING_ORDER = 100;
     // 가구를 꺼낼 때 골드로 산다. 테스트 중 골드 부족으로 막히지 않게 메모리에서만 채워 둔다(저장 안 함).
     private const int TEST_GOLD = 100000000;
+    // 층 프리팹을 띄울 위치. 테스트 영역/진열 줄과 겹치지 않게 멀리 둔다(칸 좌표는 층 Grid 기준이라 위치와 무관).
+    private static readonly Vector3 FLOOR_STAGE_POSITION = new Vector3(0f, 200f, 0f);
 
     private static readonly CTable.eFurnitureDirection[] SHOWCASE_DIRECTIONS =
     {
@@ -34,9 +37,18 @@ public class GameModeFurnitureTest : GameModeBase
     // CSV에 연결되지 않아 칸 점유 없이 띄운 미리보기(모두 지우기에서 같이 치운다).
     private readonly List<GameObject> mPreviewObjects = new List<GameObject>();
 
+    // 씬에 지정된 테스트 영역. 층을 띄우면 mArea가 그 층 영역으로 바뀌고, 닫으면 이 영역으로 돌아온다.
+    private TilePlacementArea mDefaultArea;
+    // 층 기본 배치 제작용으로 띄운 층 프리팹 인스턴스. 없으면 null.
+    private GameObject mFloorStage;
+    private Vector3 mDefaultCameraPosition;
+
     public static GameModeFurnitureTest Current { get; private set; }
 
     public bool IsReady { get; private set; }
+
+    // 띄운 층의 ID(WaypointGroup.Order = Floor.csv Tid). 층을 띄우지 않았으면 0.
+    public int StageFloor => mFloorStage != null && mArea != null ? mArea.Floor : 0;
 
 #if UNITY_EDITOR
     // Inspector 편집이 연달아 들어와도(드래그 등) 다음 에디터 틱에 한 번만 새로고침한다.
@@ -65,6 +77,10 @@ public class GameModeFurnitureTest : GameModeBase
             Logger.Error("[GameModeFurnitureTest] 배치 영역(TilePlacementArea)이 지정되지 않았습니다.");
             return;
         }
+
+        mDefaultArea = mArea;
+        if (Camera.main != null)
+            mDefaultCameraPosition = Camera.main.transform.position;
 
         GameInstance.Model.Placement.SetEditMode(true);
         gameObject.AddComponent<PlacementInputController>().Init();
@@ -196,6 +212,9 @@ public class GameModeFurnitureTest : GameModeBase
         if (!IsReady)
             return;
 
+        // 리셋은 고정 가구(층 기본 배치)를 남기므로, 띄운 층은 고정 가구까지 먼저 치운다.
+        if (StageFloor > 0)
+            GameInstance.Model.Placement.ClearFloorPlacements(StageFloor, includeFixed: true);
         GameInstance.Model.Placement.ResetAllPlacedFurniture(reapplyPresets: false);
 
         foreach (var preview in mPreviewObjects)
@@ -206,6 +225,56 @@ public class GameModeFurnitureTest : GameModeBase
         mPreviewObjects.Clear();
 
         ClearShowcase();
+    }
+
+    // 층 프리팹(루트에 WaypointGroup, 배치 영역 ZoneAreas)을 띄우고 이후 배치를 그 층 영역에서 하게 한다. 카메라도 그 층으로 옮긴다.
+    // 이미 띄운 층이 있으면 닫고 새로 띄운다. 테스트로 놓은 가구는 모두 치운다.
+    public bool LoadFloorStage(GameObject floorPrefab)
+    {
+        if (!IsReady || floorPrefab == null)
+            return false;
+
+        var prefabGroup = floorPrefab.GetComponent<WaypointGroup>();
+        if (prefabGroup == null)
+        {
+            Logger.Warning($"[GameModeFurnitureTest] '{floorPrefab.name}' 루트에 WaypointGroup이 없어 층으로 띄울 수 없습니다.");
+            return false;
+        }
+
+        UnloadFloorStage();
+        ClearAll();
+
+        var stage = Instantiate(floorPrefab, FLOOR_STAGE_POSITION, Quaternion.identity);
+        var group = stage.GetComponent<WaypointGroup>();
+        var areas = group.ZoneAreas;
+        if (areas == null || areas.Length == 0 || areas[0] == null)
+        {
+            Logger.Warning($"[GameModeFurnitureTest] '{floorPrefab.name}'의 WaypointGroup에 배치 영역(ZoneAreas)이 없습니다.");
+            Destroy(stage);
+            return false;
+        }
+
+        mFloorStage = stage;
+        mDefaultArea.SetGridOverlayVisible(false);
+        mArea = areas[0];
+        mArea.SetGridOverlayVisible(true);
+        MoveCamera(mArea.Bounds.center);
+        return true;
+    }
+
+    // 띄운 층을 닫고 테스트 영역으로 돌아간다. 그 층에 놓은 가구도 함께 치운다.
+    public void UnloadFloorStage()
+    {
+        if (mFloorStage == null)
+            return;
+
+        ClearAll();
+        Destroy(mFloorStage);
+        mFloorStage = null;
+
+        mArea = mDefaultArea;
+        mArea.SetGridOverlayVisible(true);
+        MoveCamera(mDefaultCameraPosition);
     }
 
     // 아트 설정의 Addressables 주소를 VisualPath로 쓰는 표 행을 찾는다(일반 가구 → sub가구 순서). 없으면 (0, false, null).
@@ -250,6 +319,15 @@ public class GameModeFurnitureTest : GameModeBase
         else
             placeable.SetFurnitureTid(tid, visual);
         return true;
+    }
+
+    private static void MoveCamera(Vector3 target)
+    {
+        var cam = Camera.main;
+        if (cam == null)
+            return;
+
+        cam.transform.position = new Vector3(target.x, target.y, cam.transform.position.z);
     }
 
     private void ClearShowcase()

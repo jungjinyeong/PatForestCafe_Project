@@ -615,14 +615,6 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 2163864047423827841, guid: e6caa351a4b6f81469eeee32a81f554b, type: 3}
-      propertyPath: m_AnchoredPosition.x
-      value: -371
-      objectReference: {fileID: 0}
-    - target: {fileID: 2163864047423827841, guid: e6caa351a4b6f81469eeee32a81f554b, type: 3}
-      propertyPath: m_AnchoredPosition.y
-      value: -309
-      objectReference: {fileID: 0}
     - target: {fileID: 2178365161862957975, guid: e6caa351a4b6f81469eeee32a81f554b, type: 3}
       propertyPath: m_AnchorMax.x
       value: 0
@@ -722,6 +714,10 @@ PrefabInstance:
     - target: {fileID: 3256058468353224657, guid: e6caa351a4b6f81469eeee32a81f554b, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3364258150084735673, guid: e6caa351a4b6f81469eeee32a81f554b, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 231.78003
       objectReference: {fileID: 0}
     - target: {fileID: 3629177012185630775, guid: e6caa351a4b6f81469eeee32a81f554b, type: 3}
       propertyPath: m_AnchorMax.y
@@ -859,6 +855,10 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5410462386901393654, guid: e6caa351a4b6f81469eeee32a81f554b, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 268.59998
+      objectReference: {fileID: 0}
     - target: {fileID: 5432425275484755767, guid: e6caa351a4b6f81469eeee32a81f554b, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: 0
@@ -979,9 +979,17 @@ PrefabInstance:
       propertyPath: m_TextStyleHashCode
       value: -1183493901
       objectReference: {fileID: 0}
+    - target: {fileID: 6758311977897882050, guid: e6caa351a4b6f81469eeee32a81f554b, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 153.72998
+      objectReference: {fileID: 0}
     - target: {fileID: 7096015991398169424, guid: e6caa351a4b6f81469eeee32a81f554b, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7269633292970364872, guid: e6caa351a4b6f81469eeee32a81f554b, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 160.10999
       objectReference: {fileID: 0}
     - target: {fileID: 7568911455617459803, guid: e6caa351a4b6f81469eeee32a81f554b, type: 3}
       propertyPath: m_fontColor32.rgba
@@ -1083,6 +1091,10 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8731798754096209229, guid: e6caa351a4b6f81469eeee32a81f554b, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -1.8199997
+      objectReference: {fileID: 0}
     - target: {fileID: 8889270178869720429, guid: e6caa351a4b6f81469eeee32a81f554b, type: 3}
       propertyPath: mFloorCamera
       value: 
@@ -1182,6 +1194,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LobbyPostProcessController
   mNightVolume: {fileID: 1181525320}
+  mFitVignetteToFrame: 1
 --- !u!4 &1133338385
 Transform:
   m_ObjectHideFlags: 0

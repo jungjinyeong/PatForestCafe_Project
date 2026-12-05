@@ -35,6 +35,10 @@ public class UIRootLobby : UIWndBase
             mFloorCamera.Init();
         }
 
+        // 비네트 중심을 액자 안쪽에 맞추도록 액자를 넘긴다(LobbyPostProcessController는 씬 오브젝트).
+        foreach (var postProcess in FindObjectsByType<LobbyPostProcessController>(FindObjectsSortMode.None))
+            postProcess.SetViewFrame(mViewFrame);
+
         GameInstance.Model.Placement.RespawnSavedFurniture();
         ApplyFloorPresets();
         SubscribePlacementPopups();
