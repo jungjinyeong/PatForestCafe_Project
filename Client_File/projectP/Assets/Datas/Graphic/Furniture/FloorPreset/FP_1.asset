@@ -14,6 +14,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FloorPresetData
   Floor: 1
   Furniture:
+  - Tid: 30061
+    IsSub: 0
+    Cell: {x: -4, y: 2}
+    Direction: 0
+    FlipX: 0
+    AssignedDessertTid: 0
+    Fixed: 0
+  - Tid: 30062
+    IsSub: 0
+    Cell: {x: 1, y: 2}
+    Direction: 0
+    FlipX: 0
+    AssignedDessertTid: 0
+    Fixed: 0
+  - Tid: 30064
+    IsSub: 0
+    Cell: {x: -13, y: 3}
+    Direction: 0
+    FlipX: 0
+    AssignedDessertTid: 0
+    Fixed: 0
+  - Tid: 30063
+    IsSub: 0
+    Cell: {x: 10, y: 3}
+    Direction: 0
+    FlipX: 0
+    AssignedDessertTid: 0
+    Fixed: 0
   - Tid: 30043
     IsSub: 0
     Cell: {x: -12, y: 4}
@@ -203,13 +231,6 @@ MonoBehaviour:
     FlipX: 0
     AssignedDessertTid: 0
     Fixed: 0
-  - Tid: 30101
-    IsSub: 0
-    Cell: {x: -4, y: 2}
-    Direction: 0
-    FlipX: 0
-    AssignedDessertTid: 0
-    Fixed: 1
   - Tid: 30001
     IsSub: 0
     Cell: {x: 5, y: -1}
@@ -254,7 +275,7 @@ MonoBehaviour:
     Fixed: 0
   - Tid: 30303
     IsSub: 0
-    Cell: {x: 9, y: 2}
+    Cell: {x: 8, y: 3}
     Direction: 0
     FlipX: 0
     AssignedDessertTid: 0

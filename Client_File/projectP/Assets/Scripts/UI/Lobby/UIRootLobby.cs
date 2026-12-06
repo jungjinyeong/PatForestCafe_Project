@@ -67,11 +67,19 @@ public class UIRootLobby : UIWndBase
         var floor = GameInstance.Model.Floor;
 
         foreach (int unlocked in System.Linq.Enumerable.ToList(floor.UnlockedFloors))
-            placement.ApplyPresetIfFirstTime(unlocked);
+            ApplyFloorDefaults(unlocked);
 
         floor.FloorUnlocked
-            .Subscribe(placement.ApplyPresetIfFirstTime)
+            .Subscribe(ApplyFloorDefaults)
             .AddTo(this);
+    }
+
+    // 기본 배치를 처음 한 번 깔고, 그래도 빠진 필수 시설(계산대·키오스크·계단실·출입구)은 채운다(기존 세이브 포함).
+    private static void ApplyFloorDefaults(int floor)
+    {
+        var placement = GameInstance.Model.Placement;
+        placement.ApplyPresetIfFirstTime(floor);
+        placement.EnsureRequiredFacilities(floor);
     }
 
     // 가구를 들고 있는 동안 → 확정/취소 팝업. 가구 목록은 오른쪽 패널의 [가구 배치] 화면(UISidePlacementView)이 맡는다.

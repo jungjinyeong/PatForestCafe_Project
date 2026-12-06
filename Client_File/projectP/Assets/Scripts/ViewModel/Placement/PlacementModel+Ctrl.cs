@@ -189,7 +189,8 @@ public partial class PlacementModel
     // 빵 진열대면 진열된 빵을 창고 재고로 되돌린다. 아직 한 번도 놓지 않은 가구(PlacementId<0)나 들고 있는 동안에는 하지 않는다.
     public bool Demolish(PlaceableObject target)
     {
-        if (target == null || target.PlacementId < 0 || target.IsFixed || mIsPlacing.Value)
+        if (target == null || target.PlacementId < 0 || target.IsFixed || mIsPlacing.Value
+            || IsFacilityFurniture(target.FurnitureTid, target.IsSubFurniture))
             return false;
 
         var victims = new List<PlaceableObject> { target };
@@ -340,6 +341,28 @@ public partial class PlacementModel
         return type == CTable.eFurnitureType.Chair || type == CTable.eFurnitureType.Table
             || type == CTable.eFurnitureType.VendingMachine || type == CTable.eFurnitureType.FoodStall;
     }
+
+    // 층 필수 시설: 계산대·키오스크·통합 계단실·출입구. 층마다 기본 제공되고 옮기기만 된다(철거·회수·상점 없음).
+    public static bool IsFacilityFurniture(int tid, bool isSub)
+    {
+        if (isSub)
+            return false;
+
+        var row = GameInstance.Table.Get<CTable.FurnitureRow>(tid);
+        return row != null && IsFacilityType((CTable.eFurnitureType)row.FurnitureType);
+    }
+
+    private static bool IsFacilityType(CTable.eFurnitureType type)
+    {
+        return type == CTable.eFurnitureType.Counter || type == CTable.eFurnitureType.Kiosk
+            || type == CTable.eFurnitureType.Stairwell || type == CTable.eFurnitureType.Door;
+    }
+
+    // 층 종류별 필수 시설. 매장 = 계산대·키오스크·통합 계단실·출입구, 테라스 = 통합 계단실·출입구(퇴장·층 이동만).
+    private static readonly CTable.eFurnitureType[] STORE_FACILITY_TYPES =
+        { CTable.eFurnitureType.Counter, CTable.eFurnitureType.Kiosk, CTable.eFurnitureType.Stairwell, CTable.eFurnitureType.Door };
+    private static readonly CTable.eFurnitureType[] TERRACE_FACILITY_TYPES =
+        { CTable.eFurnitureType.Stairwell, CTable.eFurnitureType.Door };
 
     #endregion
 
@@ -789,9 +812,14 @@ public partial class PlacementModel
         if (furnitureGroup != null)
         {
             foreach (var row in furnitureGroup.All.Values)
+            {
+                // 층 필수 시설은 층마다 기본 제공되고 사고팔거나 보관함에서 꺼내지 않는다.
+                if (IsFacilityType((CTable.eFurnitureType)row.FurnitureType))
+                    continue;
                 dataList.Add(new UIScrollFurnitureData { Tid = row.Tid, Name = row.Name, Price = row.Price, IsSub = false,
                     Category = (CTable.eFurnitureCategory)row.Category, Width = Mathf.Max(1, row.Width), Height = Mathf.Max(1, row.Height),
                     StoredCount = GetStoredCount(row.Tid, false), IsUnlimitedUnlocked = IsUnlimitedUnlocked(row.Tid, false), OwnedCount = GetOwnedCount(row.Tid, false) });
+            }
         }
 
         var subFurnitureGroup = GameInstance.Table.GetTable<CTable.SubFurnitureRow>();
@@ -980,7 +1008,11 @@ public partial class PlacementModel
         if (reapplyPresets)
         {
             foreach (int floor in GameInstance.Model.Floor.UnlockedFloors.ToList())
+            {
                 ApplyFloorPreset(floor, grant: false, allAreas, notify: false);
+                // 기본 배치 자리가 막혀 못 놓은 시설은 가까운 빈 칸에라도 놓는다.
+                EnsureRequiredFacilities(floor, allAreas, notify: false);
+            }
         }
 
         mInventoryVersion.Value++;
@@ -1182,6 +1214,145 @@ public partial class PlacementModel
         return painted;
     }
 
+    // 그 층에 빠진 필수 시설 종류(매장 = 계산대·키오스크·통합 계단실·출입구, 테라스 = 통합 계단실·출입구). 다 있으면 빈 목록.
+    // 가구 테스트 창의 '층 기본 배치'가 빠진 시설 경고를 띄울 때도 쓴다.
+    public List<CTable.eFurnitureType> GetMissingRequiredFacilities(int floor, bool isTerrace)
+    {
+        var placedTypes = new HashSet<CTable.eFurnitureType>();
+        foreach (var record in mDicPlacedFurniture.Values)
+        {
+            if (record.Floor != floor || record.IsSub)
+                continue;
+            var row = GameInstance.Table.Get<CTable.FurnitureRow>(record.Tid);
+            if (row != null)
+                placedTypes.Add((CTable.eFurnitureType)row.FurnitureType);
+        }
+
+        var requiredTypes = isTerrace ? TERRACE_FACILITY_TYPES : STORE_FACILITY_TYPES;
+        return requiredTypes.Where(type => !placedTypes.Contains(type)).ToList();
+    }
+
+    public static string GetFacilityTypeName(CTable.eFurnitureType type)
+    {
+        switch (type)
+        {
+            case CTable.eFurnitureType.Counter: return "계산대";
+            case CTable.eFurnitureType.Kiosk: return "키오스크";
+            case CTable.eFurnitureType.Stairwell: return "통합 계단실";
+            case CTable.eFurnitureType.Door: return "출입구";
+            default: return type.ToString();
+        }
+    }
+
+    // 층 필수 시설(계산대·키오스크·통합 계단실·출입구)이 그 층에 없으면 놓는다. 기존 세이브·이미 기본 배치를 깐 층·리셋 후에도 손님 동선이 끊기지 않게 한다.
+    // 자리는 층 기본 배치(FP_{floor})에 있는 같은 종류 시설의 칸을 먼저 쓰고, 막혀 있으면 그 칸에서 가까운 빈 칸을 찾는다.
+    // 보관 재고가 있으면 그것을 쓰고 없으면 보유 +1로 지급한다. 반환값 = 놓은 시설 수.
+    public int EnsureRequiredFacilities(int floor, TilePlacementArea[] allAreas = null, bool notify = true)
+    {
+        allAreas ??= Object.FindObjectsByType<TilePlacementArea>(FindObjectsSortMode.None);
+        var area = System.Array.Find(allAreas, a => a != null && a.Floor == floor);
+        if (area == null)
+            return 0;
+
+        var furnitureTable = GameInstance.Table.GetTable<CTable.FurnitureRow>();
+        if (furnitureTable == null)
+            return 0;
+
+        FloorPresetData preset = null;
+        bool isPresetLoaded = false;
+        int placedCount = 0;
+
+        foreach (var type in GetMissingRequiredFacilities(floor, area.IsTerrace))
+        {
+            if (!isPresetLoaded)
+            {
+                preset = LoadFloorPreset(floor);
+                isPresetLoaded = true;
+            }
+
+            // 기본 배치에 있는 그 종류 시설(없으면 표에서 Tid가 가장 작은 행).
+            var presetEntry = preset?.Furniture.FirstOrDefault(e => e != null && !e.IsSub
+                && GameInstance.Table.Get<CTable.FurnitureRow>(e.Tid) is { } r && (CTable.eFurnitureType)r.FurnitureType == type);
+            int tid = presetEntry?.Tid ?? furnitureTable.All.Values
+                .Where(r => (CTable.eFurnitureType)r.FurnitureType == type).Select(r => r.Tid).DefaultIfEmpty(0).Min();
+            if (tid <= 0)
+            {
+                Logger.Warning($"[PlacementModel] {floor}층 필수 시설 {type}에 해당하는 가구 행이 없습니다.");
+                continue;
+            }
+
+            var preferredCell = presetEntry?.Cell ?? (Vector2Int)area.WorldToCell(area.Bounds.center);
+            var record = new PlacedFurnitureRecord
+            {
+                Tid = tid, IsSub = false, Floor = floor, Position = area.Bounds.center,
+                Direction = presetEntry?.Direction ?? CTable.eFurnitureDirection.Down, FlipX = presetEntry?.FlipX ?? false,
+            };
+
+            // 보관 재고(리셋으로 치운 시설 등)는 배치 기록을 넣기 전에 세야 한다(넣은 뒤엔 보관 0으로 보여 보유가 또 늘어난다).
+            bool hasStored = GetStoredCount(tid, false) > 0;
+            int placementId = mNextPlacementId;
+            if (!TrySpawnNearCell(placementId, record, preferredCell, area, allAreas))
+            {
+                Logger.Warning($"[PlacementModel] {floor}층에 필수 시설 {type}(Tid={tid})을 놓을 빈 칸을 찾지 못했습니다.");
+                continue;
+            }
+
+            mNextPlacementId++;
+            mDicPlacedFurniture[placementId] = record;
+            if (!hasStored)
+                AddOwned(tid, false, notify: false);
+            placedCount++;
+        }
+
+        if (placedCount > 0)
+        {
+            Logger.Log($"[PlacementModel] {floor}층에 없던 필수 시설 {placedCount}개를 놓았습니다.");
+            if (notify)
+            {
+                mInventoryVersion.Value++;
+                mPlacedLayoutChanged.OnNext(Unit.Default);
+            }
+        }
+        return placedCount;
+    }
+
+    // preferredCell부터 가까운 칸 순서로 놓아 본다(층 영역 안의 칸만). 놓으면 record.Cell/Position이 그 칸으로 채워진다.
+    private bool TrySpawnNearCell(int placementId, PlacedFurnitureRecord record, Vector2Int preferredCell, TilePlacementArea area, TilePlacementArea[] allAreas)
+    {
+        var bounds = area.Bounds;
+        var min = area.WorldToCell(bounds.min);
+        var max = area.WorldToCell(bounds.max);
+
+        var candidates = new List<Vector2Int> { preferredCell };
+        for (int x = min.x; x <= max.x; x++)
+        {
+            for (int y = min.y; y <= max.y; y++)
+            {
+                var cell = new Vector2Int(x, y);
+                if (cell != preferredCell)
+                    candidates.Add(cell);
+            }
+        }
+        candidates.Sort((a, b) => (a - preferredCell).sqrMagnitude.CompareTo((b - preferredCell).sqrMagnitude));
+
+        // 칸마다 프리팹을 만들어 보지 않도록, 표의 크기로 이미 막힌 칸(벽·다른 가구)은 먼저 거른다. 손님 칸 등 나머지 검사는 SpawnRecord가 한다.
+        var row = GameInstance.Table.Get<CTable.FurnitureRow>(record.Tid);
+        var footprint = new Vector2Int(Mathf.Max(1, row?.Width ?? 1), Mathf.Max(1, row?.Height ?? 1));
+        int layer = row?.LayoutOrder ?? 0;
+
+        foreach (var cell in candidates)
+        {
+            if (!area.IsBasePlacementValidAt(new Vector3Int(cell.x, cell.y, 0), footprint, ePlacementSurface.Floor, layer, null))
+                continue;
+
+            record.Cell = cell;
+            record.Position = bounds.center;
+            if (SpawnRecord(placementId, record, allAreas, validate: true))
+                return true;
+        }
+        return false;
+    }
+
     // 층 기본 배치 에셋(Addressables 주소 FloorPreset/FP_{floor}). 기본 배치를 만들지 않은 층이 대부분이라 주소가 없으면 조용히 null.
     private static FloorPresetData LoadFloorPreset(int floor)
     {
@@ -1272,6 +1443,10 @@ public partial class PlacementModel
                 area.OccupyBase(record.Position, placeable.Footprint, placementId, placeable.GroupId, placeable.LayoutOrder,
                     placeable.AccessOffsets, placeable.ClearanceOffsets);
         }
+
+        // 계산대 시설에 딸린 직원. GameModeLobby+FSM.InitCharStaffs()는 가구 복원보다 먼저 돌아 이 직원을 모르므로 여기서 초기화한다.
+        foreach (var staff in instance.GetComponentsInChildren<CharStaff>(true))
+            staff.Init();
 
         // GameModeLobby+FSM.InitDessertStands()는 이 시점보다 먼저 끝나 있어 DessertModel 재고 복원(ApplyPendingDessertData)이
         // 이미 끝난 뒤다 — 종류 재지정만 반영하고, 진열 수량(SyncDisplayToSavedCount)도 여기서 직접 채워준다.
@@ -1486,13 +1661,14 @@ public partial class PlacementModel
         return "매장 · 테라스";
     }
 
-    // 층에 놓인 가구 수(배치 수 제한 기준). 고정 가구·바닥타일·벽지는 세지 않는다.
+    // 층에 놓인 가구 수(배치 수 제한 기준). 고정 가구·층 필수 시설·바닥타일·벽지는 세지 않는다.
     public int GetPlacedCountOnFloor(int floor)
     {
         int count = 0;
         foreach (var record in mDicPlacedFurniture.Values)
         {
-            if (record.Floor == floor && !record.Fixed && !IsUnlimitedFurniture(record.Tid, record.IsSub))
+            if (record.Floor == floor && !record.Fixed && !IsUnlimitedFurniture(record.Tid, record.IsSub)
+                && !IsFacilityFurniture(record.Tid, record.IsSub))
                 count++;
         }
         return count;
@@ -1538,6 +1714,10 @@ public partial class PlacementModel
         }
 
         if (target == null || target.IsFixed)
+            return false;
+
+        // 층 필수 시설(계산대·키오스크·계단실·출입구)은 옮기기만 된다. 들고 있던 시설은 위 Cancel로 원위치에 돌아가 있다.
+        if (IsFacilityFurniture(target.FurnitureTid, target.IsSubFurniture))
             return false;
 
         // 위에 고정 sub가구가 있는 베이스 등 철거할 수 없으면 선택은 그대로 둔다.

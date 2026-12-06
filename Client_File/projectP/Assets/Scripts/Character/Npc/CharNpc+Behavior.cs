@@ -416,14 +416,19 @@ public partial class CharNpc
         return kioskWaypoint != null ? kioskWaypoint.GetComponentInParent<Intaraction_Kiosk>() : null;
     }
 
-    // 층 프리팹(World_*)에서 Trigger_Order 웨이포인트는 PlacementGridArea 아래에, 직원은 층 루트 아래에 따로 있다.
-    // 웨이포인트 부모에 직원이 없으면 같은 층 루트에서 찾는다.
+    // 계산대 시설 가구(fac_counter)에서 Trigger_Order 웨이포인트와 직원은 같은 가구 아래 형제로 붙어 있다.
+    // 웨이포인트 부모 → 그 가구 → 같은 층 루트 순으로 찾는다.
     private static CharStaff FindCounterStaff(Waypoint counter)
     {
         if (counter == null)
             return null;
 
         var staff = counter.GetComponentInParent<CharStaff>();
+        if (staff != null)
+            return staff;
+
+        var furniture = counter.GetComponentInParent<PlaceableObject>();
+        staff = furniture != null ? furniture.GetComponentInChildren<CharStaff>() : null;
         return staff != null ? staff : counter.transform.root.GetComponentInChildren<CharStaff>();
     }
 

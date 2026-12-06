@@ -49,6 +49,8 @@ public class GameModeFurnitureTest : GameModeBase
 
     // 띄운 층의 ID(WaypointGroup.Order = Floor.csv Tid). 층을 띄우지 않았으면 0.
     public int StageFloor => mFloorStage != null && mArea != null ? mArea.Floor : 0;
+    // 띄운 층이 테라스층인지(필수 시설 종류가 다르다).
+    public bool IsStageTerrace => StageFloor > 0 && mArea.IsTerrace;
 
 #if UNITY_EDITOR
     // Inspector 편집이 연달아 들어와도(드래그 등) 다음 에디터 틱에 한 번만 새로고침한다.

@@ -202,6 +202,14 @@ public class FurnitureTestWindow : OdinEditorWindow
     [InlineEditor(InlineEditorObjectFieldModes.Foldout)]
     [SerializeField] private FloorPresetData mPreset;
 
+    // 띄운 층에 매장/테라스 필수 시설이 빠지면 경고한다(빠진 채 저장하면 첫 실행·해금 때 게임이 가까운 빈 칸에 임의로 채운다).
+    [OnInspectorGUI]
+    private void DrawMissingFacilityWarning()
+    {
+        if (HasMissingFacilities)
+            Sirenix.Utilities.Editor.SirenixEditorGUI.WarningMessageBox(MissingFacilityMessage);
+    }
+
     [HorizontalGroup("PresetButtons")]
     [Button("현재 배치 → 저장", ButtonSizes.Medium), EnableIf(nameof(HasStage))]
     [PropertyTooltip("띄운 층에 지금 놓인 가구·바닥타일·벽지를 에셋에 쓴다. 에셋이 없으면 FP_{층Tid}로 새로 만든다.\n인스펙터에서 켜 둔 Fixed는 같은 가구·같은 칸이면 유지된다.")]
@@ -211,6 +219,10 @@ public class FurnitureTestWindow : OdinEditorWindow
         if (mPreset == null)
             mPreset = FloorPresetEditorUtility.FindPreset(floor) ?? FloorPresetEditorUtility.CreatePreset(floor);
         if (mPreset == null || !FloorPresetEditorUtility.ConfirmFloorMatch(mPreset, floor, "저장"))
+            return;
+
+        if (HasMissingFacilities && !EditorUtility.DisplayDialog("층 기본 배치",
+                MissingFacilityMessage + "\n그래도 저장할까요?", "저장", "취소"))
             return;
 
         FloorPresetEditorUtility.Capture(mPreset, floor);
@@ -236,6 +248,29 @@ public class FurnitureTestWindow : OdinEditorWindow
     #endregion
 
     private int StageFloor => IsTestPlaying ? GameModeFurnitureTest.Current.StageFloor : 0;
+
+    private List<CTable.eFurnitureType> GetMissingFacilities()
+    {
+        if (!HasStage)
+            return new List<CTable.eFurnitureType>();
+        return GameInstance.Model.Placement.GetMissingRequiredFacilities(StageFloor, GameModeFurnitureTest.Current.IsStageTerrace);
+    }
+
+    private bool HasMissingFacilities => GetMissingFacilities().Count > 0;
+
+    private string MissingFacilityMessage
+    {
+        get
+        {
+            var missing = GetMissingFacilities();
+            if (missing.Count == 0)
+                return string.Empty;
+
+            string role = GameModeFurnitureTest.Current.IsStageTerrace ? "테라스" : "매장";
+            string names = string.Join(", ", missing.Select(PlacementModel.GetFacilityTypeName));
+            return $"{role} 필수 시설이 빠졌습니다: {names}\n손님 등장·결제·층 이동·퇴장에 필요합니다. 빠진 채 저장하면 게임이 가까운 빈 칸에 임의로 놓습니다.";
+        }
+    }
     private bool HasStage => StageFloor > 0;
     private bool CanLoadFloor => IsTestPlaying && mFloorPrefab != null;
     private bool CanReloadPreset => HasStage && mPreset != null;

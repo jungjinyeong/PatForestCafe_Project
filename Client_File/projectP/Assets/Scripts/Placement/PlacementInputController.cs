@@ -245,10 +245,12 @@ public class PlacementInputController : MonoBehaviour
         if (!IsPointerOverUI() && TryGetPointerWorld(out var worldPos))
         {
             hover = PlaceableObject.FindTopmostAt(worldPos);
-            if (hover != null && (hover.PlacementId < 0 || hover.IsFixed))
+            // 층 필수 시설은 철거할 수 없고, 그 아래 바닥 칸을 대신 지우지도 않는다(드래그로 지나갈 때는 지운다).
+            bool isFacility = hover != null && PlacementModel.IsFacilityFurniture(hover.FurnitureTid, hover.IsSubFurniture);
+            if (hover != null && (hover.PlacementId < 0 || hover.IsFixed || isFacility))
                 hover = null;
 
-            if ((hover == null || mIsDemolishDragTiles) && placement.TryGetFloorTileAt(worldPos, out var area, out var cell))
+            if ((mIsDemolishDragTiles || (hover == null && !isFacility)) && placement.TryGetFloorTileAt(worldPos, out var area, out var cell))
             {
                 tileArea = area;
                 tileCell = cell;

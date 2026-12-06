@@ -83,6 +83,9 @@ public partial class PlacementModel : IModelBase
     public IReadOnlyReactiveProperty<bool> IsDemolishMode => mIsDemolishMode;
     private readonly ReactiveProperty<bool> mIsDemolishMode = new ReactiveProperty<bool>(false);
 
+    // 지금 들고 있는 가구(없으면 null). 손님 동선 재수집이 옮기는 중인 시설의 웨이포인트를 빼는 데 쓴다.
+    public PlaceableObject HoldingPlaceable => mIsPlacing.Value ? mPlaceable : null;
+
     private Transform mTarget;
     private PlaceableObject mPlaceable;
     private TilePlacementArea mArea;
