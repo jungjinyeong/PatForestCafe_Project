@@ -87,6 +87,8 @@ public class GameModeFurnitureTest : GameModeBase
         GameInstance.Model.Placement.SetEditMode(true);
         gameObject.AddComponent<PlacementInputController>().Init();
         mArea.SetGridOverlayVisible(true);
+        // 툴에서는 유저가 놓을 수 없는 칸(잔디·벽 끝 등)에도 데코를 놓을 수 있다(겹침만 막음). 게임에도 그대로 깔린다.
+        mArea.IsFreePlacement = true;
 
 #if UNITY_EDITOR
         FurnitureVisualData.EditorValidated += OnVisualEdited;
@@ -259,6 +261,7 @@ public class GameModeFurnitureTest : GameModeBase
         mFloorStage = stage;
         mDefaultArea.SetGridOverlayVisible(false);
         mArea = areas[0];
+        mArea.IsFreePlacement = true;
         mArea.SetGridOverlayVisible(true);
         MoveCamera(mArea.Bounds.center);
         return true;

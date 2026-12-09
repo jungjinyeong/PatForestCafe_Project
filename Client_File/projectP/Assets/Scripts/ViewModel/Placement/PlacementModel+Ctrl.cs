@@ -1098,6 +1098,33 @@ public partial class PlacementModel
 
         int applied = 0;
 
+        // 기본 배치는 툴(디자이너 자유 배치)에서 만든 것이라, 유저가 놓을 수 없는 칸의 데코도 그대로 깐다. 겹침·층 역할만 검사한다.
+        bool wasFreePlacement = area.IsFreePlacement;
+        area.IsFreePlacement = true;
+        try
+        {
+            applied = ApplyPresetFurniture(preset, floor, grant, area, allAreas);
+        }
+        finally
+        {
+            area.IsFreePlacement = wasFreePlacement;
+        }
+
+        applied += ApplyPresetFloorTiles(preset, area, grant);
+
+        if (notify)
+        {
+            mInventoryVersion.Value++;
+            mPlacedLayoutChanged.OnNext(Unit.Default);
+        }
+        return applied;
+    }
+
+    // 기본 배치의 가구 항목을 놓는다(ApplyFloorPreset 전용). 반환값 = 놓은 가구 수.
+    private int ApplyPresetFurniture(FloorPresetData preset, int floor, bool grant, TilePlacementArea area, TilePlacementArea[] allAreas)
+    {
+        int applied = 0;
+
         // sub가구는 베이스의 칸 점유가 있어야 놓을 수 있으므로 베이스부터 놓는다.
         foreach (var entry in preset.Furniture.OrderBy(e => e.IsSub ? 1 : 0))
         {
@@ -1148,13 +1175,6 @@ public partial class PlacementModel
             applied++;
         }
 
-        applied += ApplyPresetFloorTiles(preset, area, grant);
-
-        if (notify)
-        {
-            mInventoryVersion.Value++;
-            mPlacedLayoutChanged.OnNext(Unit.Default);
-        }
         return applied;
     }
 

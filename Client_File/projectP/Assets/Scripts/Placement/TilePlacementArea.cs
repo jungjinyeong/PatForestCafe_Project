@@ -36,6 +36,11 @@ public class TilePlacementArea : MonoBehaviour
     // 이 영역이 속한 층(WaypointGroup). 처음 필요할 때 찾는다.
     private WaypointGroup mGroup;
 
+    // 디자이너 자유 배치: 칸 규칙(배치 칸 여부·벽/바닥 면·손님 칸)을 무시하고 같은 레이어 겹침만 막는다.
+    // 유저가 놓을 수 없는 칸(잔디·벽 끝 등)에 보여 주기용 데코를 놓기 위한 것으로, 가구 테스트 툴 영역과
+    // 층 기본 배치를 까는 동안(PlacementModel.ApplyFloorPreset)에만 켠다. 유저 배치에는 쓰지 않는다.
+    public bool IsFreePlacement { get; set; }
+
     private struct BaseSlot
     {
         public int PlacementId;
@@ -686,6 +691,10 @@ public class TilePlacementArea : MonoBehaviour
                 return false;
         }
 
+        // 자유 배치는 손님 칸·비워둘 칸 조건도 보지 않는다(데코가 손님 동선과 무관한 곳에 놓일 수 있게).
+        if (IsFreePlacement)
+            return true;
+
         return AreAccessCellsAvailable(origin, accessOffsets, selfPlacementId) && AreClearanceCellsAvailable(origin, clearanceOffsets, selfPlacementId);
     }
 
@@ -701,12 +710,15 @@ public class TilePlacementArea : MonoBehaviour
 
     private bool IsBaseCellAvailable(Vector3Int cell, ePlacementSurface surface, int layer, int selfPlacementId, System.Func<int, bool> canReplace)
     {
-        if (!mTilemap.HasTile(cell) || GetSurface(cell) != surface)
-            return false;
+        if (!IsFreePlacement)
+        {
+            if (!mTilemap.HasTile(cell) || GetSurface(cell) != surface)
+                return false;
 
-        // 다른 가구의 손님 접근 칸에는 일반 가구를 놓을 수 없다(바닥타일/카펫은 가능).
-        if (layer >= ACCESS_BLOCKING_LAYER && IsReservedByOther(cell, selfPlacementId))
-            return false;
+            // 다른 가구의 손님 접근 칸에는 일반 가구를 놓을 수 없다(바닥타일/카펫은 가능).
+            if (layer >= ACCESS_BLOCKING_LAYER && IsReservedByOther(cell, selfPlacementId))
+                return false;
+        }
 
         return !mOccupants.TryGetValue(cell, out CellOccupant occupant) ||
                !occupant.Bases.TryGetValue(layer, out BaseSlot slot) ||
