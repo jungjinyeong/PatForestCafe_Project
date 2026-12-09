@@ -26,6 +26,11 @@ public class TilePlacementArea : MonoBehaviour
     // 바닥타일 사각형 채우기(Shift+드래그) 범위 미리보기.
     private static readonly Color HIGHLIGHT_FILL_PREVIEW_FILL = new Color(0.35f, 0.85f, 1f, 0.35f);
     private static readonly Color HIGHLIGHT_FILL_PREVIEW_BORDER = new Color(0.45f, 0.9f, 1f, 0.9f);
+    // 자유 배치(가구 테스트 툴)에서 유저는 놓을 수 없고 데코로만 놓을 수 있는 칸.
+    private static readonly Color HIGHLIGHT_DECO_FILL = new Color(0.7f, 0.4f, 1f, 0.25f);
+    private static readonly Color HIGHLIGHT_DECO_BORDER = new Color(0.78f, 0.5f, 1f, 0.85f);
+    // 자유 배치 강조를 배치 칸 바깥(잔디 등)으로 넓힐 칸 수.
+    private const int FREE_PLACEMENT_HIGHLIGHT_MARGIN = 3;
     // 이 레이어 이상(일반 가구)만 손님 접근 칸을 막는다. 바닥타일(0)/카펫(1)은 위에 서도 되므로 깔 수 있다.
     private const int ACCESS_BLOCKING_LAYER = PlaceableObject.LAYER_FURNITURE_MIN;
 
@@ -78,6 +83,7 @@ public class TilePlacementArea : MonoBehaviour
     private Tile mHighlightTile;
     private Tile mBlockedTile;
     private Tile mFillPreviewTile;
+    private Tile mDecoTile;
     // G키 그리드 오버레이 전용 런타임 타일맵. 처음 켤 때 배치 칸 전체를 한 번 칠해 두고 이후엔 켜고 끄기만 한다.
     private Tilemap mGridOverlayTilemap;
     // 드래그 중인 가구 자신의 칸/손님 접근 칸을 붉게 덮어 칠한 칸 -> 덮기 전 강조 타일(되돌리기용).
@@ -252,7 +258,7 @@ public class TilePlacementArea : MonoBehaviour
             return false;
 
         Vector3Int origin = GetFootprintOrigin(worldPos, footprintCells);
-        if (!IsBasePlacementValid(origin, footprintCells, selfPlacementId, surface, layer, accessOffsets, clearanceOffsets, canReplace))
+        if (!IsBasePlacementValid(origin, footprintCells, selfPlacementId, surface, layer, accessOffsets, clearanceOffsets, canReplace, IsFreePlacement))
             return false;
 
         snappedPos = GetFootprintCenterWorld(origin, footprintCells, worldPos.z);
@@ -262,7 +268,7 @@ public class TilePlacementArea : MonoBehaviour
     // 기준 셀 origin에 베이스 가구를 놓을 수 있는지(TryGetSnappedPositionForBase의 셀 버전). 대량 설치가 칸마다 검사할 때 쓴다.
     public bool IsBasePlacementValidAt(Vector3Int origin, Vector2Int footprintCells, ePlacementSurface surface, int layer, System.Func<int, bool> canReplace)
     {
-        return mTilemap != null && IsBasePlacementValid(origin, footprintCells, -1, surface, layer, null, null, canReplace);
+        return mTilemap != null && IsBasePlacementValid(origin, footprintCells, -1, surface, layer, null, null, canReplace, IsFreePlacement);
     }
 
     // origin의 footprint 칸들에서 layer를 차지한 베이스 가구 placementId(중복 없음).
@@ -459,8 +465,48 @@ public class TilePlacementArea : MonoBehaviour
         IReadOnlyList<Vector2Int> accessOffsets, IReadOnlyList<Vector2Int> clearanceOffsets, System.Func<int, bool> canReplace = null)
     {
         var coverable = CollectCoverableCells(footprintCells,
-            origin => IsBasePlacementValid(origin, footprintCells, selfPlacementId, surface, layer, accessOffsets, clearanceOffsets, canReplace));
-        ShowHighlight(coverable.Contains, cell => GetSurface(cell) == surface);
+            origin => IsBasePlacementValid(origin, footprintCells, selfPlacementId, surface, layer, accessOffsets, clearanceOffsets, canReplace, false));
+
+        if (!IsFreePlacement)
+        {
+            ShowHighlight(coverable.Contains, cell => GetSurface(cell) == surface);
+            return;
+        }
+
+        // 자유 배치(가구 테스트 툴): 유저도 놓을 수 있는 칸은 흰색, 데코로만 놓을 수 있는 칸은 보라색, 겹쳐서 막힌 칸은 붉게.
+        var bounds = GetFreePlacementHighlightBounds();
+        var decoCoverable = CollectCoverableCells(footprintCells,
+            origin => IsBasePlacementValid(origin, footprintCells, selfPlacementId, surface, layer, null, null, canReplace, true), bounds);
+        ShowFreePlacementHighlight(bounds, coverable, decoCoverable);
+    }
+
+    // 자유 배치 강조 범위: 배치 칸 범위를 FREE_PLACEMENT_HIGHLIGHT_MARGIN칸씩 넓힌 것(z는 그대로).
+    private BoundsInt GetFreePlacementHighlightBounds()
+    {
+        var bounds = mTilemap.cellBounds;
+        int margin = FREE_PLACEMENT_HIGHLIGHT_MARGIN;
+        return new BoundsInt(bounds.xMin - margin, bounds.yMin - margin, bounds.zMin,
+            bounds.size.x + margin * 2, bounds.size.y + margin * 2, bounds.size.z);
+    }
+
+    private void ShowFreePlacementHighlight(BoundsInt bounds, HashSet<Vector3Int> userCoverable, HashSet<Vector3Int> decoCoverable)
+    {
+        if (!EnsureHighlightTilemap())
+            return;
+
+        mPreviewOverwritten.Clear();
+        mDemolishCell = null;
+        mHighlightTilemap.ClearAllTiles();
+
+        foreach (var cell in bounds.allPositionsWithin)
+        {
+            if (userCoverable.Contains(cell))
+                mHighlightTilemap.SetTile(cell, mHighlightTile);
+            else if (decoCoverable.Contains(cell))
+                mHighlightTilemap.SetTile(cell, mDecoTile);
+            else
+                mHighlightTilemap.SetTile(cell, mBlockedTile);
+        }
     }
 
     // 드래그 중 sub가구를 놓을 수 있는 자리(허용 그룹 베이스 위 + sub 비어 있음)가 덮는 칸을 강조한다.
@@ -477,12 +523,13 @@ public class TilePlacementArea : MonoBehaviour
     }
 
     // 배치 영역의 모든 칸을 기준 셀(좌하단)로 놓아 보고, 놓을 수 있는 자리의 footprint 칸을 모은다.
-    private HashSet<Vector3Int> CollectCoverableCells(Vector2Int footprintCells, System.Func<Vector3Int, bool> isValidOrigin)
+    // searchBounds를 주면(자유 배치 강조) 배치 칸이 아닌 곳까지 그 범위 전체를 기준 셀로 본다.
+    private HashSet<Vector3Int> CollectCoverableCells(Vector2Int footprintCells, System.Func<Vector3Int, bool> isValidOrigin, BoundsInt? searchBounds = null)
     {
         var coverable = new HashSet<Vector3Int>();
-        foreach (var origin in mTilemap.cellBounds.allPositionsWithin)
+        foreach (var origin in (searchBounds ?? mTilemap.cellBounds).allPositionsWithin)
         {
-            if (!mTilemap.HasTile(origin) || !isValidOrigin(origin))
+            if ((searchBounds == null && !mTilemap.HasTile(origin)) || !isValidOrigin(origin))
                 continue;
 
             foreach (var cell in IterateFootprintCells(origin, footprintCells))
@@ -641,6 +688,7 @@ public class TilePlacementArea : MonoBehaviour
         mHighlightTile = CreateHighlightTile(HIGHLIGHT_FILL, HIGHLIGHT_BORDER);
         mBlockedTile = CreateHighlightTile(HIGHLIGHT_BLOCKED_FILL, HIGHLIGHT_BLOCKED_BORDER);
         mFillPreviewTile = CreateHighlightTile(HIGHLIGHT_FILL_PREVIEW_FILL, HIGHLIGHT_FILL_PREVIEW_BORDER);
+        mDecoTile = CreateHighlightTile(HIGHLIGHT_DECO_FILL, HIGHLIGHT_DECO_BORDER);
         return true;
     }
 
@@ -682,17 +730,18 @@ public class TilePlacementArea : MonoBehaviour
     #endregion
 
     // 기준 셀 origin에 베이스 가구를 놓을 수 있는지 — 실제 배치(TryGetSnappedPositionForBase)와 강조 표시가 같이 쓰는 단일 판정.
+    // isFree: 자유 배치 규칙(겹침만 검사)으로 판정할지. 강조 표시는 유저 규칙과 자유 규칙을 둘 다 계산한다.
     private bool IsBasePlacementValid(Vector3Int origin, Vector2Int footprintCells, int selfPlacementId, ePlacementSurface surface, int layer,
-        IReadOnlyList<Vector2Int> accessOffsets, IReadOnlyList<Vector2Int> clearanceOffsets, System.Func<int, bool> canReplace = null)
+        IReadOnlyList<Vector2Int> accessOffsets, IReadOnlyList<Vector2Int> clearanceOffsets, System.Func<int, bool> canReplace, bool isFree)
     {
         foreach (var cell in IterateFootprintCells(origin, footprintCells))
         {
-            if (!IsBaseCellAvailable(cell, surface, layer, selfPlacementId, canReplace))
+            if (!IsBaseCellAvailable(cell, surface, layer, selfPlacementId, canReplace, isFree))
                 return false;
         }
 
         // 자유 배치는 손님 칸·비워둘 칸 조건도 보지 않는다(데코가 손님 동선과 무관한 곳에 놓일 수 있게).
-        if (IsFreePlacement)
+        if (isFree)
             return true;
 
         return AreAccessCellsAvailable(origin, accessOffsets, selfPlacementId) && AreClearanceCellsAvailable(origin, clearanceOffsets, selfPlacementId);
@@ -708,9 +757,9 @@ public class TilePlacementArea : MonoBehaviour
         return true;
     }
 
-    private bool IsBaseCellAvailable(Vector3Int cell, ePlacementSurface surface, int layer, int selfPlacementId, System.Func<int, bool> canReplace)
+    private bool IsBaseCellAvailable(Vector3Int cell, ePlacementSurface surface, int layer, int selfPlacementId, System.Func<int, bool> canReplace, bool isFree)
     {
-        if (!IsFreePlacement)
+        if (!isFree)
         {
             if (!mTilemap.HasTile(cell) || GetSurface(cell) != surface)
                 return false;
