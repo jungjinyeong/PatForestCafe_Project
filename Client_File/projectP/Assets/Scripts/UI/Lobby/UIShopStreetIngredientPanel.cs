@@ -44,7 +44,7 @@ public class UIShopStreetIngredientPanel : MonoBehaviour
         var gold = GameInstance.Model.Item.GetWealth(CTable.eMoneyType.Gold);
         if (gold == null || gold.Count.Value < shopRow.CurrentData.Price)
         {
-            ShowNotice("골드가 부족해요.");
+            ShowNotice(Localize.Get("Common_NotEnoughGold"));
             return;
         }
 
@@ -55,7 +55,7 @@ public class UIShopStreetIngredientPanel : MonoBehaviour
         else
             GameInstance.Model.Ingredient.Gather(shopRow.CurrentData.Tid);
 
-        ShowNotice($"{shopRow.CurrentData.Name} 1개를 샀어요.");
+        ShowNotice(Localize.Format("Shop_Bought", shopRow.CurrentData.Name));
         RefreshList();
     }
 

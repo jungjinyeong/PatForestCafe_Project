@@ -11,6 +11,12 @@ using System.Text;
 
 public class CsvToCsTool : OdinEditorWindow
 {
+    // 타입 행에 <string>으로 적은 컬럼은 로컬라이징 대상. CSV 값(한국어)은 원문으로만 쓰이고(로컬라이징 추출 툴이 읽음),
+    // Row에는 {컬럼}Key(키) 필드와 {컬럼}(현재 언어 텍스트) 프로퍼티가 생성된다.
+    public const string LOCALIZED_STRING_TYPE = "<string>";
+    private const string LOCALIZED_KEY_SUFFIX = "Key";
+    private const string LOCALIZED_SOURCE_SUFFIX = "Source";
+
     [MenuItem("Tools/CSV to CS")]
     private static void OpenWindow() => GetWindow<CsvToCsTool>().Show();
 
@@ -65,8 +71,8 @@ public class CsvToCsTool : OdinEditorWindow
     private void ProcessCsvFile(string filePath, string[] lines)
     {
         string className = Path.GetFileNameWithoutExtension(filePath);
-        string[] headers = lines[0].Split(',').Select(s => s.Trim()).ToArray();
-        string[] types   = lines[1].Split(',').Select(s => s.Trim()).ToArray();
+        string[] headers = CsvUtil.SplitLine(lines[0]).Select(s => s.Trim()).ToArray();
+        string[] types   = CsvUtil.SplitLine(lines[1]).Select(s => s.Trim()).ToArray();
 
         SaveFile(className + "Row.cs",   GenerateRowCode(className, headers, types));
         SaveFile(className + "Table.cs", GenerateGroupCode(className, headers, types));
@@ -107,7 +113,7 @@ public class CsvToCsTool : OdinEditorWindow
             for (int row = 3; row < lines.Length; row++)
             {
                 if (string.IsNullOrWhiteSpace(lines[row])) continue;
-                string[] v = lines[row].Split(',').Select(s => s.Trim()).ToArray();
+                string[] v = CsvUtil.SplitLine(lines[row]).Select(s => s.Trim()).ToArray();
                 string where = $"Enum.csv {row + 1}행";
 
                 if (v.Length < 2 || !IsIdentifier(v[0]) || !IsIdentifier(v[1]))
@@ -152,7 +158,7 @@ public class CsvToCsTool : OdinEditorWindow
             if (lines.Length < 4) continue;
 
             string tableName = Path.GetFileName(file);
-            string[] types = lines[1].Split(',').Select(s => s.Trim()).ToArray();
+            string[] types = CsvUtil.SplitLine(lines[1]).Select(s => s.Trim()).ToArray();
 
             for (int col = 0; col < types.Length; col++)
             {
@@ -174,7 +180,7 @@ public class CsvToCsTool : OdinEditorWindow
 
                 for (int row = 3; row < lines.Length; row++)
                 {
-                    string[] values = lines[row].Split(',');
+                    string[] values = CsvUtil.SplitLine(lines[row]);
                     if (col >= values.Length) continue;
                     string val = values[col].Trim();
                     if (string.IsNullOrEmpty(val) || members.Any(m => m.Name == val)) continue;
@@ -253,6 +259,14 @@ public class CsvToCsTool : OdinEditorWindow
             if (headers[i].StartsWith("@")) continue;
 
             string type = types[i];
+            if (type == LOCALIZED_STRING_TYPE)
+            {
+                // 필드에는 로컬라이징 키와 CSV 원문(키가 아직 추출되지 않았을 때 대신 표시), 같은 이름의 프로퍼티는 현재 언어 텍스트
+                fields.AppendLine($"        public string {headers[i]}{LOCALIZED_KEY_SUFFIX};");
+                fields.AppendLine($"        public string {headers[i]}{LOCALIZED_SOURCE_SUFFIX};");
+                fields.AppendLine($"        public string {headers[i]} => Localize.Get({headers[i]}{LOCALIZED_KEY_SUFFIX}, {headers[i]}{LOCALIZED_SOURCE_SUFFIX});");
+                continue;
+            }
             if (type.StartsWith("["))         type = "List<int>";
             else if (type.StartsWith("Enum")) type = type.Replace("Enum(", "").Replace(")", "").Trim();
 
@@ -275,11 +289,26 @@ namespace CTable
     private string GenerateGroupCode(string className, string[] headers, string[] types)
     {
         var parseLines = new StringBuilder();
+        int tidIdx = Array.IndexOf(headers, "Tid");
         for (int colIdx = 0; colIdx < headers.Length; colIdx++)
         {
             if (headers[colIdx].StartsWith("@")) continue;
 
-            string parseLine = BuildParseStatement(headers[colIdx], types[colIdx], colIdx);
+            string parseLine;
+            if (types[colIdx] == LOCALIZED_STRING_TYPE)
+            {
+                if (tidIdx < 0)
+                {
+                    Logger.Error($"[CsvToCs] {className}.csv: <string> 컬럼은 Tid 컬럼이 있어야 키를 만들 수 있습니다 → {headers[colIdx]} 건너뜀");
+                    continue;
+                }
+                parseLine = $"row.{headers[colIdx]}{LOCALIZED_KEY_SUFFIX} = Localize.MakeTableKey(\"{className}\", \"{headers[colIdx]}\", values[{tidIdx}].Trim());"
+                          + $"\n                row.{headers[colIdx]}{LOCALIZED_SOURCE_SUFFIX} = values[{colIdx}].Trim();";
+            }
+            else
+            {
+                parseLine = BuildParseStatement(headers[colIdx], types[colIdx], colIdx);
+            }
             parseLines.AppendLine($"                {parseLine}");
         }
 
@@ -297,7 +326,7 @@ namespace CTable
             {{
                 string line = lines[i];
                 if (string.IsNullOrWhiteSpace(line)) continue;
-                string[] values = line.Split(',');
+                string[] values = CsvUtil.SplitLine(line);
                 if (values.Length < {headers.Length}) continue;
 
                 var row = new {className}Row();

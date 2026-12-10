@@ -1,0 +1,454 @@
+﻿Key,Korean,Desc
+Common_Confirm,확인,버튼: 확인
+Common_Cancel,취소,버튼: 취소
+Common_Close,닫기,버튼: 닫기
+Option_Title,설정,설정창 제목
+Option_Language,언어,설정창: 언어 항목 이름
+Option_LanguageNotice,언어를 바꾸면 게임이 다시 시작돼요.,설정창: 언어 항목 아래 안내
+Option_LanguageChangeTitle,언어 변경,언어 변경 확인 팝업 제목
+Option_LanguageChangeMessage,"{0}(으)로 바꾸고 게임을 다시 시작할까요?
+진행 상황은 저장돼요.",언어 변경 확인 팝업 본문. {0} = 고른 언어 이름
+Option_Restart,다시 시작,언어 변경 확인 팝업: 확인 버튼
+@--- 공통·HUD·로비 ---,,
+Common_Back,돌아가기,버튼
+Common_CountPiece,{0}개,개수 단위 {0}=수량
+Common_CountCup,{0}잔,잔 단위 {0}=수량
+Common_CountCase,{0}건,건 단위 {0}=수량
+Common_CountPeople,{0}명,사람 수 {0}=수량
+Common_All,전체,필터·탭: 전체
+Lobby_CloseConfirmTitle,오늘 영업을 마감할까요?,조기 마감 확인 제목
+Lobby_CloseConfirmMessage,"새로운 손님의 입장이 중단됩니다.
+매장에 남은 손님이 모두 나가면 정산하고 저장합니다.",조기 마감 확인 본문
+Lobby_CloseEarly,조기 마감,버튼
+Lobby_KeepOpen,계속 영업,버튼
+Lobby_OpenConfirmTitle,영업을 시작할까요?,영업 시작 확인 제목
+Lobby_OpenConfirmMessage,"손님이 들어오기 시작해요.
+영업 중에는 가구를 배치할 수 없어요.",영업 시작 확인 본문
+Lobby_StartBusiness,영업 시작,버튼
+Lobby_KeepPreparing,준비 계속,버튼
+Lobby_StateOpen,영업 중,상단 영업 상태
+Lobby_StateClosing,마감 중 · 손님 {0}명,상단 영업 상태 {0}=남은 손님
+Lobby_StatePreparing,영업 준비 중,상단 영업 상태
+Lobby_StateClosed,영업 종료,상단 영업 상태
+Lobby_DateSeason,{0}일 · {1},상단 날짜 {0}=계절 안 날짜 {1}=계절
+Lobby_DayCount,{0}일차,날짜(계절 없음) {0}=날짜
+Lobby_DateText,{0} {1}일,날짜 {0}=계절 {1}=계절 안 날짜
+Lobby_ExpGuide,"<b>카페 경험치</b>
+매장 결제 · 퀘스트 완료 · 둘기딜리버리 배달 완료
+매장 판매 경험치는 결제 한 건당 소량 지급합니다.",상단 레벨 안내
+Lobby_SettlementTitle,{0} 영업 정산,정산 제목 {0}=날짜
+Lobby_SettlementSales,오늘 매출,정산 항목
+Lobby_SettlementDessertSold,빵 판매,정산 항목
+Lobby_SettlementDrinkSold,음료 판매,정산 항목
+Lobby_SettlementDelivered,배달 완료,정산 항목
+Lobby_SettlementVisitors,방문 손님,정산 항목
+Lobby_SettlementExp,카페 경험치,정산 항목
+Lobby_NoticeTitle,알림,알림 패널 제목
+Lobby_NoticeEmpty,새 알림이 없어요,알림 없음
+Lobby_NoticeOvenDone,오븐 {0} ×{1} 굽기 완료,알림 {0}=메뉴 {1}=수량
+Lobby_NoticeDeliveryOrder,둘기딜리버리 주문 #{0} 접수 · {1},알림 {0}=주문 번호 {1}=메뉴
+Lobby_NoticeCafeLevel,카페 레벨 {0} 달성!,알림 {0}=레벨
+Lobby_NoticeDessertStock,빵 진열대 재고 부족 · {0},알림 {0}=메뉴
+Lobby_NoticePreparing,{0} 영업 준비 · 가구를 정리하고 영업을 시작하세요,알림 {0}=날짜
+Lobby_NoticeClosing,영업 마감 시작 · 남은 손님이 나가면 정산해요,알림
+Lobby_NoticeClosed,{0} 영업 종료 · 매출 {1:N0}G,알림 {0}=날짜 {1}=매출
+Lobby_NoticeOpen,{0} 영업 시작,알림 {0}=날짜
+Lobby_NoticeNewSeason,새 계절이 시작됐어요,알림
+Lobby_NoticeSeasonStart,{0}이 시작됐어요,알림 {0}=계절
+Lobby_NoticeIcePopular,ICE 음료 인기,계절 알림 뒤에 붙는 힌트
+Lobby_NoticeHotPopular,HOT 음료 인기,계절 알림 뒤에 붙는 힌트
+Lobby_NoticeNoPlacementOpen,영업 중에는 가구를 배치할 수 없어요 · 영업 정산 후에 배치해 주세요,알림
+Lobby_QuestComingSoon,의뢰는 준비 중이에요,준비 중 안내
+Lobby_FloorUnlocked,열린 층: {0},층 해금 {0}=층 목록
+Lobby_FloorUnlockCost,{0} 해금 비용: {1:N0} Gold,층 해금 {0}=층 {1}=비용
+Lobby_FloorAllUnlocked,모든 {0}이 열렸습니다,층 해금 {0}=층 종류
+Lobby_FloorTypeStore,매장층,층 종류
+Lobby_FloorTypeTerrace,테라스층,층 종류
+Lobby_FloorMove,층 이동,층 목록 제목
+Lobby_FloorLocked,잠김,층 목록: 잠긴 층
+Lobby_OfflineIncome,자리를 비운 동안 {0:N0} Gold를 획득했습니다!,오프라인 수익 {0}=골드
+Lobby_Warehouse,창고,패널 제목
+Lobby_Upgrade,업그레이드,패널 제목
+Lobby_UpgradeButton,강화,버튼
+Lobby_Staff,직원,패널 제목
+Lobby_GoJobOffice,직업사무소로 이동,버튼
+Collection_Title,도감,패널 제목
+Placement_Mode,배치 모드,배치 HUD
+Placement_Undo,되돌리기,버튼
+Placement_Reset,배치 초기화,버튼
+Placement_Done,배치 완료,버튼
+Placement_GroupFloorFurniture,바닥가구,배치 트레이 탭
+Placement_GroupWallFurniture,벽가구,배치 트레이 탭
+Placement_GroupFloorTile,바닥 타일,배치 트레이 탭
+Placement_GroupWallTile,벽 타일,배치 트레이 탭
+Placement_SelectedTitle,선택 가구,패널 제목
+Placement_Storage1,창고 1,보관함 탭
+Placement_Storage2,창고 2,보관함 탭
+Placement_Size,크기,선택 가구 항목
+Placement_UsePlace,사용 장소,선택 가구 항목
+Placement_Owned,보유,선택 가구 항목
+Placement_SelectEmpty,"아래 목록에서 가구를 고르거나
+놓인 가구를 눌러 보세요",선택 가구 없음 안내
+Placement_Retrieve,회수,버튼
+Placement_StorageBox,보관함,버튼
+Common_ComingSoon,"아직 준비 중인 서비스입니다.
+가공섬 시스템이 추가되면 이용할 수 있어요.",준비 중 팝업 기본 문구
+@--- 로비 패널·상점 ---,,
+Common_Drink,음료,분류: 음료
+Common_Dessert,디저트,분류: 디저트
+Common_Ingredient,재료,분류: 재료
+Common_Desc,설명,항목 이름
+Common_Memo,메모,항목 이름
+Common_Exit,나가기,버튼
+Common_NotEnoughGold,골드가 부족해요.,알림
+Common_OwnedCount,보유 {0},보유 수량 {0}=수량
+Warehouse_TabIngredient,가공섬 재료,창고 탭
+Warehouse_Total,총 보관 {0}개,창고 총 수량 {0}=수량
+Warehouse_EmptyDessertDetail,"보관 중인 디저트가 없어요.
+오븐에서 구운 빵이 이곳에 자동으로 보관됩니다.",창고 빈 목록
+Warehouse_EmptyIngredientDetail,"보관 중인 재료가 없어요.
+가공섬에서 재료를 모아 보세요.",창고 빈 목록
+Warehouse_EmptyDessert,보관 중인 디저트가 없어요,창고 빈 목록(사이드)
+Warehouse_EmptyIngredient,보관 중인 재료가 없어요,창고 빈 목록(사이드)
+Warehouse_Empty,창고가 비어 있어요,창고 빈 목록(사이드)
+Warehouse_InfoCategory,분류,상세 항목
+Warehouse_InfoCount,보관 수량,상세 항목
+Warehouse_InfoQuality,품질,상세 항목
+Warehouse_InfoGrade,등급,상세 항목
+Warehouse_InfoTags,속성,상세 항목
+Warehouse_OvenDessert,오븐 완성 디저트,분류 값
+Warehouse_DessertIngredient,빵 재료,분류 값
+Warehouse_DrinkIngredient,음료 재료,분류 값
+Warehouse_DefaultDessertDesc,오븐으로 만든 완성 디저트입니다.,설명 없을 때
+Warehouse_DefaultIngredientDesc,가공섬에서 생산한 재료입니다.,설명 없을 때
+Warehouse_Storage,보관,창고 라벨
+Warehouse_StorageSpace,보관 공간,창고 라벨
+Warehouse_Selected,선택한 품목,창고 라벨
+Warehouse_SelectHint,품목을 선택하면 오른쪽 페이지에 상세 정보가 표시됩니다.,창고 안내
+Staff_HiredCount,채용 {0}명,직원 수 {0}=수량
+Staff_Desc,"직업사무소에서 채용한 직원이에요.
+업무 배치 기능이 열리면 층과 업무를 정해 줄 수 있어요.",직원 상세 설명
+Staff_InfoNumber,직원 번호,직원 상세 항목
+Staff_InfoSpeed,작업 속도,직원 상세 항목
+Staff_InfoAssign,배치,직원 상세 항목
+Staff_Unassigned,미배치,직원 상세 값
+Staff_DefaultName,직원 {0},이름 없을 때 {0}=Tid
+Staff_Empty,"아직 채용한 직원이 없어요.
+상점가의 직업사무소에서 채용하면
+이 목록에 자동으로 등록됩니다.",직원 빈 목록
+Staff_Manage,직원 관리,직원 화면 라벨
+Staff_Roster,직원 명단,직원 화면 라벨
+Staff_CafeStaff,카페 직원,직원 화면 라벨
+JobOffice_Title,직업사무소 · 이력서 확인,직업사무소 제목
+JobOffice_HiredCount,채용된 직원 {0}명,직업사무소 {0}=수량
+JobOffice_HireRow,{0} (작업속도 x{1:0.0})  {2:N0}G,채용 목록 {0}=이름 {1}=속도 {2}=비용
+Upgrade_CafeLevel,카페 수익 Lv.{0},업그레이드 {0}=레벨
+Upgrade_CafeEffect,골드 수익 x{0:0.0},업그레이드 {0}=배율
+Upgrade_OvenLevel,오븐 Lv.{0},업그레이드 {0}=레벨
+Upgrade_OvenCurrent,"트레이 {0}칸 · 최대 {1}개
+굽기 {2}초",오븐 현재 {0}=트레이 {1}=최대 수량 {2}=굽기 초
+Upgrade_MaxLevel,최대 레벨이에요,업그레이드
+Upgrade_Next,다음: {0},업그레이드 {0}=다음 효과
+Upgrade_OvenNextTray,트레이 {0}칸 해금,오븐 다음 효과 {0}=칸
+Upgrade_OvenNextMax,최대 수량 {0}개,오븐 다음 효과 {0}=수량
+Upgrade_OvenNextBake,굽기 {0}초,오븐 다음 효과 {0}=초
+Collection_ChapterAll,모든 레시피,도감 챕터
+Collection_ChapterDrink,음료 레시피,도감 챕터
+Collection_ChapterDessert,디저트 레시피,도감 챕터
+Collection_FoundCount,발견 {0} / {1},도감 {0}=발견 {1}=전체
+Collection_NoRecipe,레시피 없음,도감 빈 상세
+Collection_Found,발견,도감 책갈피
+Collection_NotFound,미발견,도감 책갈피
+Collection_FoundDone,발견 완료,도감 목록 상태
+Collection_Taste,맛: {0},도감 맛 {0}=태그 목록
+Collection_DrinkNoteIce,차갑게 즐기는 {0} 음료예요.,음료 설명 없을 때 {0}=종류
+Collection_DrinkNoteHot,따뜻하게 즐기는 {0} 음료예요.,음료 설명 없을 때 {0}=종류
+Collection_HintDrink,"아직 발견하지 못한 레시피예요.
+가공섬 레시피 연구소에서 개발해 보세요.",미발견 힌트
+Collection_HintDessert,"아직 배우지 못한 레시피예요.
+상점가 찍찍이에게서 레시피를 살 수 있어요.",미발견 힌트
+Collection_SelectHint,메뉴를 선택하면 오른쪽 페이지에 레시피가 펼쳐집니다.,도감 안내
+Collection_TodayRecord,오늘의 기록,도감 라벨
+DrinkType_Coffee,커피,음료 종류
+DrinkType_Tea,차,음료 종류
+DrinkType_Ade,에이드,음료 종류
+DrinkType_Juice,주스,음료 종류
+DrinkType_Smoothie,스무디,음료 종류
+DrinkType_BubbleTea,버블티,음료 종류
+Shop_Title,상점가,상점가 제목
+Shop_Bought,{0} 1개를 샀어요.,알림 {0}=품목
+Shop_RecipeLearned,{0} 레시피를 배웠어요! 오븐에서 구울 수 있어요.,알림 {0}=메뉴
+Shop_RecipeOwned,보유 중,레시피 상점 보유
+Shop_CarpenterGreeting,가게를 더 멋지게 꾸며 볼까요?,상점가 대사
+Shop_IslandContract,가공섬 계약,상점가 서비스
+Shop_IslandContractTitle,가공섬 계약 · 협약,상점가 서비스
+Shop_IslandContractDesc,새로운 가공섬 시설을 이용해요,상점가 서비스 설명
+Shop_IslandUpgrade,가공섬 업그레이드,상점가 서비스
+Shop_IslandUpgradeDesc,시설의 생산 능력을 개선해요,상점가 서비스 설명
+Shop_IslandGreeting,가공섬의 새로운 가능성을 찾아볼까요?,상점가 대사
+Shop_FurnitureTitle,가구 · 매장 설비,상점가 서비스
+Shop_BuyFurniture,가구 구입,상점가 서비스
+Shop_BuyFurnitureDesc,매장을 꾸밀 가구를 사요,상점가 서비스 설명
+Shop_FurnitureSize,크기,가구 구입 상세 항목
+Shop_FurniturePlace,사용 장소,가구 구입 상세 항목
+Shop_FurnitureQuantity,수량,가구 구입 상세 항목
+Shop_FurnitureTotal,합계,가구 구입 상세 항목
+Shop_FurniturePurchase,구매하기,가구 구입 버튼
+Shop_FurnitureOwnedUnlimited,보유 중,가구 구입 버튼(이미 산 바닥타일·벽지)
+Shop_FurnitureWithColor,{0}({1}),가구 이름+색 {0}=가구 {1}=색
+Shop_FurniturePurchased,{0} {1}개를 보관함에 넣었어요 · 가구 배치에서 꺼내 놓을 수 있어요,알림 {0}=가구 {1}=수량
+Shop_WorkshopContract,공방 협약,상점가 서비스
+Shop_WorkshopContractDesc,공방에 필요한 원재료를 공급해요,상점가 서비스 설명
+Shop_DdoliName,똘이,상인 이름
+Shop_DdoliTitle,목수 똘이,상인 이름
+Shop_SqueakyName,찍찍이,상인 이름
+Shop_SqueakyTitle,보따리상인 찍찍이,상인 이름
+Shop_SqueakyRecipeTitle,찍찍이의 빵 레시피,레시피 상점 제목
+Shop_BreadRecipe,빵 레시피,상점가 서비스
+Shop_BreadRecipeDesc,새로운 디저트 레시피를 배워요,상점가 서비스 설명
+Shop_ResearchTicketDesc,레시피 연구에 쓰는 연구권을 사요,상점가 서비스 설명
+Shop_BuyResearchTicket,연구권 구입,상점가 서비스
+Shop_FacilityUpgrade,시설 업그레이드,상점가 서비스
+Shop_FacilityUpgradeDesc,매장 시설을 업그레이드해요,상점가 서비스 설명
+Shop_FloorFacility,층별 설비,상점가 서비스
+Shop_FloorFacilityDesc,새로운 층을 열고 설비를 갖춰요,상점가 서비스 설명
+Shop_BuyIngredient,재료 구입,상점가 서비스
+Shop_BuyIngredientDesc,음료 · 디저트 재료를 골드로 사요,상점가 서비스 설명
+Shop_JobOffice,직업사무소,상점가 상인
+Shop_JobOfficeGreeting,함께 일할 직원을 찾아 드릴게요.,상점가 대사
+Shop_HireStaff,직원 채용,상점가 서비스
+Shop_CheckResume,이력서 확인,상점가 서비스
+Shop_CheckResumeDesc,지원한 직원의 이력서를 확인해요,상점가 서비스 설명
+Tag_Nutty,고소함,"맛·속성 태그(표시용, 데이터 값은 한국어 유지)"
+Tag_Basic,기본,"맛·속성 태그(표시용, 데이터 값은 한국어 유지)"
+Tag_Clean,깔끔함,"맛·속성 태그(표시용, 데이터 값은 한국어 유지)"
+Tag_Sweet,달콤함,"맛·속성 태그(표시용, 데이터 값은 한국어 유지)"
+Tag_Mild,담백함,"맛·속성 태그(표시용, 데이터 값은 한국어 유지)"
+Tag_Filling,든든함,"맛·속성 태그(표시용, 데이터 값은 한국어 유지)"
+Tag_Crispy,바삭함,"맛·속성 태그(표시용, 데이터 값은 한국어 유지)"
+Tag_Soft,부드러움,"맛·속성 태그(표시용, 데이터 값은 한국어 유지)"
+Tag_Zesty,상큼함,"맛·속성 태그(표시용, 데이터 값은 한국어 유지)"
+Tag_Texture,식감,"맛·속성 태그(표시용, 데이터 값은 한국어 유지)"
+Tag_Fresh,신선함,"맛·속성 태그(표시용, 데이터 값은 한국어 유지)"
+Tag_Bittersweet,쌉쌀함,"맛·속성 태그(표시용, 데이터 값은 한국어 유지)"
+Tag_Nutritious,영양,"맛·속성 태그(표시용, 데이터 값은 한국어 유지)"
+Tag_RichSweet,진한 단맛,"맛·속성 태그(표시용, 데이터 값은 한국어 유지)"
+Tag_Rich,진함,"맛·속성 태그(표시용, 데이터 값은 한국어 유지)"
+Tag_Salty,짭짤함,"맛·속성 태그(표시용, 데이터 값은 한국어 유지)"
+Tag_Flavorful,풍미,"맛·속성 태그(표시용, 데이터 값은 한국어 유지)"
+Tag_Fragrant,향긋함,"맛·속성 태그(표시용, 데이터 값은 한국어 유지)"
+Tag_Astringent,떫은맛,"맛·속성 태그(표시용, 데이터 값은 한국어 유지)"
+Tag_Cool,시원함,"맛·속성 태그(표시용, 데이터 값은 한국어 유지)"
+Tag_Bitter,쓴맛,"맛·속성 태그(표시용, 데이터 값은 한국어 유지)"
+Tag_RichTaste,진한 맛,"맛·속성 태그(표시용, 데이터 값은 한국어 유지)"
+Tag_Chewy,쫀득함,"맛·속성 태그(표시용, 데이터 값은 한국어 유지)"
+Tag_Refreshing,청량함,"맛·속성 태그(표시용, 데이터 값은 한국어 유지)"
+Tag_Springy,쫄깃함,"맛·속성 태그(표시용, 데이터 값은 한국어 유지)"
+IngredientCategory_Raisin,건포도,빵 재료 분류(표시용)
+IngredientCategory_Egg,계란,빵 재료 분류(표시용)
+IngredientCategory_Garlic,마늘,빵 재료 분류(표시용)
+IngredientCategory_Flour,밀가루,빵 재료 분류(표시용)
+IngredientCategory_Butter,버터,빵 재료 분류(표시용)
+IngredientCategory_Sugar,설탕,빵 재료 분류(표시용)
+IngredientCategory_Salt,소금,빵 재료 분류(표시용)
+IngredientCategory_Cinnamon,시나몬,빵 재료 분류(표시용)
+IngredientCategory_Milk,우유,빵 재료 분류(표시용)
+IngredientCategory_Chocolate,초콜릿,빵 재료 분류(표시용)
+IngredientCategory_Cheese,치즈,빵 재료 분류(표시용)
+IngredientCategory_CreamCheese,크림치즈,빵 재료 분류(표시용)
+IngredientCategory_RedBean,팥앙금,빵 재료 분류(표시용)
+@--- 음료 ---,,
+Common_None,없음,값 없음
+Common_Discard,폐기,버튼
+Common_Clear,비우기,버튼
+Common_ShortageOf,{0}이(가) 부족해요.,재료 부족 {0}=재료
+Drink_SelectIngredient,재료 선택,빈 재료 칸
+Drink_SelectBase,기본 재료 선택,재료 선택 창 제목
+Drink_SelectCustom,커스텀 재료 선택,재료 선택 창 제목
+Drink_FailedName,실패한 음료,실패 음료 이름
+Drink_FailedTitle,음… 실패한 음료,제작 결과 제목
+Drink_NoTags,속성 없음,제작 결과 속성 없음
+Drink_Completed,{0} 완성!,제작 결과 제목 {0}=음료
+Drink_MsgKnown,맛있게 완성되었어요.,커피머신 제작 결과
+Drink_MsgUndeveloped,아직 개발하지 않은 레시피예요. 가공섬 레시피 연구소에서 먼저 개발해 주세요.,커피머신 제작 결과
+Drink_MsgMismatch,등록 레시피와 다른 조합이에요.,커피머신 제작 결과
+Drink_PickupFull,픽업대가 가득 찼어요. 배달하거나 폐기해 주세요.,알림
+Drink_PickupNoSpace,픽업대에 빈 자리가 없어요.,알림
+Drink_PickupStatus,픽업대 {0}/{1},픽업대 상태 {0}=찬 칸 {1}=전체
+Drink_Production,커피머신 제작,제작 화면 제목
+Drink_Recipe,레시피,제작 화면 라벨
+Drink_BaseIngredient,기본 재료,제작 화면 라벨
+Drink_BaseTags,기본재료 속성,제작 화면 라벨
+Drink_CustomIngredient,커스텀 재료,제작 화면 라벨
+Drink_CustomTags,커스텀 재료 속성,제작 화면 라벨
+Drink_FreeInput,자유 투입,제작 화면 라벨
+Drink_Craft,제작하기,버튼
+Drink_InputInfo,투입 재료 정보,제작 화면 라벨
+Drink_ClearSlot,슬롯 비우기,버튼
+Drink_MoveToPickup,픽업대로 이동,버튼
+Drink_ProductionHelp,"왼쪽 레시피를 누르면 기본 재료가 채워져요.
+커스텀 재료는 레시피와 무관하게 속성만 더해요.
+ICE 음료의 얼음은 자동으로 들어가요.",제작 화면 안내
+Delivery_Title,둘기딜리버리,배달 제목
+Delivery_OrderNo,둘기딜리버리 #{0:00},주문 번호 {0}=번호
+Delivery_Topping,└ {0} 추가,주문 요청 {0}=재료
+Delivery_Include,+ 포함 {0},주문 요청 {0}=태그
+Delivery_Exclude,- 제외 {0},주문 요청 {0}=태그
+Delivery_Done,배달 완료! +{0:N0} 골드,알림 {0}=보상
+Delivery_EmptySlot,+ 빈 슬롯,배달 빈 칸
+Delivery_NeedRecipe,발견한 레시피가 있어야 주문이 들어와요,배달 안내
+Delivery_Deliver,배달 진행,버튼
+Delivery_Waiting,주문 대기 중,배달 빈 주문
+RecipeLab_Title,레시피 연구소,연구소 제목
+RecipeLab_Subtitle,음료 레시피를 개발하는 연구소,연구소 부제
+RecipeLab_NpcName,꾸리,NPC 이름
+RecipeLab_NpcTitle,연구소 직원 꾸리,NPC 이름
+RecipeLab_NpcDefault,“준비가 되면 재료를 올려 주세요. 제가 조합을 분석할게요!”,NPC 대사
+RecipeLab_NpcAnalyzing,"“좋아, 이제 조합을 하나씩 검증해 볼게!”",NPC 대사
+RecipeLab_NpcAlreadyKnown,“이건 이미 개발된 {0}의 레시피야. 다시 검토가 필요하겠는걸?”,NPC 대사 {0}=음료
+RecipeLab_SlotIngredient,{0}번 투입칸에 넣을 재료,재료 선택 제목 {0}=칸 번호
+RecipeLab_Discovered,발견한 레시피 {0}/{1},연구소 {0}=발견 {1}=전체
+RecipeLab_TicketCount,레시피 개발권 {0}장,연구소 {0}=수량
+RecipeLab_NoTicket,레시피 개발권이 없어요.,알림
+RecipeLab_ShortageHint,새 레시피의 기운이 느껴지지만 {0}이(가) 부족해요.,알림 {0}=재료
+RecipeLab_FoundNew,"짜잔! 새로운 레시피를 발견했어요!
+도감과 커피머신 제작 목록에 등록돼요.",연구 결과
+RecipeLab_AlreadyTitle,{0}은(는) 이미 등록된 레시피예요.,연구 결과 {0}=음료
+RecipeLab_AlreadyMessage,도감과 제작 목록에서 다시 확인할 수 있어요.,연구 결과
+RecipeLab_NotFoundTitle,아직 레시피를 발견하지 못했어요.,연구 결과
+RecipeLab_NotFoundMessage,다른 재료 조합으로 다시 연구해 보세요.,연구 결과
+RecipeLab_HistoryHint,같은 조합을 다시 시도하지 않도록 도와줘요.,연구소 안내
+RecipeLab_DevelopInfo,"개발을 통해 새 레시피를 발견하면 레시피 도감에 등록돼요.
+새 레시피는 커피머신의 제작 목록에 추가되어 더욱 다양한 음료를 만들 수 있어요.
+다양한 조합을 시도해 보세요.",연구소 안내
+RecipeLab_Develop,개발하기,버튼
+RecipeLab_Whisk,꾸리가 거품기를 휘휘,연구 연출
+RecipeLab_Checking,꾸리가 재료를 확인하고 있어요.,연구 연출
+RecipeLab_Samples,나무 조리대에 재료 샘플 등장,연구 연출
+RecipeLab_Develop2,레시피 개발,연구소 라벨
+RecipeLab_Notes,레시피 노트에 사각사각 기록,연구 연출
+RecipeLab_Mixing,믹싱볼에 재료 투입,연구 연출
+RecipeLab_UseFound,발견한 레시피를 제작에 활용해요,연구소 안내
+RecipeLab_ConfirmMessage,"새 레시피를 발견하면 레시피 개발권 1장과 재료가 소모돼요.
+현재의 재료 조합으로 개발을 시작할까요?",개발 확인
+RecipeLab_ImageArea,설명 이미지 영역,도움말 이미지 자리
+RecipeLab_ResearchHint,아직 발견하지 못한 조합을 연구해 보세요.,연구소 안내
+RecipeLab_Ingredients,연구 재료,연구소 라벨
+RecipeLab_Help,연구소 도움말,연구소 라벨
+RecipeLab_HelpMessage,"연구소는 음료 레시피를 개발할 수 있는 공간이에요.
+가공섬에서 수급한 재료와 온도를 조합해서 음료 레시피를 개발할 수 있어요.
+새 레시피를 발견했을 때만 레시피 개발권 1장과 재료가 소모돼요.",연구소 도움말
+RecipeLab_Back,연구소로 돌아가기,버튼
+RecipeLab_OpenRecipes,오픈된 레시피,연구소 라벨
+RecipeLab_IngredientTags,재료 속성,연구소 라벨
+@--- 디저트·가공섬 ---,,
+Quality_Low,하급,품질 등급
+Quality_Mid,중급,품질 등급
+Quality_High,고급,품질 등급
+Oven_DoughTitle,트레이 {0} - 반죽 설정,반죽 패널 제목 {0}=트레이 번호
+Oven_SelectIngredient,재료 선택,재료 선택 창 제목·빈 칸
+Oven_ReplaceSameCategory,{0}류만 교체할 수 있어요.,재료 선택 안내 {0}=재료 분류
+Oven_PickExtra,추가 재료를 골라 주세요. 속성이 더해져요.,재료 선택 안내
+Oven_ExpectedQuality,예상 품질 {0},반죽 예상 품질 {0}=품질
+Oven_NoExtra,추가 재료 없음,반죽 추가 재료 없음
+Oven_Quantity,{0}개 (최대 {1}),반죽 수량 {0}=수량 {1}=최대
+Oven_OwnedCount,보유 {0}개,재료 선택 보유 {0}=수량
+Oven_Tray,트레이 {0},트레이 이름 {0}=번호
+Oven_TrayEmpty,비어 있음,트레이 상태
+Oven_TrayReady,설정 완료,트레이 상태
+Oven_TrayBaking,굽는 중 {0}초,트레이 상태 {0}=남은 초
+Oven_TrayQuantity,x {0}개,트레이 수량 {0}=수량
+Oven_TrayEdit,수정하기,트레이 버튼
+Oven_BakeDone,{0} {1}개({2}) 굽기 완료! 창고에 보관했어요.,알림 {0}=메뉴 {1}=수량 {2}=품질
+Oven_Status,활성 트레이 {0} / {1}   |   굽기 {2}초   |   창고 자동 보관,오븐 상태 {0}=활성 {1}=해금 {2}=굽기 초
+Oven_NextUpgrade,다음 업그레이드: {0},오븐 다음 업그레이드 {0}=효과
+Oven_MaxLevel,오븐 최대 레벨,오븐 최대
+Oven_TrayLockedNotice,오븐 업그레이드 후 해금됩니다. (상점가 똘이 - 시설 업그레이드),알림
+Oven_BakeStarted,굽기 시작! {0}초 뒤 창고에 자동 보관돼요.,알림 {0}=초
+Oven_NoReadyTray,반죽을 설정한 트레이가 없어요.,알림
+Oven_DefaultBreadDesc,정성껏 구운 빵이에요.,빵 설명 없을 때
+Oven_NoStock,보관 중인 빵이 없어요.,빵 재고 없음
+Oven_StartBake,굽기 시작하기,버튼
+Oven_BakeTrays,굽기 트레이,오븐 라벨
+Oven_HelpBake,"굽기를 시작하면 설정한 모든 트레이의 재료를 합산해 한 번에 차감해요. 굽기가 끝나면 완성한 빵을 창고(빵 재고)로 자동으로 옮겨 보관하고, 진열대에는 높은 품질부터 올라가요.",오븐 도움말
+Oven_BaseIngredient,기본 재료 <size=80%><color=#846D53>품질 반영</color></size>,반죽 라벨(태그 유지)
+Oven_ExtraIngredient,추가 재료 <size=80%><color=#846D53>특성/가치 반영</color></size>,반죽 라벨(태그 유지)
+Oven_RecipeTags,레시피 속성,반죽 라벨
+Oven_ExtraTags,추가 재료 속성,반죽 라벨
+Oven_HelpDough,"레시피를 고르면 기본 재료가 채워져요.
+기본 재료 칸을 눌러 같은 분류의 더 좋은 재료로 바꾸면 완성 품질이 올라가요(등급 평균).",반죽 안내
+Oven_DoughSetup,반죽 설정,반죽 패널 라벨
+Oven_QuestSample1,빵 5개 굽기,퀘스트 목록 예시
+Oven_QuestSample2,신규 디저트 1종 굽기,퀘스트 목록 예시
+Oven_QuestSample3,우유식빵 3개 굽기,퀘스트 목록 예시
+Oven_BreadStock,빵 재고,오븐 라벨
+Oven_HelpUpgrade,"상점가 똘이의 시설 업그레이드에서 오븐을 업그레이드하면 사용할 수 있는 트레이가 늘어나고, 트레이별 최대 굽기 수량과 굽기 시간도 개선할 수 있어요.",오븐 도움말
+Oven_SelectedRecipe,선택 레시피,반죽 라벨
+Oven_ClearSlot,선택 슬롯 비우기,버튼
+Oven_ImageArea,안내 이미지 공간,도움말 이미지 자리
+Oven_Upgrade,오븐 업그레이드,오븐 라벨
+Oven_Title,오븐 제작,오븐 화면 제목
+Oven_Help,오븐 제작 도움말,오븐 도움말 제목
+Oven_StoreDesserts,완성 디저트 보관,오븐 라벨
+Oven_UseIngredient,이 재료 사용,버튼
+Oven_TrayLocked,"잠김
+
+오븐 업그레이드 후
+해금됩니다.",잠긴 트레이
+Oven_Quantity2,제작 수량,반죽 라벨
+Oven_StoreInWarehouse,창고에 디저트 보관,오븐 라벨
+Oven_QuestList,퀘스트 목록,오븐 라벨
+Oven_ClearTray,트레이 비우기,버튼
+Oven_TrayHint,트레이를 눌러 반죽과 수량을 설정해 주세요.,오븐 안내
+Oven_SaveDough,트레이에 반죽 저장,버튼
+Oven_UnlockedRecipes,해금된 디저트 레시피,반죽 라벨
+DessertSelect_EmptyStand,{0} (빈 자리),진열대 선택 {0}=진열대 이름
+Minigame_Gained,{0} {1} 획득!,미니게임 결과 {0}=품질 표시 {1}=재료
+Workshop_Workers,일꾼 배치: {0} / {1},공방 {0}=배치 {1}=고용
+Workshop_HireCost,고용 비용: {0:N0} Gold,공방 {0}=비용
+Workshop_Producing,생산 중: {0} (해제),공방 슬롯 {0}=재료
+Workshop_EmptySlot,비어있음 (선택: {0}),공방 슬롯 {0}=후보 재료
+Island_Gathered,{0}: {1} +1 (보유 {2}),채집 결과 {0}=시설 {1}=재료 {2}=보유
+@--- 가공섬 버튼 ---,,
+Island_DessertMinigame,빵 미니게임,가공섬 버튼
+Island_BackToLobby,로비로,가공섬 버튼
+@--- 가구 배치 ---,,
+FurnitureCategory_Display,진열대,가구 분류 탭
+FurnitureCategory_Table,테이블,가구 분류 탭
+FurnitureCategory_Chair,의자,가구 분류 탭
+FurnitureCategory_Stand,스탠드,가구 분류 탭
+FurnitureCategory_Deco,장식,가구 분류 탭
+FurnitureCategory_Partition,파티션,가구 분류 탭
+Placement_SizeCells,{0}×{1}칸,가구 크기 {0}=가로 {1}=세로
+Placement_PlaceStore,매장,사용 장소
+Placement_PlaceTerrace,테라스,사용 장소
+Placement_PlaceBoth,매장 · 테라스,사용 장소
+Placement_StorageComingSoon,창고 확장은 준비 중이에요,준비 중 안내
+Placement_Count,배치 {0} / {1},배치 수 {0}=놓은 수 {1}=최대
+Placement_CountNoMax,배치 {0},배치 수 {0}=놓은 수
+Placement_ResetMessage,"놓은 가구를 모두 보관함으로 돌리고
+층 기본 배치로 되돌릴까요?
+(초기화는 되돌릴 수 없어요)",배치 초기화 확인
+Placement_ResetOk,초기화,버튼
+Placement_GuideDemolishMode,철거 모드,조작 안내
+Placement_GuideDemolish,철거 (보관함으로 회수) · 바닥은 드래그로 지우기,조작 안내
+Placement_GuideDemolishOff,철거 모드 끄기,조작 안내
+Placement_GuidePlaceDrag,놓기 · 드래그 연속,조작 안내
+Placement_GuideFill,드래그 영역 채우기,조작 안내
+Placement_GuideRotate,회전,조작 안내
+Placement_GuideStop,그만 놓기,조작 안내
+Placement_GuidePlace,배치,조작 안내
+Placement_GuideFlip,좌우 반전,조작 안내
+Placement_GuidePickUp,가구 집기,조작 안내
+Placement_GuideGrid,그리드 표시,조작 안내
+Placement_Fold,접기,트레이 버튼
+Placement_Unfold,펼치기,트레이 버튼
+Placement_EmptyStored,보관 중인 가구가 없어요 · 상점가 똘이에게서 살 수 있어요,트레이 빈 목록
+Placement_EmptyCategory,이 분류의 가구가 없어요,트레이 빈 목록
+Placement_StoredCount,보관 {0},가구 목록 보관 수 {0}=수량
+Placement_FloorFull,이 층에는 가구를 최대 {0}개까지 놓을 수 있어요,알림 {0}=최대
+Placement_Confirm,확정,배치 확인 버튼
+Lobby_Unlock,해금,층 해금 버튼
+@--- 설정 ---,,
+Option_LanguageLocked,"영업 중에는 언어를 바꿀 수 없어요.
+영업 준비 중이나 영업 종료 후에 바꿔 주세요.",설정창: 영업 중 언어 변경 불가 안내

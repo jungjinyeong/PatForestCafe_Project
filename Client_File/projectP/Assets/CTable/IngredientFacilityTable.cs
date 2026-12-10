@@ -12,14 +12,16 @@ namespace CTable
             {
                 string line = lines[i];
                 if (string.IsNullOrWhiteSpace(line)) continue;
-                string[] values = line.Split(',');
+                string[] values = CsvUtil.SplitLine(line);
                 if (values.Length < 4) continue;
 
                 var row = new IngredientFacilityRow();
                 row.Tid = int.TryParse(values[0].Trim(), out int _Tid) ? _Tid : 0;
-                row.Name = values[1].Trim();
+                row.NameKey = Localize.MakeTableKey("IngredientFacility", "Name", values[0].Trim());
+                row.NameSource = values[1].Trim();
                 row.Ingredients = string.IsNullOrEmpty(values[2].Trim()) ? new List<int>() : values[2].Trim().Split('|').Select(int.Parse).ToList();
-                row.Desc = values[3].Trim();
+                row.DescKey = Localize.MakeTableKey("IngredientFacility", "Desc", values[0].Trim());
+                row.DescSource = values[3].Trim();
 
                 AddRow(row.Tid, row);
             }

@@ -21,8 +21,8 @@ public class UIPopupCollection : UIWndBase, IUIParam<UIPopupCollection.Param>
         public int SelectTid;
     }
 
-    private static readonly string[] TAB_NAMES = CollectionEntries.FILTER_NAMES;
-    private static readonly string[] CHAPTER_NAMES = { "모든 레시피", "음료 레시피", "디저트 레시피" };
+    private static readonly string[] TAB_KEYS = CollectionEntries.FILTER_KEYS;
+    private static readonly string[] CHAPTER_KEYS = { "Collection_ChapterAll", "Collection_ChapterDrink", "Collection_ChapterDessert" };
 
     [Header("Tabs")]
     [SerializeField] private UIButtonEx[] mTabButtons;
@@ -84,7 +84,7 @@ public class UIPopupCollection : UIWndBase, IUIParam<UIPopupCollection.Param>
         mRequest = param;
     }
 
-    public static string GetCategoryName(bool isDrink) => isDrink ? "음료" : "디저트";
+    public static string GetCategoryName(bool isDrink) => Localize.Get(isDrink ? "Common_Drink" : "Common_Dessert");
 
     private void OnSelectRow(UIScrollRow row)
     {
@@ -107,14 +107,14 @@ public class UIPopupCollection : UIWndBase, IUIParam<UIPopupCollection.Param>
         {
             var entries = GetEntries((CollectionEntries.eFilter)i).ToList();
             if (i < mTabTexts.Length)
-                mTabTexts[i].SetTextEx($"{TAB_NAMES[i]} {entries.Count(e => e.Discovered)}/{entries.Count}");
+                mTabTexts[i].SetTextEx($"{Localize.Get(TAB_KEYS[i])} {entries.Count(e => e.Discovered)}/{entries.Count}");
             if (i < mTabSelectedMarks.Length)
                 mTabSelectedMarks[i].SetActive(i == (int)tab);
         }
 
         var list = GetEntries(tab).ToList();
-        mTextChapter.SetTextEx(CHAPTER_NAMES[(int)tab]);
-        mTextChapterCount.SetTextEx($"발견 {list.Count(e => e.Discovered)} / {list.Count}");
+        mTextChapter.SetTextEx(Localize.Get(CHAPTER_KEYS[(int)tab]));
+        mTextChapterCount.SetTextEx(Localize.Format("Collection_FoundCount", list.Count(e => e.Discovered), list.Count));
 
         mScrollEx.SetData(list);
         mScrollEx.ScrollToTop();
@@ -145,7 +145,7 @@ public class UIPopupCollection : UIWndBase, IUIParam<UIPopupCollection.Param>
         {
             mTextBookmark.SetTextEx(string.Empty);
             mTextRecipeNumber.SetTextEx(string.Empty);
-            mTextRecipeName.SetTextEx("레시피 없음");
+            mTextRecipeName.SetTextEx(Localize.Get("Collection_NoRecipe"));
             mTextCategoryStamp.SetTextEx(string.Empty);
             mImageArt.enabled = false;
             mTextArtPlaceholder.SetTextEx(string.Empty);
@@ -156,7 +156,7 @@ public class UIPopupCollection : UIWndBase, IUIParam<UIPopupCollection.Param>
 
         var menuRow = GameInstance.Table.Get<CTable.MenuItemRow>(entry.Tid);
 
-        mTextBookmark.SetTextEx(entry.Discovered ? "발견" : "미발견");
+        mTextBookmark.SetTextEx(Localize.Get(entry.Discovered ? "Collection_Found" : "Collection_NotFound"));
         mTextRecipeNumber.SetTextEx($"RECIPE {entry.Number:00}");
         mTextRecipeName.SetTextEx(entry.Discovered ? menuRow?.Name ?? entry.Tid.ToString() : "???");
         mTextCategoryStamp.SetTextEx(GetStampText(entry));
@@ -191,14 +191,13 @@ public class UIPopupCollection : UIWndBase, IUIParam<UIPopupCollection.Param>
             var dessertRow = GameInstance.Table.Get<CTable.DessertRow>(entry.Tid);
             var tags = dessertRow.GetTags().ToList();
             string desc = dessertRow?.Desc ?? string.Empty;
-            return tags.Count > 0 ? $"{desc}\n맛: {string.Join(", ", tags)}" : desc;
+            return tags.Count > 0 ? $"{desc}\n{Localize.Format("Collection_Taste", LocalizeTag.JoinTags(tags))}" : desc;
         }
 
         var drinkRow = GameInstance.Table.Get<CTable.DrinkRow>(entry.Tid);
         if (drinkRow == null)
             return string.Empty;
 
-        string temp = drinkRow.DrinkTempType == CTable.eDrinkTempType.Ice ? "차갑게" : "따뜻하게";
         var ingredientTable = GameInstance.Table.GetTable<CTable.DrinkIngredientRow>();
         var drinkTags = GetDrinkIngredientTids(drinkRow)
             .SelectMany(tid => ingredientTable?.Get(tid).GetTags() ?? Enumerable.Empty<string>())
@@ -206,28 +205,28 @@ public class UIPopupCollection : UIWndBase, IUIParam<UIPopupCollection.Param>
             .ToList();
 
         string note = string.IsNullOrEmpty(drinkRow.Desc)
-            ? $"{temp} 즐기는 {GetDrinkTypeName(drinkRow.DrinkType)} 음료예요."
+            ? Localize.Format(drinkRow.DrinkTempType == CTable.eDrinkTempType.Ice ? "Collection_DrinkNoteIce" : "Collection_DrinkNoteHot", GetDrinkTypeName(drinkRow.DrinkType))
             : drinkRow.Desc;
-        return drinkTags.Count > 0 ? $"{note}\n맛: {string.Join(", ", drinkTags)}" : note;
+        return drinkTags.Count > 0 ? $"{note}\n{Localize.Format("Collection_Taste", LocalizeTag.JoinTags(drinkTags))}" : note;
     }
 
     private static string GetUndiscoveredHint(UIScrollCollectionData entry)
     {
         return entry.IsDrink
-            ? "아직 발견하지 못한 레시피예요.\n가공섬 레시피 연구소에서 개발해 보세요."
-            : "아직 배우지 못한 레시피예요.\n상점가 찍찍이에게서 레시피를 살 수 있어요.";
+            ? Localize.Get("Collection_HintDrink")
+            : Localize.Get("Collection_HintDessert");
     }
 
     private static string GetDrinkTypeName(CTable.eDrinkType type)
     {
         switch (type)
         {
-            case CTable.eDrinkType.Coffee: return "커피";
-            case CTable.eDrinkType.Tea: return "차";
-            case CTable.eDrinkType.Ade: return "에이드";
-            case CTable.eDrinkType.Juice: return "주스";
-            case CTable.eDrinkType.Smoothie: return "스무디";
-            case CTable.eDrinkType.BubbleTea: return "버블티";
+            case CTable.eDrinkType.Coffee: return Localize.Get("DrinkType_Coffee");
+            case CTable.eDrinkType.Tea: return Localize.Get("DrinkType_Tea");
+            case CTable.eDrinkType.Ade: return Localize.Get("DrinkType_Ade");
+            case CTable.eDrinkType.Juice: return Localize.Get("DrinkType_Juice");
+            case CTable.eDrinkType.Smoothie: return Localize.Get("DrinkType_Smoothie");
+            case CTable.eDrinkType.BubbleTea: return Localize.Get("DrinkType_BubbleTea");
             default: return string.Empty;
         }
     }
@@ -272,7 +271,7 @@ public class UIPopupCollection : UIWndBase, IUIParam<UIPopupCollection.Param>
             if (!active) continue;
 
             mIngredientNames[i].SetTextEx(discovered ? ingredients[i].Name : "???");
-            mIngredientOwned[i].SetTextEx(discovered ? $"보유 {ingredients[i].Owned}" : string.Empty);
+            mIngredientOwned[i].SetTextEx(discovered ? Localize.Format("Common_OwnedCount", ingredients[i].Owned) : string.Empty);
         }
     }
 }

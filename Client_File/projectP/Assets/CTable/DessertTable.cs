@@ -12,7 +12,7 @@ namespace CTable
             {
                 string line = lines[i];
                 if (string.IsNullOrWhiteSpace(line)) continue;
-                string[] values = line.Split(',');
+                string[] values = CsvUtil.SplitLine(line);
                 if (values.Length < 10) continue;
 
                 var row = new DessertRow();
@@ -24,7 +24,8 @@ namespace CTable
                 row.DessertIngredient5 = int.TryParse(values[6].Trim(), out int _DessertIngredient5) ? _DessertIngredient5 : 0;
                 row.RecipePrice = long.TryParse(values[7].Trim(), out long _RecipePrice) ? _RecipePrice : 0;
                 row.Tags = values[8].Trim();
-                row.Desc = values[9].Trim();
+                row.DescKey = Localize.MakeTableKey("Dessert", "Desc", values[0].Trim());
+                row.DescSource = values[9].Trim();
 
                 AddRow(row.Tid, row);
             }

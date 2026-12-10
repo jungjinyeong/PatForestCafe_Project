@@ -22,7 +22,7 @@ public class UIPopupComingSoon : UIWndBase, IUIParam<UIPopupComingSoon.Param>
     {
         base.Init();
 
-        mDefaultMessage = mTextMessage != null ? mTextMessage.text : string.Empty;
+        mDefaultMessage = Localize.Get("Common_ComingSoon");
     }
 
     public void Set(Param param)

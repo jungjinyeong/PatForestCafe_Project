@@ -37,7 +37,7 @@ public class UIPopupJobOffice : UIWndBase, IUIParam<UIPopupJobOffice.Param>
         mSpawnedRows.Clear();
 
         if (mTextHiredCount != null)
-            mTextHiredCount.text = $"채용된 직원 {GameInstance.Model.Staff.HiredStaff.Count}명";
+            mTextHiredCount.text = Localize.Format("JobOffice_HiredCount", GameInstance.Model.Staff.HiredStaff.Count);
 
         if (mListContainer == null || mRowButtonTemplate == null)
             return;
@@ -55,7 +55,7 @@ public class UIPopupJobOffice : UIWndBase, IUIParam<UIPopupJobOffice.Param>
 
             var text = rowGO.GetComponentInChildren<TextMeshProUGUI>();
             if (text != null)
-                text.text = $"{row.Name} (작업속도 x{row.WorkSpeed:0.0})  {nextCost:N0}G";
+                text.text = Localize.Format("JobOffice_HireRow", row.Name, row.WorkSpeed, nextCost);
 
             var btn = rowGO.GetComponent<UIButtonEx>();
             int tid = row.Tid;

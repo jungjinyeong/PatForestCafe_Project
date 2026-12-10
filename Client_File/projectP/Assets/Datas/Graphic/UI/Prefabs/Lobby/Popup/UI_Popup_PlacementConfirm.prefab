@@ -242,8 +242,29 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 1960257160620901963, guid: 266621e48fc940b44a04bdf484d24d0e, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4589442174447064151}
   m_SourcePrefab: {fileID: 100100000, guid: 266621e48fc940b44a04bdf484d24d0e, type: 3}
+--- !u!1 &426870078168857366 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1960257160620901963, guid: 266621e48fc940b44a04bdf484d24d0e, type: 3}
+  m_PrefabInstance: {fileID: 2222728259727457629}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &4589442174447064151
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 426870078168857366}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 779500f8bbaf1794093a5ff2acc7cb4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UITextEx
+  mKey: Common_Cancel
 --- !u!224 &5150477380116949840 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 6458896824358458893, guid: 266621e48fc940b44a04bdf484d24d0e, type: 3}
@@ -383,7 +404,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 3783515152855201004, guid: 8b481910ca4cfdc43b50240744c779b8, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 9079007478246837603}
   m_SourcePrefab: {fileID: 100100000, guid: 8b481910ca4cfdc43b50240744c779b8, type: 3}
 --- !u!224 &3195964436879637333 stripped
 RectTransform:
@@ -401,6 +425,24 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cdc7934d629305544861405e32b859ea, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UIButtonEx
+--- !u!1 &7984036925886212883 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3783515152855201004, guid: 8b481910ca4cfdc43b50240744c779b8, type: 3}
+  m_PrefabInstance: {fileID: 6506929278929690623}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &9079007478246837603
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7984036925886212883}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 779500f8bbaf1794093a5ff2acc7cb4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UITextEx
+  mKey: Placement_Confirm
 --- !u!1001 &8986299200421802306
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -500,7 +542,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 3783515152855201004, guid: 81f39581812678f4d89329cd4484cda9, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8840662463610582460}
   m_SourcePrefab: {fileID: 100100000, guid: 81f39581812678f4d89329cd4484cda9, type: 3}
 --- !u!224 &766358016248780264 stripped
 RectTransform:
@@ -518,3 +563,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cdc7934d629305544861405e32b859ea, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UIButtonEx
+--- !u!1 &5202785113262867886 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3783515152855201004, guid: 81f39581812678f4d89329cd4484cda9, type: 3}
+  m_PrefabInstance: {fileID: 8986299200421802306}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &8840662463610582460
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5202785113262867886}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 779500f8bbaf1794093a5ff2acc7cb4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UITextEx
+  mKey: Placement_GuideRotate

@@ -25,15 +25,15 @@ public partial class NoticeModel
         var model = GameInstance.Model;
 
         model.Oven.OnBakeCompleted
-            .Subscribe(e => Push(eNoticeType.Oven, $"오븐 {GetMenuName(e.recipeTid)} ×{e.quantity} 굽기 완료"))
+            .Subscribe(e => Push(eNoticeType.Oven, Localize.Format("Lobby_NoticeOvenDone", GetMenuName(e.recipeTid), e.quantity)))
             .AddTo(mSourceDisposables);
 
         model.Delivery.Orders.ObserveAdd()
-            .Subscribe(e => Push(eNoticeType.Delivery, $"둘기딜리버리 주문 #{e.Value.OrderNo} 접수 · {GetMenuName(e.Value.DrinkTid)}"))
+            .Subscribe(e => Push(eNoticeType.Delivery, Localize.Format("Lobby_NoticeDeliveryOrder", e.Value.OrderNo, GetMenuName(e.Value.DrinkTid))))
             .AddTo(mSourceDisposables);
 
         model.Cafe.OnLevelUp
-            .Subscribe(level => Push(eNoticeType.CafeLevel, $"카페 레벨 {level} 달성!"))
+            .Subscribe(level => Push(eNoticeType.CafeLevel, Localize.Format("Lobby_NoticeCafeLevel", level)))
             .AddTo(mSourceDisposables);
 
         model.Business.State
@@ -54,7 +54,7 @@ public partial class NoticeModel
             int tid = dessert.TId;
             dessert.Count.Pairwise()
                 .Where(p => p.Previous > 0 && p.Current == 0)
-                .Subscribe(_ => Push(eNoticeType.DessertStock, $"빵 진열대 재고 부족 · {GetMenuName(tid)}"))
+                .Subscribe(_ => Push(eNoticeType.DessertStock, Localize.Format("Lobby_NoticeDessertStock", GetMenuName(tid))))
                 .AddTo(mSourceDisposables);
         }
     }
@@ -64,20 +64,20 @@ public partial class NoticeModel
         var business = GameInstance.Model.Business;
         switch (state)
         {
-            case eBusinessState.Preparing: return $"{business.GetDateText(business.Day.Value)} 영업 준비 · 가구를 정리하고 영업을 시작하세요";
-            case eBusinessState.Closing: return "영업 마감 시작 · 남은 손님이 나가면 정산해요";
-            case eBusinessState.Closed: return $"{business.GetDateText(business.Day.Value)} 영업 종료 · 매출 {business.TodayGold.Value:N0}G";
-            default: return $"{business.GetDateText(business.Day.Value)} 영업 시작";
+            case eBusinessState.Preparing: return Localize.Format("Lobby_NoticePreparing", business.GetDateText(business.Day.Value));
+            case eBusinessState.Closing: return Localize.Get("Lobby_NoticeClosing");
+            case eBusinessState.Closed: return Localize.Format("Lobby_NoticeClosed", business.GetDateText(business.Day.Value), business.TodayGold.Value);
+            default: return Localize.Format("Lobby_NoticeOpen", business.GetDateText(business.Day.Value));
         }
     }
 
     private static string GetSeasonMessage(CTable.SeasonRow season)
     {
-        if (season == null) return "새 계절이 시작됐어요";
+        if (season == null) return Localize.Get("Lobby_NoticeNewSeason");
 
-        string hint = season.IceDrinkRate > season.HotDrinkRate ? " · ICE 음료 인기"
-            : season.HotDrinkRate > season.IceDrinkRate ? " · HOT 음료 인기" : string.Empty;
-        return $"{season.Name}이 시작됐어요{hint}";
+        string hint = season.IceDrinkRate > season.HotDrinkRate ? " · " + Localize.Get("Lobby_NoticeIcePopular")
+            : season.HotDrinkRate > season.IceDrinkRate ? " · " + Localize.Get("Lobby_NoticeHotPopular") : string.Empty;
+        return Localize.Format("Lobby_NoticeSeasonStart", season.Name) + hint;
     }
 
     private static string GetMenuName(int tid)

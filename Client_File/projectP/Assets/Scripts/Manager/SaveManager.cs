@@ -20,6 +20,9 @@ public class SaveManager : MonoBehaviour
 
     private IDisposable mAutoSaveDisposable;
 
+    // GameInstance.Restart()가 켠다. 씬을 다시 불러와도 남도록 static. 다음 Load에서 한 번 쓰고 끈다.
+    public static bool SkipNextOfflineIncome;
+
     private bool mHasPendingOfflineIncome;
     private int mPendingOfflineGold;
     private double mPendingOfflineSeconds;
@@ -133,10 +136,10 @@ public class SaveManager : MonoBehaviour
         data.Desserts.AddRange(pendingDesserts.Values);
 
         foreach (var kvp in GameInstance.Model.Placement.GetAllOwned())
-            data.OwnedFurniture.Add(new OwnedFurnitureSaveEntry { Tid = kvp.Key.tid, IsSub = kvp.Key.isSub, Count = kvp.Value });
+            data.OwnedFurniture.Add(new OwnedFurnitureSaveEntry { Tid = kvp.Key.tid, IsSub = kvp.Key.isSub, Count = kvp.Value, ColorIndex = kvp.Key.color });
 
         foreach (var kvp in GameInstance.Model.Placement.GetAllPlacements())
-            data.PlacedFurniture.Add(new PlacedFurnitureSaveEntry { PlacementId = kvp.Key, Tid = kvp.Value.Tid, Position = kvp.Value.Position, Floor = kvp.Value.Floor, Cell = kvp.Value.Cell, AssignedDessertTid = kvp.Value.AssignedDessertTid, IsSub = kvp.Value.IsSub, Direction = (int)kvp.Value.Direction, FlipX = kvp.Value.FlipX, Fixed = kvp.Value.Fixed });
+            data.PlacedFurniture.Add(new PlacedFurnitureSaveEntry { PlacementId = kvp.Key, Tid = kvp.Value.Tid, Position = kvp.Value.Position, Floor = kvp.Value.Floor, Cell = kvp.Value.Cell, AssignedDessertTid = kvp.Value.AssignedDessertTid, IsSub = kvp.Value.IsSub, Direction = (int)kvp.Value.Direction, FlipX = kvp.Value.FlipX, Fixed = kvp.Value.Fixed, ColorIndex = kvp.Value.ColorIndex });
 
         foreach (var (floor, cell, tid) in GameInstance.Model.Placement.GetAllFloorTiles())
             data.FloorTiles.Add(new FloorTileSaveEntry { Floor = floor, Cell = cell, Tid = tid });
@@ -205,7 +208,7 @@ public class SaveManager : MonoBehaviour
             }
 
             GameInstance.Model.Placement.RestorePlacement(entry.PlacementId, entry.Tid, entry.Position, entry.Floor, entry.Cell,
-                (CTable.eFurnitureDirection)entry.Direction, entry.FlipX, entry.AssignedDessertTid, entry.IsSub, entry.Fixed);
+                (CTable.eFurnitureDirection)entry.Direction, entry.FlipX, entry.AssignedDessertTid, entry.IsSub, entry.Fixed, entry.ColorIndex);
         }
         if (droppedPlacements > 0)
             Logger.Log($"[SaveManager] 구 바닥타일/표에 없는 가구 배치 {droppedPlacements}건을 버렸습니다.");
@@ -224,7 +227,7 @@ public class SaveManager : MonoBehaviour
             foreach (var entry in data.OwnedFurniture)
             {
                 if (IsFurnitureTidValid(entry.Tid, entry.IsSub))
-                    GameInstance.Model.Placement.RestoreOwned(entry.Tid, entry.IsSub, entry.Count);
+                    GameInstance.Model.Placement.RestoreOwned(entry.Tid, entry.IsSub, entry.Count, entry.ColorIndex);
             }
         }
         GameInstance.Model.Placement.EnsureOwnedCoversPlacements();
@@ -250,7 +253,10 @@ public class SaveManager : MonoBehaviour
         LoadDelivery(data);
         LoadOven(data);
 
-        ApplyOfflineIncome(data.LastSaveUnixSeconds);
+        if (SkipNextOfflineIncome)
+            SkipNextOfflineIncome = false;
+        else
+            ApplyOfflineIncome(data.LastSaveUnixSeconds);
 
         Logger.Log($"[SaveManager] 불러오기 완료: {SavePath}");
     }

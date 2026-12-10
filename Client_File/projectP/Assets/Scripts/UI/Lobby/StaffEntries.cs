@@ -14,7 +14,7 @@ public static class StaffEntries
             {
                 Index = i,
                 Tid = hired[i].Tid,
-                Name = row?.Name ?? $"직원 {hired[i].Tid}",
+                Name = row?.Name ?? Localize.Format("Staff_DefaultName", hired[i].Tid),
                 WorkSpeed = row != null && row.WorkSpeed > 0f ? row.WorkSpeed : 1f,
             });
         }

@@ -8,6 +8,8 @@ using Unity.VisualScripting;
 
 public partial class GameInstance : MonoBehaviour
 {
+    private bool mIsRestarting;
+
     void Awake()
     {
         mInstance = this;
@@ -23,6 +25,9 @@ public partial class GameInstance : MonoBehaviour
 
         mTableMgr = new TableManager();
         mTableMgr.LoadAllTables();
+
+        // 테이블 Row의 <string> 컬럼과 UITextEx가 쓰는 텍스트. UI보다 먼저 로드한다.
+        Localize.Load();
 
         if (UI == null && FindFirstObjectByType<UIManager>() == null)
         {
@@ -86,5 +91,47 @@ public partial class GameInstance : MonoBehaviour
     public void Reset()
     {
         mSoundMgr?.Destory();
+    }
+
+    // 게임을 처음부터 다시 시작한다(언어 변경 등). 저장 → 씬을 넘어 남는 GameInstance·UIManager를 지우고 →
+    // 지금 씬을 다시 불러온다. 다시 불린 씬의 GameInstance가 Awake에서 Init부터 다시 한다(저장 데이터도 다시 로드).
+    public void Restart()
+    {
+        if (mIsRestarting)
+            return;
+        mIsRestarting = true;
+
+        // Clear()는 부르지 않는다: 모델을 먼저 비우면 씬이 바뀌기 전 프레임에 옛 씬 객체(배치 입력 등)가
+        // 모델을 읽다가 오류가 난다. 모델·UI는 GameInstance·UIManager와 함께 사라지고 새 Init이 다시 만든다.
+        mSaveMgr?.Save();
+        mSaveMgr?.StopAutoSave();
+        // 다시 불러오는 몇 초를 자리 비움으로 세지 않도록 다음 로드에서 오프라인 수익을 한 번 건너뛴다.
+        SaveManager.SkipNextOfflineIncome = true;
+
+        var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
+        string scenePath = scene.path;
+        int buildIndex = scene.buildIndex;
+
+#if !UNITY_EDITOR
+        // 빌드 설정에 없는 씬은 다시 불러올 수 없다. GameInstance·UIManager를 지우기 전에 막아야 게임이 멈추지 않는다.
+        if (buildIndex < 0)
+        {
+            Logger.Error($"[GameInstance] 빌드 설정에 없는 씬({scene.name})이라 재시작할 수 없습니다. 바뀐 설정은 다음 실행부터 적용됩니다.");
+            mIsRestarting = false;
+            return;
+        }
+#endif
+
+        if (UI != null)
+            Destroy(UI.gameObject);
+        Destroy(gameObject);
+
+#if UNITY_EDITOR
+        // 에디터는 빌드 설정에 없는 씬(MainLobby 등)도 다시 불러올 수 있도록 경로로 로드한다.
+        UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(scenePath,
+            new UnityEngine.SceneManagement.LoadSceneParameters(UnityEngine.SceneManagement.LoadSceneMode.Single));
+#else
+        UnityEngine.SceneManagement.SceneManager.LoadScene(buildIndex);
+#endif
     }
 }

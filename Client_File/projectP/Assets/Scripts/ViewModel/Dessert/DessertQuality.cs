@@ -15,7 +15,7 @@ public static class DessertQuality
 
     // TODO(기획): 임시 판매가 배율. 확정 시 Config/테이블로 이동.
     private static readonly float[] SALE_MULTIPLIERS = { 1f, 1.2f, 1.5f };
-    private static readonly string[] NAMES = { "하급", "중급", "고급" };
+    private static readonly string[] NAME_KEYS = { "Quality_Low", "Quality_Mid", "Quality_High" };
     private static readonly string[] COLORS = { "#8A8A8A", "#4E8FCF", "#D9952D" };
 
     // 높은 품질부터 — 진열대가 생산 재고를 꺼내는 순서.
@@ -25,7 +25,7 @@ public static class DessertQuality
     public static eDessertQuality FromGrade(int grade) => (eDessertQuality)Mathf.Clamp(grade, 1, COUNT);
 
     public static float GetSaleMultiplier(eDessertQuality quality) => SALE_MULTIPLIERS[ToIndex(quality)];
-    public static string GetName(eDessertQuality quality) => NAMES[ToIndex(quality)];
+    public static string GetName(eDessertQuality quality) => Localize.Get(NAME_KEYS[ToIndex(quality)]);
     public static string GetColorHex(eDessertQuality quality) => COLORS[ToIndex(quality)];
 
     // 재료 등급 뱃지용 컬러 텍스트. 등급을 쓰지 않는 재료(Grade 0)는 빈 문자열.

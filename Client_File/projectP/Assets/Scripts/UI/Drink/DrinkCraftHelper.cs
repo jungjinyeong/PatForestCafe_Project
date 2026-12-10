@@ -24,7 +24,7 @@ public static class DrinkCraftHelper
     public static string BuildTagText(IEnumerable<int> ingredientTids)
     {
         var tags = PickupDrinkData.CollectTags(ingredientTids);
-        return tags.Count > 0 ? string.Join(", ", tags) : "없음";
+        return tags.Count > 0 ? LocalizeTag.JoinTags(tags) : Localize.Get("Common_None");
     }
 
     // 재료 선택 모달 목록. 얼음은 자동 소모라 제외하고, 남은 수량 = 보유 - 모든 슬롯에 예약된 수량

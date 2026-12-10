@@ -404,6 +404,7 @@ GameObject:
   - component: {fileID: 3181998059382736461}
   - component: {fileID: 241198307196856381}
   - component: {fileID: 8500168793510647142}
+  - component: {fileID: 3781425936261438058}
   m_Layer: 5
   m_Name: Text
   m_TagString: Untagged
@@ -530,6 +531,19 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &3781425936261438058
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 200574503946330976}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 779500f8bbaf1794093a5ff2acc7cb4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UITextEx
+  mKey: Drink_ClearSlot
 --- !u!1 &227790834799162131
 GameObject:
   m_ObjectHideFlags: 0
@@ -541,6 +555,7 @@ GameObject:
   - component: {fileID: 504806746584045856}
   - component: {fileID: 8325156607837967130}
   - component: {fileID: 709578315120357493}
+  - component: {fileID: 3676383971484902206}
   m_Layer: 5
   m_Name: Text
   m_TagString: Untagged
@@ -667,6 +682,19 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &3676383971484902206
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 227790834799162131}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 779500f8bbaf1794093a5ff2acc7cb4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UITextEx
+  mKey: Drink_MoveToPickup
 --- !u!1 &246458380069317385
 GameObject:
   m_ObjectHideFlags: 0
@@ -1552,6 +1580,7 @@ GameObject:
   - component: {fileID: 2294746156354239531}
   - component: {fileID: 5441672673962078673}
   - component: {fileID: 6984421751787081734}
+  - component: {fileID: 5432036572035952541}
   m_Layer: 5
   m_Name: Text_CustomLabel
   m_TagString: Untagged
@@ -1678,6 +1707,19 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &5432036572035952541
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1097726128974157147}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 779500f8bbaf1794093a5ff2acc7cb4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UITextEx
+  mKey: Drink_CustomIngredient
 --- !u!1 &1099871831675355847
 GameObject:
   m_ObjectHideFlags: 0
@@ -2281,6 +2323,7 @@ GameObject:
   - component: {fileID: 5387688938093305986}
   - component: {fileID: 1522757627785791500}
   - component: {fileID: 8524603070938831208}
+  - component: {fileID: 2279393799482989139}
   m_Layer: 5
   m_Name: Text_BaseHint
   m_TagString: Untagged
@@ -2407,6 +2450,19 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &2279393799482989139
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1520077822975835752}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 779500f8bbaf1794093a5ff2acc7cb4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UITextEx
+  mKey: Drink_FreeInput
 --- !u!1 &1526829973817666129
 GameObject:
   m_ObjectHideFlags: 0
@@ -2651,6 +2707,7 @@ GameObject:
   - component: {fileID: 5661738012573917230}
   - component: {fileID: 4593545033552843112}
   - component: {fileID: 765854400368019438}
+  - component: {fileID: 4593097539159256203}
   m_Layer: 5
   m_Name: Text
   m_TagString: Untagged
@@ -2777,6 +2834,19 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &4593097539159256203
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1576277674354149366}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 779500f8bbaf1794093a5ff2acc7cb4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UITextEx
+  mKey: Drink_Craft
 --- !u!1 &1651195809581249547
 GameObject:
   m_ObjectHideFlags: 0
@@ -3664,6 +3734,7 @@ GameObject:
   - component: {fileID: 4419845717781016763}
   - component: {fileID: 8378105940182810579}
   - component: {fileID: 3018824756068574000}
+  - component: {fileID: 8906153176673000542}
   m_Layer: 5
   m_Name: Text_Label
   m_TagString: Untagged
@@ -3790,6 +3861,19 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &8906153176673000542
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2078232298388206247}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 779500f8bbaf1794093a5ff2acc7cb4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UITextEx
+  mKey: Drink_Recipe
 --- !u!1 &2182309645847657945
 GameObject:
   m_ObjectHideFlags: 0
@@ -4362,6 +4446,7 @@ GameObject:
   - component: {fileID: 5674291119594747099}
   - component: {fileID: 8249084896056290935}
   - component: {fileID: 5799661758657155228}
+  - component: {fileID: 1133247906369667674}
   m_Layer: 5
   m_Name: Text_Guide
   m_TagString: Untagged
@@ -4491,6 +4576,19 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &1133247906369667674
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2530694360794654012}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 779500f8bbaf1794093a5ff2acc7cb4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UITextEx
+  mKey: Drink_ProductionHelp
 --- !u!1 &2666219590213278868
 GameObject:
   m_ObjectHideFlags: 0
@@ -4675,6 +4773,7 @@ GameObject:
   - component: {fileID: 6103591370911072484}
   - component: {fileID: 9068050909871974768}
   - component: {fileID: 9102289664667744119}
+  - component: {fileID: 8420836772452194135}
   m_Layer: 5
   m_Name: Text
   m_TagString: Untagged
@@ -4801,6 +4900,19 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &8420836772452194135
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2825152124960841889}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 779500f8bbaf1794093a5ff2acc7cb4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UITextEx
+  mKey: Common_Close
 --- !u!1 &2907656058569823861
 GameObject:
   m_ObjectHideFlags: 0
@@ -6096,6 +6208,7 @@ GameObject:
   - component: {fileID: 5110343378473100981}
   - component: {fileID: 4628355412752882071}
   - component: {fileID: 6171158574721811720}
+  - component: {fileID: 259090394500090845}
   m_Layer: 5
   m_Name: Text_Title
   m_TagString: Untagged
@@ -6222,6 +6335,19 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &259090394500090845
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3723699113760143760}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 779500f8bbaf1794093a5ff2acc7cb4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UITextEx
+  mKey: Drink_Production
 --- !u!1 &3758809925375493494
 GameObject:
   m_ObjectHideFlags: 0
@@ -9365,6 +9491,7 @@ GameObject:
   - component: {fileID: 6270925083234621230}
   - component: {fileID: 7792132873363320600}
   - component: {fileID: 3924991529188167366}
+  - component: {fileID: 5353905987022393373}
   m_Layer: 5
   m_Name: Text_Label
   m_TagString: Untagged
@@ -9491,6 +9618,19 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &5353905987022393373
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6884768338404377527}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 779500f8bbaf1794093a5ff2acc7cb4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UITextEx
+  mKey: Drink_InputInfo
 --- !u!1 &6993160469768944992
 GameObject:
   m_ObjectHideFlags: 0
@@ -10303,6 +10443,7 @@ GameObject:
   - component: {fileID: 1415078657284792463}
   - component: {fileID: 9215334033033309080}
   - component: {fileID: 7807832922578701744}
+  - component: {fileID: 6233309263401888072}
   m_Layer: 5
   m_Name: Text
   m_TagString: Untagged
@@ -10429,6 +10570,19 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &6233309263401888072
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7156374664996718630}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 779500f8bbaf1794093a5ff2acc7cb4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UITextEx
+  mKey: Delivery_Title
 --- !u!1 &7235086410472755467
 GameObject:
   m_ObjectHideFlags: 0
@@ -11737,6 +11891,7 @@ GameObject:
   - component: {fileID: 638747123534640077}
   - component: {fileID: 8104688082211697564}
   - component: {fileID: 2983298581263747962}
+  - component: {fileID: 8363705817660853786}
   m_Layer: 5
   m_Name: Text
   m_TagString: Untagged
@@ -11863,6 +12018,19 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &8363705817660853786
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7570496647431521345}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 779500f8bbaf1794093a5ff2acc7cb4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UITextEx
+  mKey: Common_Discard
 --- !u!1 &7678351379922105436
 GameObject:
   m_ObjectHideFlags: 0
@@ -11874,6 +12042,7 @@ GameObject:
   - component: {fileID: 8194286681319955842}
   - component: {fileID: 6234906913103038869}
   - component: {fileID: 9077337957866031799}
+  - component: {fileID: 7226980858002080212}
   m_Layer: 5
   m_Name: Text_CustomHint
   m_TagString: Untagged
@@ -12000,6 +12169,19 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &7226980858002080212
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7678351379922105436}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 779500f8bbaf1794093a5ff2acc7cb4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UITextEx
+  mKey: Drink_FreeInput
 --- !u!1 &7798441909725626476
 GameObject:
   m_ObjectHideFlags: 0
@@ -12198,6 +12380,7 @@ GameObject:
   - component: {fileID: 3557617899068961368}
   - component: {fileID: 4992828238918035060}
   - component: {fileID: 5601710786577771733}
+  - component: {fileID: 6511392046091177508}
   m_Layer: 5
   m_Name: Text_BaseLabel
   m_TagString: Untagged
@@ -12324,6 +12507,19 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &6511392046091177508
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7881020606833573268}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 779500f8bbaf1794093a5ff2acc7cb4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UITextEx
+  mKey: Drink_BaseIngredient
 --- !u!1 &7920634803361665957
 GameObject:
   m_ObjectHideFlags: 0
@@ -12581,6 +12777,7 @@ GameObject:
   - component: {fileID: 2086691778550916864}
   - component: {fileID: 2765430363738709045}
   - component: {fileID: 2784245589829335599}
+  - component: {fileID: 6556220579059440310}
   m_Layer: 5
   m_Name: Text_Label
   m_TagString: Untagged
@@ -12707,6 +12904,19 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &6556220579059440310
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8180767928625012356}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 779500f8bbaf1794093a5ff2acc7cb4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UITextEx
+  mKey: Drink_BaseTags
 --- !u!1 &8198769741339592538
 GameObject:
   m_ObjectHideFlags: 0
@@ -13080,6 +13290,7 @@ GameObject:
   - component: {fileID: 1532293167571201960}
   - component: {fileID: 8674052792019123019}
   - component: {fileID: 3198722087002846529}
+  - component: {fileID: 8518867677392318886}
   m_Layer: 5
   m_Name: Text_Label
   m_TagString: Untagged
@@ -13206,6 +13417,19 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &8518867677392318886
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8371772824712529591}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 779500f8bbaf1794093a5ff2acc7cb4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UITextEx
+  mKey: Drink_CustomTags
 --- !u!1 &8440214055127215028
 GameObject:
   m_ObjectHideFlags: 0

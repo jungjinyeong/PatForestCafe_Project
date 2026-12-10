@@ -93,8 +93,8 @@ public class UISideUpgradeView : MonoBehaviour
         var upgrade = GameInstance.Model.Upgrade;
         int cafeCost = upgrade.GetNextUpgradeCost();
         bool canCafe = owned >= cafeCost;
-        mTextCafeLevel?.SetTextEx($"카페 수익 Lv.{upgrade.Level}");
-        mTextCafeEffect?.SetTextEx($"골드 수익 x{upgrade.GoldIncomeMultiplier:0.0}");
+        mTextCafeLevel?.SetTextEx(Localize.Format("Upgrade_CafeLevel", upgrade.Level));
+        mTextCafeEffect?.SetTextEx(Localize.Format("Upgrade_CafeEffect", upgrade.GoldIncomeMultiplier));
         SetCost(mTextCafeCost, $"{cafeCost:N0} G", canCafe);
         if (mBtnCafeUpgrade != null)
             mBtnCafeUpgrade.interactable = canCafe;
@@ -102,9 +102,9 @@ public class UISideUpgradeView : MonoBehaviour
         var oven = GameInstance.Model.Oven;
         bool isMax = oven.IsMaxLevel;
         bool canOven = !isMax && owned >= oven.NextUpgradeCost;
-        mTextOvenLevel?.SetTextEx($"오븐 Lv.{oven.Level.Value}");
-        mTextOvenCurrent?.SetTextEx($"트레이 {oven.UnlockedTrayCount}칸 · 최대 {oven.MaxQuantity}개\n굽기 {oven.BakeSeconds}초");
-        mTextOvenNext?.SetTextEx(isMax ? "최대 레벨이에요" : $"다음: {oven.GetNextUpgradeSummary()}");
+        mTextOvenLevel?.SetTextEx(Localize.Format("Upgrade_OvenLevel", oven.Level.Value));
+        mTextOvenCurrent?.SetTextEx(Localize.Format("Upgrade_OvenCurrent", oven.UnlockedTrayCount, oven.MaxQuantity, oven.BakeSeconds));
+        mTextOvenNext?.SetTextEx(isMax ? Localize.Get("Upgrade_MaxLevel") : Localize.Format("Upgrade_Next", oven.GetNextUpgradeSummary()));
         SetCost(mTextOvenCost, isMax ? string.Empty : $"{oven.NextUpgradeCost:N0} G", canOven || isMax);
         if (mBtnOvenUpgrade != null)
             mBtnOvenUpgrade.interactable = canOven;

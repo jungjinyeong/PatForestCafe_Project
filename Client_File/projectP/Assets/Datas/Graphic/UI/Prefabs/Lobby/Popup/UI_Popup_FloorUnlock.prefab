@@ -905,8 +905,29 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 3783515152855201004, guid: 81f39581812678f4d89329cd4484cda9, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2910731796773821740}
   m_SourcePrefab: {fileID: 100100000, guid: 81f39581812678f4d89329cd4484cda9, type: 3}
+--- !u!1 &3783515152855199113 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3783515152855201004, guid: 81f39581812678f4d89329cd4484cda9, type: 3}
+  m_PrefabInstance: {fileID: 6501}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2910731796773821740
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3783515152855199113}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 779500f8bbaf1794093a5ff2acc7cb4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UITextEx
+  mKey: Lobby_Unlock
 --- !u!114 &7112214193399802217 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 7112214193399803916, guid: 81f39581812678f4d89329cd4484cda9, type: 3}
@@ -1030,8 +1051,29 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 3783515152855201004, guid: 81f39581812678f4d89329cd4484cda9, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3256736650404392703}
   m_SourcePrefab: {fileID: 100100000, guid: 81f39581812678f4d89329cd4484cda9, type: 3}
+--- !u!1 &1520973406890639325 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3783515152855201004, guid: 81f39581812678f4d89329cd4484cda9, type: 3}
+  m_PrefabInstance: {fileID: 2421295840929106737}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &3256736650404392703
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1520973406890639325}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 779500f8bbaf1794093a5ff2acc7cb4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UITextEx
+  mKey: Lobby_Unlock
 --- !u!114 &4839542887196916541 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 7112214193399803916, guid: 81f39581812678f4d89329cd4484cda9, type: 3}

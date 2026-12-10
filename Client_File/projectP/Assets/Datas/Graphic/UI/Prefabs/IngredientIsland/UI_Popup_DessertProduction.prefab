@@ -1688,6 +1688,7 @@ GameObject:
   - component: {fileID: 639521046782003324}
   - component: {fileID: 7561618328212972862}
   - component: {fileID: 7212243986384858471}
+  - component: {fileID: 2350308051535492267}
   m_Layer: 5
   m_Name: Text
   m_TagString: Untagged
@@ -1814,6 +1815,19 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &2350308051535492267
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 509897854010067030}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 779500f8bbaf1794093a5ff2acc7cb4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UITextEx
+  mKey: Oven_SaveDough
 --- !u!1 &566973204102559046
 GameObject:
   m_ObjectHideFlags: 0
@@ -1962,6 +1976,7 @@ GameObject:
   - component: {fileID: 711240990490726505}
   - component: {fileID: 1882832702613350598}
   - component: {fileID: 8489010328453952994}
+  - component: {fileID: 2677353078377521519}
   m_Layer: 5
   m_Name: Text
   m_TagString: Untagged
@@ -2088,6 +2103,19 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &2677353078377521519
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 567687370703329773}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 779500f8bbaf1794093a5ff2acc7cb4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UITextEx
+  mKey: Oven_QuestSample1
 --- !u!1 &578376311656625071
 GameObject:
   m_ObjectHideFlags: 0
@@ -2426,6 +2454,7 @@ GameObject:
   - component: {fileID: 6064199549213848841}
   - component: {fileID: 1561715253508798390}
   - component: {fileID: 4280422824112465529}
+  - component: {fileID: 1720355588161116214}
   m_Layer: 5
   m_Name: Text
   m_TagString: Untagged
@@ -2552,6 +2581,19 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &1720355588161116214
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 647003699481045309}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 779500f8bbaf1794093a5ff2acc7cb4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UITextEx
+  mKey: Oven_StartBake
 --- !u!1 &680089489095263542
 GameObject:
   m_ObjectHideFlags: 0
@@ -2896,6 +2938,7 @@ GameObject:
   - component: {fileID: 2515771903548121344}
   - component: {fileID: 5848227357712193376}
   - component: {fileID: 190281463847521870}
+  - component: {fileID: 8282411011990790531}
   m_Layer: 5
   m_Name: Text_Title
   m_TagString: Untagged
@@ -3022,6 +3065,19 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &8282411011990790531
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 835842683090718894}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 779500f8bbaf1794093a5ff2acc7cb4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UITextEx
+  mKey: Oven_StoreDesserts
 --- !u!1 &854695916744538845
 GameObject:
   m_ObjectHideFlags: 0
@@ -3581,6 +3637,7 @@ GameObject:
   - component: {fileID: 6970538170961303701}
   - component: {fileID: 8329676527397241226}
   - component: {fileID: 5714570656399766896}
+  - component: {fileID: 3215886938434778565}
   m_Layer: 5
   m_Name: Text
   m_TagString: Untagged
@@ -3707,6 +3764,19 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &3215886938434778565
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 995690859045665267}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 779500f8bbaf1794093a5ff2acc7cb4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UITextEx
+  mKey: Oven_DoughSetup
 --- !u!1 &1057362055296628446
 GameObject:
   m_ObjectHideFlags: 0
@@ -4478,6 +4548,7 @@ GameObject:
   - component: {fileID: 3122585945364572663}
   - component: {fileID: 9076901870661647051}
   - component: {fileID: 7724965769284505968}
+  - component: {fileID: 5663130001478629459}
   m_Layer: 5
   m_Name: Text
   m_TagString: Untagged
@@ -4604,6 +4675,19 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &5663130001478629459
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1210758699121192432}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 779500f8bbaf1794093a5ff2acc7cb4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UITextEx
+  mKey: Oven_ImageArea
 --- !u!1 &1278223920703525572
 GameObject:
   m_ObjectHideFlags: 0
@@ -4949,6 +5033,7 @@ GameObject:
   - component: {fileID: 5167151008054993012}
   - component: {fileID: 2990464485500446645}
   - component: {fileID: 1672768848858375221}
+  - component: {fileID: 4158070473301417814}
   m_Layer: 5
   m_Name: Text
   m_TagString: Untagged
@@ -5075,6 +5160,19 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &4158070473301417814
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1312394108190613312}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 779500f8bbaf1794093a5ff2acc7cb4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UITextEx
+  mKey: Common_Close
 --- !u!1 &1360789877171088263
 GameObject:
   m_ObjectHideFlags: 0
@@ -5244,6 +5342,7 @@ GameObject:
   - component: {fileID: 8600699086085886408}
   - component: {fileID: 3449589565095686316}
   - component: {fileID: 6993019516558101643}
+  - component: {fileID: 306419951273740175}
   m_Layer: 5
   m_Name: Text
   m_TagString: Untagged
@@ -5370,6 +5469,19 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &306419951273740175
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1384117862350061119}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 779500f8bbaf1794093a5ff2acc7cb4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UITextEx
+  mKey: Oven_DoughSetup
 --- !u!1 &1407107762599202213
 GameObject:
   m_ObjectHideFlags: 0
@@ -6427,6 +6539,7 @@ GameObject:
   - component: {fileID: 8034952542076965105}
   - component: {fileID: 8998045761368538646}
   - component: {fileID: 6873597981272569591}
+  - component: {fileID: 7168076123913561259}
   m_Layer: 5
   m_Name: Text
   m_TagString: Untagged
@@ -6553,6 +6666,19 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &7168076123913561259
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1769815136724693932}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 779500f8bbaf1794093a5ff2acc7cb4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UITextEx
+  mKey: Common_Close
 --- !u!1 &1805666651088848453
 GameObject:
   m_ObjectHideFlags: 0
@@ -7259,6 +7385,7 @@ GameObject:
   - component: {fileID: 2086024662999628187}
   - component: {fileID: 5610063159643471714}
   - component: {fileID: 7104832825411978534}
+  - component: {fileID: 7032334189785520714}
   m_Layer: 5
   m_Name: Text_ExtraLabel
   m_TagString: Untagged
@@ -7386,6 +7513,19 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &7032334189785520714
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1987239471702876169}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 779500f8bbaf1794093a5ff2acc7cb4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UITextEx
+  mKey: Oven_ExtraIngredient
 --- !u!1 &2066170372409675236
 GameObject:
   m_ObjectHideFlags: 0
@@ -7571,6 +7711,7 @@ GameObject:
   - component: {fileID: 3775941269782379348}
   - component: {fileID: 5371982233591630498}
   - component: {fileID: 2783482810893345349}
+  - component: {fileID: 7271392820202631625}
   m_Layer: 5
   m_Name: Text
   m_TagString: Untagged
@@ -7697,6 +7838,19 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &7271392820202631625
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2201518267078124879}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 779500f8bbaf1794093a5ff2acc7cb4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UITextEx
+  mKey: Oven_QuestSample2
 --- !u!1 &2242167615743558067
 GameObject:
   m_ObjectHideFlags: 0
@@ -8519,6 +8673,7 @@ GameObject:
   - component: {fileID: 6960428480987753846}
   - component: {fileID: 7752954829725986319}
   - component: {fileID: 1876390270895270888}
+  - component: {fileID: 1876110428809555121}
   m_Layer: 5
   m_Name: Text
   m_TagString: Untagged
@@ -8645,6 +8800,19 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &1876110428809555121
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2581608873818474994}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 779500f8bbaf1794093a5ff2acc7cb4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UITextEx
+  mKey: Oven_DoughSetup
 --- !u!1 &2588871233784541265
 GameObject:
   m_ObjectHideFlags: 0
@@ -8656,6 +8824,7 @@ GameObject:
   - component: {fileID: 7855667571331463702}
   - component: {fileID: 4162294421173631272}
   - component: {fileID: 7127729830454036997}
+  - component: {fileID: 8711615041337281089}
   m_Layer: 5
   m_Name: Text_RecipeTagLabel
   m_TagString: Untagged
@@ -8782,6 +8951,19 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &8711615041337281089
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2588871233784541265}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 779500f8bbaf1794093a5ff2acc7cb4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UITextEx
+  mKey: Oven_RecipeTags
 --- !u!1 &2598064082305057207
 GameObject:
   m_ObjectHideFlags: 0
@@ -9372,6 +9554,7 @@ GameObject:
   - component: {fileID: 2501291111619412637}
   - component: {fileID: 6432573563812194982}
   - component: {fileID: 2793961511399585118}
+  - component: {fileID: 5154811849227422393}
   m_Layer: 5
   m_Name: Text_Title
   m_TagString: Untagged
@@ -9498,6 +9681,19 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &5154811849227422393
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2715942861162044425}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 779500f8bbaf1794093a5ff2acc7cb4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UITextEx
+  mKey: Oven_Title
 --- !u!1 &2774074057762636785
 GameObject:
   m_ObjectHideFlags: 0
@@ -9934,6 +10130,7 @@ GameObject:
   - component: {fileID: 4664280545801225884}
   - component: {fileID: 3456249215274585324}
   - component: {fileID: 9067217996099721274}
+  - component: {fileID: 6852006742515372212}
   m_Layer: 5
   m_Name: Text_Title
   m_TagString: Untagged
@@ -10060,6 +10257,19 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &6852006742515372212
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2983060186347817179}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 779500f8bbaf1794093a5ff2acc7cb4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UITextEx
+  mKey: Oven_QuestList
 --- !u!1 &3000775962593998857
 GameObject:
   m_ObjectHideFlags: 0
@@ -10421,6 +10631,7 @@ GameObject:
   - component: {fileID: 2770581430957503711}
   - component: {fileID: 5252448077422607287}
   - component: {fileID: 2382948965323035268}
+  - component: {fileID: 5347414799734776502}
   m_Layer: 5
   m_Name: Text_Body
   m_TagString: Untagged
@@ -10552,6 +10763,19 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &5347414799734776502
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3087187520676062620}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 779500f8bbaf1794093a5ff2acc7cb4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UITextEx
+  mKey: Oven_HelpBake
 --- !u!1 &3104145483699880518
 GameObject:
   m_ObjectHideFlags: 0
@@ -11198,6 +11422,7 @@ GameObject:
   - component: {fileID: 3935845387116369693}
   - component: {fileID: 574533569540886946}
   - component: {fileID: 949903806593193085}
+  - component: {fileID: 7859065696380432647}
   m_Layer: 5
   m_Name: Text_Desc
   m_TagString: Untagged
@@ -11325,6 +11550,19 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &7859065696380432647
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3277763081710109152}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 779500f8bbaf1794093a5ff2acc7cb4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UITextEx
+  mKey: Oven_TrayHint
 --- !u!1 &3323117389139288402
 GameObject:
   m_ObjectHideFlags: 0
@@ -11466,6 +11704,7 @@ GameObject:
   - component: {fileID: 1737562481827740270}
   - component: {fileID: 4217800483422525385}
   - component: {fileID: 3156258741065545607}
+  - component: {fileID: 3134215690942906623}
   m_Layer: 5
   m_Name: Text
   m_TagString: Untagged
@@ -11592,6 +11831,19 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &3134215690942906623
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3338171533948366061}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 779500f8bbaf1794093a5ff2acc7cb4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UITextEx
+  mKey: Oven_TrayLocked
 --- !u!1 &3440511068927570552
 GameObject:
   m_ObjectHideFlags: 0
@@ -13300,6 +13552,7 @@ GameObject:
   - component: {fileID: 5555771571129636252}
   - component: {fileID: 3749022491860026318}
   - component: {fileID: 5135691444127846633}
+  - component: {fileID: 916441776369943340}
   m_Layer: 5
   m_Name: Text_ExtraTagLabel
   m_TagString: Untagged
@@ -13426,6 +13679,19 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &916441776369943340
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3917178994638320773}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 779500f8bbaf1794093a5ff2acc7cb4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UITextEx
+  mKey: Oven_ExtraTags
 --- !u!1 &4028917394250399748
 GameObject:
   m_ObjectHideFlags: 0
@@ -15260,6 +15526,7 @@ GameObject:
   - component: {fileID: 4554106568567585724}
   - component: {fileID: 1533548158602256162}
   - component: {fileID: 8293518560624941428}
+  - component: {fileID: 4659397231398586178}
   m_Layer: 5
   m_Name: Text
   m_TagString: Untagged
@@ -15386,6 +15653,19 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &4659397231398586178
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4624842406536263504}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 779500f8bbaf1794093a5ff2acc7cb4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UITextEx
+  mKey: Oven_UseIngredient
 --- !u!1 &4631399581634126331
 GameObject:
   m_ObjectHideFlags: 0
@@ -15397,6 +15677,7 @@ GameObject:
   - component: {fileID: 7042794851647405822}
   - component: {fileID: 2168975054685387603}
   - component: {fileID: 307541888332486287}
+  - component: {fileID: 3574848900632781053}
   m_Layer: 5
   m_Name: Text
   m_TagString: Untagged
@@ -15523,6 +15804,19 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &3574848900632781053
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4631399581634126331}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 779500f8bbaf1794093a5ff2acc7cb4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UITextEx
+  mKey: Oven_TrayLocked
 --- !u!1 &4631595342237440843
 GameObject:
   m_ObjectHideFlags: 0
@@ -15534,6 +15828,7 @@ GameObject:
   - component: {fileID: 5893148921369507299}
   - component: {fileID: 8637027785511378545}
   - component: {fileID: 1879251673544184956}
+  - component: {fileID: 3026436593172299659}
   m_Layer: 5
   m_Name: Text_Title
   m_TagString: Untagged
@@ -15660,6 +15955,19 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &3026436593172299659
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4631595342237440843}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 779500f8bbaf1794093a5ff2acc7cb4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UITextEx
+  mKey: Oven_BakeTrays
 --- !u!1 &4666057708080084136
 GameObject:
   m_ObjectHideFlags: 0
@@ -16794,6 +17102,7 @@ GameObject:
   - component: {fileID: 3326374498423184590}
   - component: {fileID: 7756787247739942252}
   - component: {fileID: 8080810760090461364}
+  - component: {fileID: 550583694597825349}
   m_Layer: 5
   m_Name: Text_Guide
   m_TagString: Untagged
@@ -16923,6 +17232,19 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &550583694597825349
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4964629990345537791}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 779500f8bbaf1794093a5ff2acc7cb4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UITextEx
+  mKey: Oven_HelpDough
 --- !u!1 &4997580396534098982
 GameObject:
   m_ObjectHideFlags: 0
@@ -18068,6 +18390,7 @@ GameObject:
   - component: {fileID: 5398557736592472923}
   - component: {fileID: 1033144111078268204}
   - component: {fileID: 5213839681340616931}
+  - component: {fileID: 9130751647181419324}
   m_Layer: 5
   m_Name: Text_Title
   m_TagString: Untagged
@@ -18194,6 +18517,19 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &9130751647181419324
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5344415129518466776}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 779500f8bbaf1794093a5ff2acc7cb4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UITextEx
+  mKey: Oven_Upgrade
 --- !u!1 &5419687289265223764
 GameObject:
   m_ObjectHideFlags: 0
@@ -18563,6 +18899,7 @@ GameObject:
   - component: {fileID: 5219190039759260565}
   - component: {fileID: 7443236530299293127}
   - component: {fileID: 984776801802699851}
+  - component: {fileID: 2435695633064044429}
   m_Layer: 5
   m_Name: Text_BaseLabel
   m_TagString: Untagged
@@ -18689,6 +19026,19 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &2435695633064044429
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5597035959006163415}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 779500f8bbaf1794093a5ff2acc7cb4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UITextEx
+  mKey: Oven_BaseIngredient
 --- !u!1 &5608692132023116973
 GameObject:
   m_ObjectHideFlags: 0
@@ -18700,6 +19050,7 @@ GameObject:
   - component: {fileID: 2604126092529630369}
   - component: {fileID: 4231298684637101322}
   - component: {fileID: 428414557521876014}
+  - component: {fileID: 7351789369169704719}
   m_Layer: 5
   m_Name: Text
   m_TagString: Untagged
@@ -18826,6 +19177,19 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &7351789369169704719
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5608692132023116973}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 779500f8bbaf1794093a5ff2acc7cb4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UITextEx
+  mKey: Oven_TrayLocked
 --- !u!1 &5625881265520836106
 GameObject:
   m_ObjectHideFlags: 0
@@ -19157,6 +19521,7 @@ GameObject:
   - component: {fileID: 4660384644447620479}
   - component: {fileID: 5087338284953352417}
   - component: {fileID: 8574612048757528623}
+  - component: {fileID: 8884991971422168512}
   m_Layer: 5
   m_Name: Text
   m_TagString: Untagged
@@ -19283,6 +19648,19 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &8884991971422168512
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5696820003922929932}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 779500f8bbaf1794093a5ff2acc7cb4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UITextEx
+  mKey: Oven_QuestSample3
 --- !u!1 &5759017665078118514
 GameObject:
   m_ObjectHideFlags: 0
@@ -19575,6 +19953,7 @@ GameObject:
   - component: {fileID: 334391550875694741}
   - component: {fileID: 6139811834053312858}
   - component: {fileID: 2863903099710998542}
+  - component: {fileID: 5442549850069756542}
   m_Layer: 5
   m_Name: Text
   m_TagString: Untagged
@@ -19701,6 +20080,19 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &5442549850069756542
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5863750762710236349}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 779500f8bbaf1794093a5ff2acc7cb4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UITextEx
+  mKey: Oven_ClearTray
 --- !u!1 &5864286819891094123
 GameObject:
   m_ObjectHideFlags: 0
@@ -21231,6 +21623,7 @@ GameObject:
   - component: {fileID: 7714620613834615553}
   - component: {fileID: 5042977594377568862}
   - component: {fileID: 3319136327939037828}
+  - component: {fileID: 6967789851102036769}
   m_Layer: 5
   m_Name: Text
   m_TagString: Untagged
@@ -21357,6 +21750,19 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &6967789851102036769
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6323156902261856366}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 779500f8bbaf1794093a5ff2acc7cb4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UITextEx
+  mKey: Oven_StoreInWarehouse
 --- !u!1 &6338803317136794087
 GameObject:
   m_ObjectHideFlags: 0
@@ -21368,6 +21774,7 @@ GameObject:
   - component: {fileID: 4752436495008667813}
   - component: {fileID: 7397156659425403232}
   - component: {fileID: 6430092594762424727}
+  - component: {fileID: 5871659458260408196}
   m_Layer: 5
   m_Name: Text_Body
   m_TagString: Untagged
@@ -21498,6 +21905,19 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &5871659458260408196
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6338803317136794087}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 779500f8bbaf1794093a5ff2acc7cb4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UITextEx
+  mKey: Oven_HelpUpgrade
 --- !u!1 &6387263760960632920
 GameObject:
   m_ObjectHideFlags: 0
@@ -22356,6 +22776,7 @@ GameObject:
   - component: {fileID: 7322997377946783399}
   - component: {fileID: 3106891747745293982}
   - component: {fileID: 191635751754048247}
+  - component: {fileID: 9157464810065272280}
   m_Layer: 5
   m_Name: Text_QtyLabel
   m_TagString: Untagged
@@ -22482,6 +22903,19 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &9157464810065272280
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6589175126261002456}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 779500f8bbaf1794093a5ff2acc7cb4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UITextEx
+  mKey: Oven_Quantity2
 --- !u!1 &6618303841579788005
 GameObject:
   m_ObjectHideFlags: 0
@@ -23114,6 +23548,7 @@ GameObject:
   - component: {fileID: 4394501620991488829}
   - component: {fileID: 1792494054517774369}
   - component: {fileID: 3068132804860655219}
+  - component: {fileID: 3641038651751685032}
   m_Layer: 5
   m_Name: Text
   m_TagString: Untagged
@@ -23240,6 +23675,19 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &3641038651751685032
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6824735890771495372}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 779500f8bbaf1794093a5ff2acc7cb4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UITextEx
+  mKey: Common_Close
 --- !u!1 &6872848304350023469
 GameObject:
   m_ObjectHideFlags: 0
@@ -23561,6 +24009,7 @@ GameObject:
   - component: {fileID: 8207563633120235370}
   - component: {fileID: 4223743328986617100}
   - component: {fileID: 2557857662684773991}
+  - component: {fileID: 2947207620780346037}
   m_Layer: 5
   m_Name: Text_Label
   m_TagString: Untagged
@@ -23687,6 +24136,19 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &2947207620780346037
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6956834378357504769}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 779500f8bbaf1794093a5ff2acc7cb4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UITextEx
+  mKey: Oven_UnlockedRecipes
 --- !u!1 &7009098395799574609
 GameObject:
   m_ObjectHideFlags: 0
@@ -23698,6 +24160,7 @@ GameObject:
   - component: {fileID: 8058384826782478613}
   - component: {fileID: 5531611895316468783}
   - component: {fileID: 4695074931891821615}
+  - component: {fileID: 3657668111859447539}
   m_Layer: 5
   m_Name: Text
   m_TagString: Untagged
@@ -23824,6 +24287,19 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &3657668111859447539
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7009098395799574609}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 779500f8bbaf1794093a5ff2acc7cb4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UITextEx
+  mKey: Oven_ImageArea
 --- !u!1 &7160329920767516928
 GameObject:
   m_ObjectHideFlags: 0
@@ -26314,6 +26790,7 @@ GameObject:
   - component: {fileID: 368213300221381530}
   - component: {fileID: 293170578087437362}
   - component: {fileID: 128146869443860127}
+  - component: {fileID: 283774240545124464}
   m_Layer: 5
   m_Name: Text_Title
   m_TagString: Untagged
@@ -26440,6 +26917,19 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &283774240545124464
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8046623381610165968}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 779500f8bbaf1794093a5ff2acc7cb4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UITextEx
+  mKey: Oven_BreadStock
 --- !u!1 &8177982391977555795
 GameObject:
   m_ObjectHideFlags: 0
@@ -27317,6 +27807,7 @@ GameObject:
   - component: {fileID: 8338756324691083178}
   - component: {fileID: 4503055119341487248}
   - component: {fileID: 7128131199533296599}
+  - component: {fileID: 8850730257037461915}
   m_Layer: 5
   m_Name: Text_Label
   m_TagString: Untagged
@@ -27443,6 +27934,19 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &8850730257037461915
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8408903758545422795}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 779500f8bbaf1794093a5ff2acc7cb4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UITextEx
+  mKey: Oven_SelectedRecipe
 --- !u!1 &8418974844779281356
 GameObject:
   m_ObjectHideFlags: 0
@@ -27915,6 +28419,7 @@ GameObject:
   - component: {fileID: 2611304909461932928}
   - component: {fileID: 5950886670037144526}
   - component: {fileID: 9179638506960719537}
+  - component: {fileID: 5027910062978617511}
   m_Layer: 5
   m_Name: Text
   m_TagString: Untagged
@@ -28041,6 +28546,19 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &5027910062978617511
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8646835150878667941}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 779500f8bbaf1794093a5ff2acc7cb4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UITextEx
+  mKey: Oven_ClearSlot
 --- !u!1 &8716926785436765540
 GameObject:
   m_ObjectHideFlags: 0
@@ -28500,6 +29018,7 @@ GameObject:
   - component: {fileID: 1754057368977010428}
   - component: {fileID: 8135054717906550583}
   - component: {fileID: 293536932848477241}
+  - component: {fileID: 6863518312578096181}
   m_Layer: 5
   m_Name: Text_Header
   m_TagString: Untagged
@@ -28626,6 +29145,19 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &6863518312578096181
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8887378468935835502}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 779500f8bbaf1794093a5ff2acc7cb4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UITextEx
+  mKey: Oven_Help
 --- !u!1 &8900788423509898162
 GameObject:
   m_ObjectHideFlags: 0
@@ -28774,6 +29306,7 @@ GameObject:
   - component: {fileID: 8496202575756948769}
   - component: {fileID: 4811971153223600104}
   - component: {fileID: 7499037344564570085}
+  - component: {fileID: 4807043710768614983}
   m_Layer: 5
   m_Name: Text
   m_TagString: Untagged
@@ -28900,6 +29433,19 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &4807043710768614983
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8948009771406761000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 779500f8bbaf1794093a5ff2acc7cb4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UITextEx
+  mKey: Common_Close
 --- !u!1 &8949214371619829453
 GameObject:
   m_ObjectHideFlags: 0

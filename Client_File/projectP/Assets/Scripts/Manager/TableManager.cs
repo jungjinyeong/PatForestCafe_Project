@@ -2,11 +2,18 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
+#if !UNITY_EDITOR
+using UnityEngine.AddressableAssets;
+#endif
 
 public class TableManager
 {
     // Assets/CSV/Enum.csv는 데이터 테이블이 아니라 CsvToCsTool이 TableEnum.cs를 만들 때 쓰는 enum 정의 파일이다.
     public const string ENUM_TABLE_NAME = "Enum";
+
+    // 빌드에서 테이블 CSV를 찾는 Addressables 라벨/주소 접두어. 주소 = Table/{파일명}
+    public const string ADDRESSABLE_LABEL = "Table";
+    public const string ADDRESS_PREFIX = "Table/";
 
     // 키: Row 타입 (e.g. CTable.ItemRow), 값: 해당 TableBaseGroup 인스턴스
     private readonly Dictionary<Type, TableBaseGroupBase> mTables = new Dictionary<Type, TableBaseGroupBase>();
@@ -28,13 +35,22 @@ public class TableManager
             RegisterTable(tableName, lines);
         }
 #else
-        // 빌드 환경: Assets/Resources/CSV 폴더에 CSV 파일을 TextAsset으로 배치 필요
-        TextAsset[] csvAssets = Resources.LoadAll<TextAsset>("CSV");
-        foreach (TextAsset csv in csvAssets)
+        // 빌드 환경: Assets/CSV/*.csv는 Addressables 라벨 Table로 등록돼 있다(TableAddressablesTool이 자동 등록).
+        var handle = Addressables.LoadAssetsAsync<TextAsset>(ADDRESSABLE_LABEL, null);
+        IList<TextAsset> csvAssets = handle.WaitForCompletion();
+        if (csvAssets == null)
         {
-            string[] lines = csv.text.Split(new[] { "\r\n", "\r", "\n" }, StringSplitOptions.None);
-            RegisterTable(csv.name, lines);
+            Logger.Error($"[TableManager] Addressables 라벨 '{ADDRESSABLE_LABEL}'의 테이블을 불러오지 못했습니다.");
         }
+        else
+        {
+            foreach (TextAsset csv in csvAssets)
+            {
+                string[] lines = csv.text.Split(new[] { "\r\n", "\r", "\n" }, StringSplitOptions.None);
+                RegisterTable(csv.name, lines);
+            }
+        }
+        Addressables.Release(handle);
 #endif
     }
 

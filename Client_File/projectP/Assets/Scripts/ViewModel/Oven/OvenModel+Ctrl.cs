@@ -39,9 +39,9 @@ public partial class OvenModel
 
         int next = mLevel.Value + 1;
         var parts = new List<string>();
-        if (GetTrayCount(next) > UnlockedTrayCount) parts.Add($"트레이 {GetTrayCount(next) - UnlockedTrayCount}칸 해금");
-        if (GetMaxQuantity(next) > MaxQuantity) parts.Add($"최대 수량 {GetMaxQuantity(next)}개");
-        if (GetBakeSeconds(next) < BakeSeconds) parts.Add($"굽기 {GetBakeSeconds(next)}초");
+        if (GetTrayCount(next) > UnlockedTrayCount) parts.Add(Localize.Format("Upgrade_OvenNextTray", GetTrayCount(next) - UnlockedTrayCount));
+        if (GetMaxQuantity(next) > MaxQuantity) parts.Add(Localize.Format("Upgrade_OvenNextMax", GetMaxQuantity(next)));
+        if (GetBakeSeconds(next) < BakeSeconds) parts.Add(Localize.Format("Upgrade_OvenNextBake", GetBakeSeconds(next)));
         return string.Join(", ", parts);
     }
 

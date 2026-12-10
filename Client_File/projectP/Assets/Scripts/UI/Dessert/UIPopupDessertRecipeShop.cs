@@ -73,7 +73,7 @@ public class UIPopupDessertRecipeShop : UIWndBase, IUIParam<UIPopupDessertRecipe
         var gold = GameInstance.Model.Item.GetWealth(CTable.eMoneyType.Gold);
         if (gold == null || gold.Count.Value < data.Price)
         {
-            ShowNotice("골드가 부족해요.");
+            ShowNotice(Localize.Get("Common_NotEnoughGold"));
             return;
         }
 
@@ -81,7 +81,7 @@ public class UIPopupDessertRecipeShop : UIWndBase, IUIParam<UIPopupDessertRecipe
         GameInstance.Model.RecipeBook.Discover(data.DessertTid);
 
         string name = GameInstance.Table.Get<CTable.MenuItemRow>(data.DessertTid)?.Name ?? data.DessertTid.ToString();
-        ShowNotice($"{name} 레시피를 배웠어요! 오븐에서 구울 수 있어요.");
+        ShowNotice(Localize.Format("Shop_RecipeLearned", name));
         RefreshList();
     }
 

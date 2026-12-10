@@ -65,33 +65,33 @@ public class UIPlacementControlGuide : MonoBehaviour
 
         if (placement.IsDemolishMode.Value)
         {
-            mBuilder.Append("<color=#FF7A7A><b>철거 모드</b></color>").Append(Separator);
-            AppendLine(controller, PlacementInputController.ACTION_PLACE, "철거 (보관함으로 회수) · 바닥은 드래그로 지우기");
+            mBuilder.Append($"<color=#FF7A7A><b>{Localize.Get("Placement_GuideDemolishMode")}</b></color>").Append(Separator);
+            AppendLine(controller, PlacementInputController.ACTION_PLACE, Localize.Get("Placement_GuideDemolish"));
             AppendKeyLine($"{controller.GetKeyDisplayName(PlacementInputController.ACTION_DEMOLISH)} / {controller.GetKeyDisplayName(PlacementInputController.ACTION_CANCEL)}",
-                "철거 모드 끄기");
+                Localize.Get("Placement_GuideDemolishOff"));
         }
         else if (placement.IsBulkPlacing)
         {
             string placeKey = controller.GetKeyDisplayName(PlacementInputController.ACTION_PLACE);
-            AppendLine(controller, PlacementInputController.ACTION_PLACE, "놓기 · 드래그 연속");
-            AppendKeyLine($"{controller.GetKeyDisplayName(PlacementInputController.ACTION_FILL_MODIFIER)} + {placeKey}", "드래그 영역 채우기");
+            AppendLine(controller, PlacementInputController.ACTION_PLACE, Localize.Get("Placement_GuidePlaceDrag"));
+            AppendKeyLine($"{controller.GetKeyDisplayName(PlacementInputController.ACTION_FILL_MODIFIER)} + {placeKey}", Localize.Get("Placement_GuideFill"));
             if (placement.CanRotatePlacing)
-                AppendLine(controller, PlacementInputController.ACTION_ROTATE, "회전");
-            AppendLine(controller, PlacementInputController.ACTION_CANCEL, "그만 놓기");
+                AppendLine(controller, PlacementInputController.ACTION_ROTATE, Localize.Get("Placement_GuideRotate"));
+            AppendLine(controller, PlacementInputController.ACTION_CANCEL, Localize.Get("Placement_GuideStop"));
         }
         else if (placement.IsPlacing.Value)
         {
-            AppendLine(controller, PlacementInputController.ACTION_PLACE, "배치");
+            AppendLine(controller, PlacementInputController.ACTION_PLACE, Localize.Get("Placement_GuidePlace"));
             if (placement.CanRotatePlacing)
                 AppendLine(controller, PlacementInputController.ACTION_ROTATE,
-                    placement.PlacingOrientMode == CTable.eFurnitureOrientMode.FlipXOnly ? "좌우 반전" : "회전");
-            AppendLine(controller, PlacementInputController.ACTION_CANCEL, "취소");
+                    Localize.Get(placement.PlacingOrientMode == CTable.eFurnitureOrientMode.FlipXOnly ? "Placement_GuideFlip" : "Placement_GuideRotate"));
+            AppendLine(controller, PlacementInputController.ACTION_CANCEL, Localize.Get("Common_Cancel"));
         }
         else
         {
-            AppendLine(controller, PlacementInputController.ACTION_PLACE, "가구 집기");
-            AppendLine(controller, PlacementInputController.ACTION_DEMOLISH, "철거 모드");
-            AppendLine(controller, PlacementInputController.ACTION_TOGGLE_GRID, "그리드 표시");
+            AppendLine(controller, PlacementInputController.ACTION_PLACE, Localize.Get("Placement_GuidePickUp"));
+            AppendLine(controller, PlacementInputController.ACTION_DEMOLISH, Localize.Get("Placement_GuideDemolishMode"));
+            AppendLine(controller, PlacementInputController.ACTION_TOGGLE_GRID, Localize.Get("Placement_GuideGrid"));
         }
 
         mTextGuide.text = mBuilder.ToString().TrimEnd().TrimEnd('·').TrimEnd();

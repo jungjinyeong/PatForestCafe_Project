@@ -12,12 +12,13 @@ namespace CTable
             {
                 string line = lines[i];
                 if (string.IsNullOrWhiteSpace(line)) continue;
-                string[] values = line.Split(',');
+                string[] values = CsvUtil.SplitLine(line);
                 if (values.Length < 3) continue;
 
                 var row = new StaffRow();
                 row.Tid = int.TryParse(values[0].Trim(), out int _Tid) ? _Tid : 0;
-                row.Name = values[1].Trim();
+                row.NameKey = Localize.MakeTableKey("Staff", "Name", values[0].Trim());
+                row.NameSource = values[1].Trim();
                 row.WorkSpeed = float.TryParse(values[2].Trim(), out float _WorkSpeed) ? _WorkSpeed : 0f;
 
                 AddRow(row.Tid, row);

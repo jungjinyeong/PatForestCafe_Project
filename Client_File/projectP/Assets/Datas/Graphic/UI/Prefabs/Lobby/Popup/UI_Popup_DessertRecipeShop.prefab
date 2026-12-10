@@ -148,6 +148,7 @@ GameObject:
   - component: {fileID: 3480031639954357869}
   - component: {fileID: 8651225959820664104}
   - component: {fileID: 8244553349813369761}
+  - component: {fileID: 8481921386480831965}
   m_Layer: 5
   m_Name: Text_Title
   m_TagString: Untagged
@@ -274,6 +275,19 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &8481921386480831965
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1106675950375282693}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 779500f8bbaf1794093a5ff2acc7cb4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UITextEx
+  mKey: Shop_SqueakyRecipeTitle
 --- !u!1 &1246762442415536649
 GameObject:
   m_ObjectHideFlags: 0

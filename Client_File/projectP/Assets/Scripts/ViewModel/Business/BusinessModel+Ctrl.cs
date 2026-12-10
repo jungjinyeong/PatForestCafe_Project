@@ -160,7 +160,7 @@ public partial class BusinessModel
     public string GetDateText(int day)
     {
         var season = GetSeason(day);
-        return season != null ? $"{season.Name} {GetDayInSeason(day)}일" : $"{day}일차";
+        return season != null ? Localize.Format("Lobby_DateText", season.Name, GetDayInSeason(day)) : Localize.Format("Lobby_DayCount", day);
     }
 
     public bool IsSeasonFirstDay(int day) => GetDayInSeason(day) == 1;

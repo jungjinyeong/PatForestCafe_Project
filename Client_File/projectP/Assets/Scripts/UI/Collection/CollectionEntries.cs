@@ -12,7 +12,7 @@ public static class CollectionEntries
         Dessert,
     }
 
-    public static readonly string[] FILTER_NAMES = { "전체", "음료", "디저트" };
+    public static readonly string[] FILTER_KEYS = { "Common_All", "Common_Drink", "Common_Dessert" };
 
     public static List<UIScrollCollectionData> Build()
     {

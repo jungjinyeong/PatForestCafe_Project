@@ -12,7 +12,9 @@ namespace CTable
         public eFloorType FloorType;
         public int UnlockOrder;
         public long UnlockCost;
-        public string Desc;
+        public string DescKey;
+        public string DescSource;
+        public string Desc => Localize.Get(DescKey, DescSource);
         public int MaxPlacement;
     }
 }

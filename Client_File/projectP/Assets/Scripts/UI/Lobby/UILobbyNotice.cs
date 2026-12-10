@@ -7,7 +7,6 @@ using Extension;
 // UIRootLobby.Init()에서 Init()을 호출한다.
 public class UILobbyNotice : MonoBehaviour
 {
-    private const string EMPTY_MESSAGE = "새 알림이 없어요";
 
     [SerializeField] private TextMeshProUGUI[] mTextLines;
 
@@ -33,7 +32,7 @@ public class UILobbyNotice : MonoBehaviour
         {
             if (notices.Count == 0)
             {
-                mTextLines[i].SetTextEx(i == 0 ? $"• {EMPTY_MESSAGE}" : string.Empty);
+                mTextLines[i].SetTextEx(i == 0 ? $"• {Localize.Get("Lobby_NoticeEmpty")}" : string.Empty);
                 continue;
             }
 

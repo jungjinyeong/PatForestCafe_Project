@@ -9,10 +9,11 @@ public partial class PlacementModel
 
     // notify=false면 목록 UI 갱신(InventoryVersion)을 호출부가 모아서 한 번에 한다(대량 설치).
     public int RegisterPlacement(int tid, Vector3 position, int floor, Vector2Int cell, CTable.eFurnitureDirection direction, bool flipX,
-        bool isSub = false, bool notify = true)
+        bool isSub = false, bool notify = true, int colorIndex = 0)
     {
         int placementId = mNextPlacementId++;
-        mDicPlacedFurniture[placementId] = new PlacedFurnitureRecord { Tid = tid, Position = position, Floor = floor, Cell = cell, IsSub = isSub, Direction = direction, FlipX = flipX };
+        mDicPlacedFurniture[placementId] = new PlacedFurnitureRecord { Tid = tid, Position = position, Floor = floor, Cell = cell, IsSub = isSub, Direction = direction, FlipX = flipX,
+            ColorIndex = colorIndex };
         if (notify)
             mInventoryVersion.Value++;
         return placementId;
@@ -33,10 +34,10 @@ public partial class PlacementModel
 
     // 세이브 로드 복원 전용 — 저장된 id를 그대로 재사용해야 이후 이동 시 같은 레코드를 갱신한다.
     public void RestorePlacement(int placementId, int tid, Vector3 position, int floor, Vector2Int cell, CTable.eFurnitureDirection direction, bool flipX,
-        int assignedDessertTid = 0, bool isSub = false, bool isFixed = false)
+        int assignedDessertTid = 0, bool isSub = false, bool isFixed = false, int colorIndex = 0)
     {
         mDicPlacedFurniture[placementId] = new PlacedFurnitureRecord { Tid = tid, Position = position, Floor = floor, Cell = cell, AssignedDessertTid = assignedDessertTid, IsSub = isSub,
-            Direction = direction, FlipX = flipX, Fixed = isFixed };
+            Direction = direction, FlipX = flipX, Fixed = isFixed, ColorIndex = colorIndex };
 
         if (placementId >= mNextPlacementId)
             mNextPlacementId = placementId + 1;
@@ -63,16 +64,39 @@ public partial class PlacementModel
 
     #region Owned Furniture
 
-    // 구매한 총 개수(배치된 것 포함).
-    public int GetOwnedCount(int tid, bool isSub) => mOwnedFurniture.TryGetValue((isSub, tid), out int count) ? count : 0;
+    // 구매한 총 개수(배치된 것 포함, 모든 색 합계).
+    public int GetOwnedCount(int tid, bool isSub)
+    {
+        int count = 0;
+        foreach (var pair in mOwnedFurniture)
+        {
+            if (pair.Key.tid == tid && pair.Key.isSub == isSub)
+                count += pair.Value;
+        }
+        return count;
+    }
 
-    // 고정 가구(층 기본 배치)는 보유 수에 없으므로 배치 수에서도 뺀다.
+    // 그 색으로 구매한 개수(배치된 것 포함).
+    public int GetOwnedCount(int tid, bool isSub, int colorIndex) => mOwnedFurniture.TryGetValue((isSub, tid, colorIndex), out int count) ? count : 0;
+
+    // 고정 가구(층 기본 배치)는 보유 수에 없으므로 배치 수에서도 뺀다. 모든 색 합계.
     public int GetPlacedCount(int tid, bool isSub)
     {
         int count = 0;
         foreach (var record in mDicPlacedFurniture.Values)
         {
             if (record.Tid == tid && record.IsSub == isSub && !record.Fixed)
+                count++;
+        }
+        return count;
+    }
+
+    public int GetPlacedCount(int tid, bool isSub, int colorIndex)
+    {
+        int count = 0;
+        foreach (var record in mDicPlacedFurniture.Values)
+        {
+            if (record.Tid == tid && record.IsSub == isSub && record.ColorIndex == colorIndex && !record.Fixed)
                 count++;
         }
         return count;
@@ -91,22 +115,27 @@ public partial class PlacementModel
     // 무제한 설치 가구(바닥타일·벽지)를 이미 샀는지.
     public bool IsUnlimitedUnlocked(int tid, bool isSub) => IsUnlimitedFurniture(tid, isSub) && GetOwnedCount(tid, isSub) > 0;
 
-    // 보관 중(배치하지 않은) 개수. 배치 목록에서 이 수만큼은 골드 없이 꺼내 놓을 수 있다. 무제한 설치 가구는 보관 개념이 없어 0.
+    // 보관 중(배치하지 않은) 개수(모든 색 합계). 무제한 설치 가구는 보관 개념이 없어 0.
     public int GetStoredCount(int tid, bool isSub) => IsUnlimitedFurniture(tid, isSub)
         ? 0
         : Mathf.Max(0, GetOwnedCount(tid, isSub) - GetPlacedCount(tid, isSub));
 
-    public IEnumerable<KeyValuePair<(bool isSub, int tid), int>> GetAllOwned() => mOwnedFurniture;
+    // 그 색의 보관 중 개수. 배치 화면은 이 수만큼 꺼내 놓을 수 있다.
+    public int GetStoredCount(int tid, bool isSub, int colorIndex) => IsUnlimitedFurniture(tid, isSub)
+        ? 0
+        : Mathf.Max(0, GetOwnedCount(tid, isSub, colorIndex) - GetPlacedCount(tid, isSub, colorIndex));
+
+    public IEnumerable<KeyValuePair<(bool isSub, int tid, int color), int>> GetAllOwned() => mOwnedFurniture;
 
     // 세이브 복원 전용.
-    public void RestoreOwned(int tid, bool isSub, int count)
+    public void RestoreOwned(int tid, bool isSub, int count, int colorIndex = 0)
     {
         if (count > 0)
-            mOwnedFurniture[(isSub, tid)] = count;
+            mOwnedFurniture[(isSub, tid, colorIndex)] = count;
     }
 
-    // 보유 수 기록이 없던 구 세이브 — 배치된 가구는 이미 산 것이므로 보유 수가 배치 수보다 적으면 맞춰 준다.
-    // 무제한 설치 가구(바닥타일·벽지)는 하나라도 깔려 있으면 산 것(보유 1)으로 본다.
+    // 보유 수 기록이 없던 구 세이브 — 배치된 가구는 이미 산 것이므로 색별 보유 수가 배치 수보다 적으면 맞춰 준다.
+    // 무제한 설치 가구(바닥타일·벽지)는 하나라도 깔려 있으면 산 것(0번 색 보유 1)으로 본다.
     // RestorePlacement/RestoreOwned를 모두 끝낸 뒤 호출한다.
     public void EnsureOwnedCoversPlacements()
     {
@@ -115,18 +144,24 @@ public partial class PlacementModel
             if (record.Fixed)
                 continue;
 
-            var key = (record.IsSub, record.Tid);
-            int placed = IsUnlimitedFurniture(record.Tid, record.IsSub) ? 1 : GetPlacedCount(record.Tid, record.IsSub);
-            if (GetOwnedCount(record.Tid, record.IsSub) < placed)
-                mOwnedFurniture[key] = placed;
+            if (IsUnlimitedFurniture(record.Tid, record.IsSub))
+            {
+                if (GetOwnedCount(record.Tid, record.IsSub) <= 0)
+                    mOwnedFurniture[(record.IsSub, record.Tid, 0)] = 1;
+                continue;
+            }
+
+            int placed = GetPlacedCount(record.Tid, record.IsSub, record.ColorIndex);
+            if (GetOwnedCount(record.Tid, record.IsSub, record.ColorIndex) < placed)
+                mOwnedFurniture[(record.IsSub, record.Tid, record.ColorIndex)] = placed;
         }
         mInventoryVersion.Value++;
     }
 
     // notify=false면 목록 UI 갱신(InventoryVersion)을 호출부가 모아서 한 번에 한다(대량 설치).
-    private void AddOwned(int tid, bool isSub, bool notify = true)
+    private void AddOwned(int tid, bool isSub, int colorIndex, int count = 1, bool notify = true)
     {
-        mOwnedFurniture[(isSub, tid)] = GetOwnedCount(tid, isSub) + 1;
+        mOwnedFurniture[(isSub, tid, colorIndex)] = GetOwnedCount(tid, isSub, colorIndex) + count;
         if (notify)
             mInventoryVersion.Value++;
     }
@@ -269,7 +304,7 @@ public partial class PlacementModel
             ? moveBefore.Clone()
             : null;
         if (placeable != null && placeable.FurnitureTid > 0)
-            mSelected.Value = new SelectedFurniture(placeable.FurnitureTid, placeable.IsSubFurniture, placeable.PlacementId);
+            mSelected.Value = new SelectedFurniture(placeable.FurnitureTid, placeable.IsSubFurniture, placeable.PlacementId, placeable.ColorIndex);
 
         // 철거 모드에서 목록으로 새 가구를 꺼내는 경우 등 — 들고 있는 동안은 철거 모드가 아니다.
         mIsDemolishMode.Value = false;
@@ -711,10 +746,9 @@ public partial class PlacementModel
             var undo = new PlacementUndoEntry();
             if (placeable.PlacementId < 0)
             {
-                placeable.SetPlacementId(RegisterPlacement(placeable.FurnitureTid, mTarget.position, mArea.Floor, cell, placeable.Direction, placeable.FlipX, placeable.IsSubFurniture));
+                placeable.SetPlacementId(RegisterPlacement(placeable.FurnitureTid, mTarget.position, mArea.Floor, cell, placeable.Direction, placeable.FlipX,
+                    placeable.IsSubFurniture, colorIndex: placeable.ColorIndex));
                 undo.AddedIds.Add(placeable.PlacementId);
-                if (mHoldingPurchasePrice > 0)
-                    undo.Purchases.Add((placeable.FurnitureTid, placeable.IsSubFurniture, mHoldingPurchasePrice));
             }
             else
             {
@@ -725,7 +759,7 @@ public partial class PlacementModel
                     undo.MovedFrom.Add(new KeyValuePair<int, PlacedFurnitureRecord>(placeable.PlacementId, mHoldingMoveBefore));
             }
             PushUndo(undo);
-            mSelected.Value = new SelectedFurniture(placeable.FurnitureTid, placeable.IsSubFurniture, placeable.PlacementId);
+            mSelected.Value = new SelectedFurniture(placeable.FurnitureTid, placeable.IsSubFurniture, placeable.PlacementId, placeable.ColorIndex);
 
             if (placeable.IsSubFurniture)
                 mArea.OccupySub(mTarget.position, mFootprint, placeable.PlacementId);
@@ -738,7 +772,6 @@ public partial class PlacementModel
         mTarget = null;
         mPlaceable = null;
         mArea = null;
-        mHoldingPurchasePrice = 0;
         mHoldingMoveBefore = null;
         mIsPlacing.Value = false;
     }
@@ -750,14 +783,13 @@ public partial class PlacementModel
 
         var placeable = mPlaceable;
         CloseUndoGroup();
-        mHoldingPurchasePrice = 0;
         mHoldingMoveBefore = null;
         // 새로 꺼낸 가구를 내려놓지 않고 취소하면 선택할 가구가 없다(옮기던 가구는 원위치에 있으니 선택을 유지한다).
         if (placeable == null || placeable.PlacementId < 0)
             mSelected.Value = SelectedFurniture.None;
 
         // 아직 한 번도 확정된 적 없는(방금 사거나 보관함에서 꺼낸) 가구를 취소하면 오브젝트만 제거한다.
-        // 보유 수는 그대로라 보관 중으로 돌아간다(가구는 팔지 않으므로 골드 환불도 없다).
+        // 보유 수는 그대로라 보관 중으로 돌아간다.
         if (placeable != null && placeable.FurnitureTid > 0 && placeable.PlacementId < 0)
         {
             mArea?.HideHighlight();
@@ -802,7 +834,7 @@ public partial class PlacementModel
 
     #region Furniture Spawn
 
-    // 가구 구매 목록 — 로비 패널의 가구 배치 화면(UISidePlacementView)과 상점가 가구 구입(UIPopupShopFurniture)이 공유한다.
+    // 가구 목록(가구 단위, 색 구분 없음) — 상점가 가구 구입(UIPopupShopFurniture)과 배치 화면 카드(BuildPlacementCardData)의 바탕.
     // category가 All이 아니면 그 탭(표의 Category)에 속한 가구만 돌려준다.
     public List<UIScrollFurnitureData> BuildFurnitureShopData(CTable.eFurnitureCategory category = CTable.eFurnitureCategory.All)
     {
@@ -816,7 +848,7 @@ public partial class PlacementModel
                 // 층 필수 시설은 층마다 기본 제공되고 사고팔거나 보관함에서 꺼내지 않는다.
                 if (IsFacilityType(row.FurnitureType))
                     continue;
-                dataList.Add(new UIScrollFurnitureData { Tid = row.Tid, Name = row.Name, Price = row.Price, IsSub = false,
+                dataList.Add(new UIScrollFurnitureData { Tid = row.Tid, Name = row.Name, Desc = row.Desc, Price = row.Price, IsSub = false,
                     Category = row.Category, Width = Mathf.Max(1, row.Width), Height = Mathf.Max(1, row.Height),
                     StoredCount = GetStoredCount(row.Tid, false), IsUnlimitedUnlocked = IsUnlimitedUnlocked(row.Tid, false), OwnedCount = GetOwnedCount(row.Tid, false) });
             }
@@ -826,7 +858,7 @@ public partial class PlacementModel
         if (subFurnitureGroup != null)
         {
             foreach (var row in subFurnitureGroup.All.Values)
-                dataList.Add(new UIScrollFurnitureData { Tid = row.Tid, Name = row.Name, Price = row.Price, IsSub = true,
+                dataList.Add(new UIScrollFurnitureData { Tid = row.Tid, Name = row.Name, Desc = row.Desc, Price = row.Price, IsSub = true,
                     Category = row.Category, Width = Mathf.Max(1, row.Width), Height = Mathf.Max(1, row.Height),
                     StoredCount = GetStoredCount(row.Tid, true), OwnedCount = GetOwnedCount(row.Tid, true) });
         }
@@ -837,27 +869,55 @@ public partial class PlacementModel
         return dataList;
     }
 
-    // 상점가 [가구 구입] — 항상 골드로 새로 사서(보유 +1) 곧바로 드래그 배치 모드로 전환한다.
-    // 이미 산 무제한 설치 가구(바닥타일·벽지)는 다시 사지 않고 골드 없이 꺼낸다.
-    public bool TryPurchaseAndBeginPlacement(UIScrollFurnitureData data) => TryBeginPlacement(data, useStored: false);
-
-    // 로비 가구배치 목록 — 보관 중인 가구(또는 이미 산 바닥타일·벽지)는 골드 없이 꺼내 놓고, 없으면 골드로 산다.
-    public bool TryPlaceOrPurchase(UIScrollFurnitureData data) => TryBeginPlacement(data, useStored: true);
-
-    // 상점가 [가구 구입]을 영업 중에 누른 경우 — 배치는 못 하니 골드로 사서 보관함에만 넣는다(보유 +1).
-    // 이미 산 무제한 설치 가구(바닥타일·벽지)는 더 살 것이 없어 false.
-    public bool TryPurchaseToStorage(UIScrollFurnitureData data)
+    // 상점가 [가구 구입] — 골드 price×quantity로 그 색을 quantity개 사서 보관함에 넣는다(배치는 배치 화면에서 꺼내 놓는다).
+    // 무제한 설치 가구(바닥타일·벽지)는 색 없이 1개만 산다(이미 샀으면 false). 영업 중에도 살 수 있다.
+    public bool TryPurchaseToStorage(int tid, bool isSub, int colorIndex, int quantity)
     {
-        if (data == null || IsUnlimitedUnlocked(data.Tid, data.IsSub))
+        if (quantity <= 0)
             return false;
 
-        return TryPurchase(data.Tid, data.IsSub, data.Price);
+        long price = GetPrice(tid, isSub);
+        if (price < 0)
+            return false;
+
+        if (IsUnlimitedFurniture(tid, isSub))
+        {
+            if (IsUnlimitedUnlocked(tid, isSub))
+                return false;
+            colorIndex = 0;
+            quantity = 1;
+        }
+
+        long total = price * quantity;
+        var gold = GameInstance.Model.Item.GetWealth(CTable.eMoneyType.Gold);
+        if (gold == null || gold.Count.Value < total)
+            return false;
+
+        gold.Consume((int)total);
+        AddOwned(tid, isSub, colorIndex, quantity);
+        return true;
     }
 
-    private bool TryBeginPlacement(UIScrollFurnitureData data, bool useStored)
+    // 표의 골드 비용. 표에 없으면 -1.
+    private static long GetPrice(int tid, bool isSub)
+    {
+        if (isSub)
+            return GameInstance.Table.Get<CTable.SubFurnitureRow>(tid)?.Price ?? -1;
+        return GameInstance.Table.Get<CTable.FurnitureRow>(tid)?.Price ?? -1;
+    }
+
+    // 배치 화면 트레이 — 보관 중인 그 색 가구(또는 이미 산 바닥타일·벽지)를 꺼내 들고 있기로 전환한다. 가구 구매는 하지 않는다.
+    public bool TryPlaceStored(UIScrollFurnitureData data)
     {
         // 가구 배치는 영업 정산 후 ~ 영업 시작 전에만 할 수 있다.
         if (data == null || !GameInstance.Model.Business.CanEditLayout)
+            return false;
+
+        bool isUnlimited = IsUnlimitedFurniture(data.Tid, data.IsSub);
+        bool hasUnit = isUnlimited
+            ? IsUnlimitedUnlocked(data.Tid, data.IsSub)
+            : GetStoredCount(data.Tid, data.IsSub, data.ColorIndex) > 0;
+        if (!hasUnit)
             return false;
 
         // 층마다 별도 TilePlacementArea가 있으므로 "지금 카메라가 보고 있는 층"에 배치한다.
@@ -869,10 +929,9 @@ public partial class PlacementModel
         }
 
         // 층마다 놓을 수 있는 가구 수(Floor.csv MaxPlacement)를 넘지 않게 한다. 바닥타일·벽지는 세지 않는다.
-        bool isUnlimited = IsUnlimitedFurniture(data.Tid, data.IsSub);
         if (!isUnlimited && IsFloorFull(area.Floor))
         {
-            GameInstance.Model.Notice.Push(eNoticeType.Business, $"이 층에는 가구를 최대 {GetMaxPlacement(area.Floor)}개까지 놓을 수 있어요");
+            GameInstance.Model.Notice.Push(eNoticeType.Business, Localize.Format("Placement_FloorFull", GetMaxPlacement(area.Floor)));
             return false;
         }
 
@@ -880,20 +939,8 @@ public partial class PlacementModel
         if (prefab == null)
             return false;
 
-        // 골드로 새로 사는지(놓기를 되돌리면 환불한다). 무제한 설치 가구는 한 번 산 뒤 계속 쓰므로 환불 대상이 아니다.
-        bool willPurchase = !isUnlimited && (!useStored || GetStoredCount(data.Tid, data.IsSub) <= 0);
-        bool hasUnit = useStored || isUnlimited
-            ? TryConsumeForPlacement(data.Tid, data.IsSub, data.Price, reservedStoredCount: 0)
-            : TryPurchase(data.Tid, data.IsSub, data.Price);
-        if (!hasUnit)
-        {
-            Logger.Log("[PlacementModel] 골드가 부족합니다.");
-            return false;
-        }
-
         // 다른 가구를 들고 있으면 그 가구를 취소하고 새 가구로 바꿔 든다(새로 꺼낸 것 → 보관함, 옮기던 것 → 원위치).
-        // 새 가구를 꺼낼 수 있는지(영역/프리팹/골드)를 먼저 확인한 뒤에 취소해야 실패했을 때 들고 있던 가구가 사라지지 않는다.
-        // Cancel은 보유 수·골드를 바꾸지 않으므로 위에서 확보한 몫에 영향이 없다.
+        // 새 가구를 꺼낼 수 있는지(영역/프리팹/보관품)를 먼저 확인한 뒤에 취소해야 실패했을 때 들고 있던 가구가 사라지지 않는다.
         if (mIsPlacing.Value)
             Cancel();
 
@@ -905,35 +952,14 @@ public partial class PlacementModel
             placeable.SetSubFurnitureTid(data.Tid);
         else
             placeable.SetFurnitureTid(data.Tid);
+        // 선택 가구(BeginPlacement)가 색을 읽으므로 들기 전에 색을 정한다.
+        placeable.SetColor(isUnlimited ? 0 : data.ColorIndex);
 
         placeable.BeginPlacementFromSpawn(area);
-        // BeginPlacement가 들고 있기 상태를 새로 잡은 뒤에 기록한다(Cancel이 앞의 값을 지우므로).
-        mHoldingPurchasePrice = willPurchase ? data.Price : 0;
 
         // Table.prefab처럼 가구에 Intaraction_DessertStand가 같이 붙어 있으면(다른 가구는 없음) 여기서 Init() —
         // 새로 놓는 가구는 mTableId==0(미지정)으로 시작해, 이후 UIPopupDessertSelect에서 처음 넣는 빵으로 종류가 정해진다.
         instance.GetComponent<Intaraction_DessertStand>()?.Init();
-        return true;
-    }
-
-    // 가구 1개를 놓을 몫을 확보한다: 보관 수량(reservedStoredCount개는 남겨 둠)이 있으면 그걸 쓰고(보유/골드 변화 없음),
-    // 없으면 골드로 산다(보유 +1). 골드가 부족하면 false. 무제한 설치 가구는 한 번 샀으면 항상 true.
-    private bool TryConsumeForPlacement(int tid, bool isSub, long price, int reservedStoredCount, bool notify = true)
-    {
-        if (IsUnlimitedUnlocked(tid, isSub) || GetStoredCount(tid, isSub) > reservedStoredCount)
-            return true;
-
-        return TryPurchase(tid, isSub, price, notify);
-    }
-
-    private bool TryPurchase(int tid, bool isSub, long price, bool notify = true)
-    {
-        var gold = GameInstance.Model.Item.GetWealth(CTable.eMoneyType.Gold);
-        if (gold == null || gold.Count.Value < price)
-            return false;
-
-        gold.Consume((int)price);
-        AddOwned(tid, isSub, notify);
         return true;
     }
 
@@ -1145,13 +1171,15 @@ public partial class PlacementModel
                 continue;
 
             bool isUnlimited = IsUnlimitedFurniture(entry.Tid, entry.IsSub);
-            if (!entry.Fixed && !grant && !(isUnlimited ? IsUnlimitedUnlocked(entry.Tid, entry.IsSub) : GetStoredCount(entry.Tid, entry.IsSub) > 0))
+            int colorIndex = isUnlimited ? 0 : entry.ColorIndex;
+            if (!entry.Fixed && !grant && !(isUnlimited ? IsUnlimitedUnlocked(entry.Tid, entry.IsSub) : GetStoredCount(entry.Tid, entry.IsSub, colorIndex) > 0))
                 continue;
 
             var record = new PlacedFurnitureRecord
             {
                 Tid = entry.Tid, IsSub = entry.IsSub, Floor = floor, Cell = entry.Cell, Position = area.Bounds.center,
                 Direction = entry.Direction, FlipX = entry.FlipX, AssignedDessertTid = entry.AssignedDessertTid, Fixed = entry.Fixed,
+                ColorIndex = colorIndex,
             };
 
             int placementId = mNextPlacementId;
@@ -1167,9 +1195,9 @@ public partial class PlacementModel
             if (grant && !entry.Fixed)
             {
                 if (!isUnlimited)
-                    AddOwned(entry.Tid, entry.IsSub, notify: false);
+                    AddOwned(entry.Tid, entry.IsSub, colorIndex, notify: false);
                 else if (GetOwnedCount(entry.Tid, entry.IsSub) <= 0)
-                    mOwnedFurniture[(entry.IsSub, entry.Tid)] = 1;
+                    mOwnedFurniture[(entry.IsSub, entry.Tid, 0)] = 1;
             }
 
             applied++;
@@ -1224,7 +1252,7 @@ public partial class PlacementModel
             }
 
             if (grant && GetOwnedCount(group.Key, false) <= 0)
-                mOwnedFurniture[(false, group.Key)] = 1;
+                mOwnedFurniture[(false, group.Key, 0)] = 1;
             else if (!grant && !IsUnlimitedUnlocked(group.Key, false))
                 continue;
 
@@ -1309,7 +1337,7 @@ public partial class PlacementModel
             };
 
             // 보관 재고(리셋으로 치운 시설 등)는 배치 기록을 넣기 전에 세야 한다(넣은 뒤엔 보관 0으로 보여 보유가 또 늘어난다).
-            bool hasStored = GetStoredCount(tid, false) > 0;
+            bool hasStored = GetStoredCount(tid, false, 0) > 0;
             int placementId = mNextPlacementId;
             if (!TrySpawnNearCell(placementId, record, preferredCell, area, allAreas))
             {
@@ -1320,7 +1348,7 @@ public partial class PlacementModel
             mNextPlacementId++;
             mDicPlacedFurniture[placementId] = record;
             if (!hasStored)
-                AddOwned(tid, false, notify: false);
+                AddOwned(tid, false, 0, notify: false);
             placedCount++;
         }
 
@@ -1425,6 +1453,8 @@ public partial class PlacementModel
             record.Direction = placeable.Direction;
             record.FlipX = placeable.FlipX;
         }
+        // 색 목록에서 빠진 색이면 그림만 0번 색으로 보이고, 기록(보유·보관 계산)은 저장된 색 그대로 둔다.
+        placeable.SetColor(record.ColorIndex);
 
         // footprint는 Tid 지정 후에야 알 수 있으므로 위치 보정은 여기서 한다.
         if (area != null)
@@ -1529,14 +1559,15 @@ public partial class PlacementModel
         return visual;
     }
 
-    // 목록 미리보기 그림. 아트 설정의 앞모습(Front), 없으면 프리팹의 첫 SpriteRenderer 그림. 둘 다 없으면 null.
-    public Sprite GetFurnitureIcon(int tid, bool isSub)
+    // 목록 미리보기 그림. 아트 설정의 그 색 앞모습(색 그림이 없으면 기본 Front), 없으면 프리팹의 첫 SpriteRenderer 그림. 둘 다 없으면 null.
+    public Sprite GetFurnitureIcon(int tid, bool isSub, int colorIndex = 0)
     {
         var visual = GetFurnitureVisual(tid, isSub);
         if (visual == null)
             return null;
-        if (visual.Front != null)
-            return visual.Front;
+        var front = visual.GetFront(colorIndex);
+        if (front != null)
+            return front;
 
         var prefab = LoadVisualPrefab(visual);
         var renderer = prefab != null ? prefab.GetComponentInChildren<SpriteRenderer>(true) : null;
@@ -1631,54 +1662,76 @@ public partial class PlacementModel
             : CTable.eFurniturePlaceGroup.FloorFurniture;
     }
 
-    // 트레이 카드 목록. 타일 그룹에서는 하위 카테고리를 쓰지 않는다. storedOnly면 보관 중인 가구만(이미 산 타일·벽지 포함).
-    public List<UIScrollFurnitureData> BuildPlacementCardData(CTable.eFurniturePlaceGroup group, CTable.eFurnitureCategory category, bool storedOnly)
+    // 트레이 카드 목록 — 보관 중인 가구만(이미 산 타일·벽지 포함). 같은 가구도 색별로 카드를 나눈다.
+    // 타일 그룹에서는 하위 카테고리를 쓰지 않는다. 가구 구매는 상점가에서만 한다.
+    public List<UIScrollFurnitureData> BuildPlacementCardData(CTable.eFurniturePlaceGroup group, CTable.eFurnitureCategory category)
     {
         bool isTileGroup = group == CTable.eFurniturePlaceGroup.FloorTile || group == CTable.eFurniturePlaceGroup.WallTile;
-        var dataList = BuildFurnitureShopData(isTileGroup ? CTable.eFurnitureCategory.All : category);
-        dataList.RemoveAll(data => GetPlaceGroup(data.Tid, data.IsSub) != group
-            || (storedOnly && data.StoredCount <= 0 && !data.IsUnlimitedUnlocked));
+        var dataList = new List<UIScrollFurnitureData>();
 
-        foreach (var data in dataList)
-            data.IsLocked = IsLockedForPurchase(data);
+        foreach (var data in BuildFurnitureShopData(isTileGroup ? CTable.eFurnitureCategory.All : category))
+        {
+            if (GetPlaceGroup(data.Tid, data.IsSub) != group)
+                continue;
+
+            if (data.IsUnlimitedUnlocked)
+            {
+                dataList.Add(data);
+                continue;
+            }
+
+            // 보유 기록에 있는 색만 훑는다(아트에서 빠진 색도 보관품이면 카드가 남는다).
+            foreach (int colorIndex in mOwnedFurniture.Keys
+                         .Where(key => key.tid == data.Tid && key.isSub == data.IsSub)
+                         .Select(key => key.color).Distinct().OrderBy(color => color))
+            {
+                int stored = GetStoredCount(data.Tid, data.IsSub, colorIndex);
+                if (stored <= 0)
+                    continue;
+
+                var colorData = data.Clone();
+                colorData.ColorIndex = colorIndex;
+                colorData.StoredCount = stored;
+                colorData.OwnedCount = GetOwnedCount(data.Tid, data.IsSub, colorIndex);
+                dataList.Add(colorData);
+            }
+        }
         return dataList;
     }
 
-    // 오른쪽 '선택 가구' 패널용 한 개짜리 데이터. 표에 없으면 null.
-    public UIScrollFurnitureData GetFurnitureData(int tid, bool isSub)
+    // 오른쪽 '선택 가구' 패널·상점 상세용 한 개짜리 데이터(보관·보유 수는 그 색 기준). 표에 없으면 null.
+    public UIScrollFurnitureData GetFurnitureData(int tid, bool isSub, int colorIndex = 0)
     {
         if (isSub)
         {
             var subRow = GameInstance.Table.Get<CTable.SubFurnitureRow>(tid);
-            return subRow == null ? null : new UIScrollFurnitureData { Tid = tid, Name = subRow.Name, Price = subRow.Price, IsSub = true,
-                Category = subRow.Category, Width = Mathf.Max(1, subRow.Width), Height = Mathf.Max(1, subRow.Height),
-                StoredCount = GetStoredCount(tid, true), OwnedCount = GetOwnedCount(tid, true) };
+            return subRow == null ? null : new UIScrollFurnitureData { Tid = tid, Name = subRow.Name, Desc = subRow.Desc, Price = subRow.Price, IsSub = true,
+                Category = subRow.Category, Width = Mathf.Max(1, subRow.Width), Height = Mathf.Max(1, subRow.Height), ColorIndex = colorIndex,
+                StoredCount = GetStoredCount(tid, true, colorIndex), OwnedCount = GetOwnedCount(tid, true, colorIndex) };
         }
 
         var row = GameInstance.Table.Get<CTable.FurnitureRow>(tid);
-        return row == null ? null : new UIScrollFurnitureData { Tid = tid, Name = row.Name, Price = row.Price, IsSub = false,
-            Category = row.Category, Width = Mathf.Max(1, row.Width), Height = Mathf.Max(1, row.Height),
-            StoredCount = GetStoredCount(tid, false), IsUnlimitedUnlocked = IsUnlimitedUnlocked(tid, false), OwnedCount = GetOwnedCount(tid, false) };
+        return row == null ? null : new UIScrollFurnitureData { Tid = tid, Name = row.Name, Desc = row.Desc, Price = row.Price, IsSub = false,
+            Category = row.Category, Width = Mathf.Max(1, row.Width), Height = Mathf.Max(1, row.Height), ColorIndex = colorIndex,
+            StoredCount = GetStoredCount(tid, false, colorIndex), IsUnlimitedUnlocked = IsUnlimitedUnlocked(tid, false),
+            OwnedCount = GetOwnedCount(tid, false, colorIndex) };
     }
 
-    // 잠긴 카드: 보관품이 없고(이미 산 타일·벽지도 아니고) 골드가 모자라 살 수 없는 가구.
-    public bool IsLockedForPurchase(UIScrollFurnitureData data)
+    // 색 이름(색 목록이 없는 가구는 빈 문자열).
+    public string GetColorName(int tid, bool isSub, int colorIndex)
     {
-        if (data == null || data.StoredCount > 0 || data.IsUnlimitedUnlocked)
-            return false;
-
-        var gold = GameInstance.Model.Item.GetWealth(CTable.eMoneyType.Gold);
-        return gold == null || gold.Count.Value < data.Price;
+        var visual = GetFurnitureVisual(tid, isSub);
+        return visual != null && visual.HasColorVariants ? visual.GetColorName(colorIndex) : string.Empty;
     }
 
     // 사용 장소 문구(매장 전용 / 테라스 전용 / 둘 다).
     public static string GetUsePlaceText(int tid, bool isSub)
     {
         if (!isSub && IsStoreOnlyFurniture(tid))
-            return "매장";
+            return Localize.Get("Placement_PlaceStore");
         if (!isSub && IsTerraceOnlyFurniture(tid))
-            return "테라스";
-        return "매장 · 테라스";
+            return Localize.Get("Placement_PlaceTerrace");
+        return Localize.Get("Placement_PlaceBoth");
     }
 
     // 층에 놓인 가구 수(배치 수 제한 기준). 고정 가구·층 필수 시설·바닥타일·벽지는 세지 않는다.
@@ -1762,7 +1815,7 @@ public partial class PlacementModel
     }
 
     // 마지막 작업 하나를 되돌린다. 들고 있던 가구는 먼저 내려놓는다(취소).
-    // 순서: 새로 놓은 것 치우기 → 옮긴 것 원위치 → 치운 것 다시 놓기(베이스 먼저) → 바닥 칸 → 환불.
+    // 순서: 새로 놓은 것 치우기 → 옮긴 것 원위치 → 치운 것 다시 놓기(베이스 먼저) → 바닥 칸.
     public void Undo()
     {
         if (mIsPlacing.Value)
@@ -1796,13 +1849,6 @@ public partial class PlacementModel
         }
 
         RestoreFloorTilesForUndo(entry.FloorTilesBefore, allAreas);
-
-        var gold = GameInstance.Model.Item.GetWealth(CTable.eMoneyType.Gold);
-        foreach (var purchase in entry.Purchases)
-        {
-            RemoveOwned(purchase.tid, purchase.isSub);
-            gold?.Add((int)purchase.price);
-        }
 
         // 되돌린 뒤 선택 가구가 더 이상 놓여 있지 않으면 선택을 지운다.
         var selected = mSelected.Value;
@@ -1904,16 +1950,6 @@ public partial class PlacementModel
                     area.SetFloorTiles(cells, tile);
             }
         }
-    }
-
-    // 되돌리기 환불 전용 — 산 가구 1개를 보유에서 뺀다.
-    private void RemoveOwned(int tid, bool isSub)
-    {
-        int count = GetOwnedCount(tid, isSub) - 1;
-        if (count > 0)
-            mOwnedFurniture[(isSub, tid)] = count;
-        else
-            mOwnedFurniture.Remove((isSub, tid));
     }
 
     #endregion

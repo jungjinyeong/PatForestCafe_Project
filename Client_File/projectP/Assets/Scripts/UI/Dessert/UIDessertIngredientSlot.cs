@@ -7,7 +7,6 @@ using Extension;
 // 오븐 반죽 설정의 빵 재료 슬롯 1칸(기본/추가 재료). 등급(하/중/고급) 뱃지를 함께 보여준다.
 public class UIDessertIngredientSlot : UIBase
 {
-    private const string EMPTY_NAME = "재료 선택";
 
     [SerializeField] private UIButtonEx mButton;
     [SerializeField] private TextMeshProUGUI mTextName;
@@ -33,7 +32,7 @@ public class UIDessertIngredientSlot : UIBase
         IngredientTid = ingredientTid;
 
         var row = ingredientTid != 0 ? GameInstance.Table.Get<CTable.DessertIngredientRow>(ingredientTid) : null;
-        mTextName.SetTextEx(row != null ? row.Name : EMPTY_NAME);
+        mTextName.SetTextEx(row != null ? row.Name : Localize.Get("Oven_SelectIngredient"));
 
         if (row != null)
         {

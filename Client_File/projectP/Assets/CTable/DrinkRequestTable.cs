@@ -12,7 +12,7 @@ namespace CTable
             {
                 string line = lines[i];
                 if (string.IsNullOrWhiteSpace(line)) continue;
-                string[] values = line.Split(',');
+                string[] values = CsvUtil.SplitLine(line);
                 if (values.Length < 3) continue;
 
                 var row = new DrinkRequestRow();

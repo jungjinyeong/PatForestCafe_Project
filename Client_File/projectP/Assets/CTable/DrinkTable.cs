@@ -12,12 +12,13 @@ namespace CTable
             {
                 string line = lines[i];
                 if (string.IsNullOrWhiteSpace(line)) continue;
-                string[] values = line.Split(',');
+                string[] values = CsvUtil.SplitLine(line);
                 if (values.Length < 11) continue;
 
                 var row = new DrinkRow();
                 row.Tid = int.TryParse(values[0].Trim(), out int _Tid) ? _Tid : 0;
-                row.Name = values[1].Trim();
+                row.NameKey = Localize.MakeTableKey("Drink", "Name", values[0].Trim());
+                row.NameSource = values[1].Trim();
                 row.DrinkType = ParseEnum<eDrinkType>(values[2].Trim(), i, "DrinkType");
                 row.DrinkTempType = ParseEnum<eDrinkTempType>(values[3].Trim(), i, "DrinkTempType");
                 row.DrinkIngredient1 = int.TryParse(values[4].Trim(), out int _DrinkIngredient1) ? _DrinkIngredient1 : 0;
@@ -26,7 +27,8 @@ namespace CTable
                 row.DrinkIngredient4 = int.TryParse(values[7].Trim(), out int _DrinkIngredient4) ? _DrinkIngredient4 : 0;
                 row.DrinkIngredient5 = int.TryParse(values[8].Trim(), out int _DrinkIngredient5) ? _DrinkIngredient5 : 0;
                 row.Weight = int.TryParse(values[9].Trim(), out int _Weight) ? _Weight : 0;
-                row.Desc = values[10].Trim();
+                row.DescKey = Localize.MakeTableKey("Drink", "Desc", values[0].Trim());
+                row.DescSource = values[10].Trim();
 
                 AddRow(row.Tid, row);
             }

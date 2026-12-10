@@ -41,10 +41,10 @@ public class UITopbarInfo : UIHUDBase
         {
             GameInstance.UI.Open<UIPopupConfirm, UIPopupConfirm.Param>(eUIType.PopupConfirm, new UIPopupConfirm.Param
             {
-                Title = "오늘 영업을 마감할까요?",
-                Message = "새로운 손님의 입장이 중단됩니다.\n매장에 남은 손님이 모두 나가면 정산하고 저장합니다.",
-                OkText = "조기 마감",
-                CancelText = "계속 영업",
+                Title = Localize.Get("Lobby_CloseConfirmTitle"),
+                Message = Localize.Get("Lobby_CloseConfirmMessage"),
+                OkText = Localize.Get("Lobby_CloseEarly"),
+                CancelText = Localize.Get("Lobby_KeepOpen"),
                 OnOk = () => GameInstance.Model.Business.RequestClose(),
             });
         }
@@ -53,10 +53,10 @@ public class UITopbarInfo : UIHUDBase
             // 영업 종료(정산 후)·영업 준비. 배치 중이던 가구는 취소되고 배치 모드가 닫힌다(GameModeLobby).
             GameInstance.UI.Open<UIPopupConfirm, UIPopupConfirm.Param>(eUIType.PopupConfirm, new UIPopupConfirm.Param
             {
-                Title = "영업을 시작할까요?",
-                Message = "손님이 들어오기 시작해요.\n영업 중에는 가구를 배치할 수 없어요.",
-                OkText = "영업 시작",
-                CancelText = "준비 계속",
+                Title = Localize.Get("Lobby_OpenConfirmTitle"),
+                Message = Localize.Get("Lobby_OpenConfirmMessage"),
+                OkText = Localize.Get("Lobby_StartBusiness"),
+                CancelText = Localize.Get("Lobby_KeepPreparing"),
                 OnOk = GameModeLobby.StartBusiness,
             });
         }
@@ -132,16 +132,16 @@ public class UITopbarInfo : UIHUDBase
         switch (state)
         {
             case eBusinessState.Open:
-                mTextShopStatus.SetTextEx("영업 중");
+                mTextShopStatus.SetTextEx(Localize.Get("Lobby_StateOpen"));
                 break;
             case eBusinessState.Closing:
-                mTextShopStatus.SetTextEx($"마감 중 · 손님 {guests}명");
+                mTextShopStatus.SetTextEx(Localize.Format("Lobby_StateClosing", guests));
                 break;
             case eBusinessState.Preparing:
-                mTextShopStatus.SetTextEx("영업 준비 중");
+                mTextShopStatus.SetTextEx(Localize.Get("Lobby_StatePreparing"));
                 break;
             default:
-                mTextShopStatus.SetTextEx("영업 종료");
+                mTextShopStatus.SetTextEx(Localize.Get("Lobby_StateClosed"));
                 break;
         }
 
@@ -157,7 +157,7 @@ public class UITopbarInfo : UIHUDBase
     private static string FormatDate(BusinessModel business, int day)
     {
         var season = business.GetSeason(day);
-        return season != null ? $"{business.GetDayInSeason(day)}일 · {season.Name}" : $"{day}일차";
+        return season != null ? Localize.Format("Lobby_DateSeason", business.GetDayInSeason(day), season.Name) : Localize.Format("Lobby_DayCount", day);
     }
 
     // 하루 분(0~1439) → "10:24 AM"

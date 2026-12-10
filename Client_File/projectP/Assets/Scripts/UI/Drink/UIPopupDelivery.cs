@@ -127,7 +127,7 @@ public class UIPopupDelivery : UIWndBase, IUIParam<UIPopupDelivery.Param>
         mSelectedOrderNo = 0;
         mSelectedPickupIndex = -1;
         RefreshSelection();
-        ShowNotice($"배달 완료! +{reward:N0} 골드");
+        ShowNotice(Localize.Format("Delivery_Done", reward));
     }
 
     private void OnClickDiscardPickup()

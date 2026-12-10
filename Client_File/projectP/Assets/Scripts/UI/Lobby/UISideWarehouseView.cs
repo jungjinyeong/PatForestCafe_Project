@@ -11,7 +11,7 @@ using Extension;
 // 창고 1개 기준(창고1/2/+ 탭은 용량·확장 기획이 정해지면 추가). UILobbySidePanel.Init()에서 Init()을 호출한다.
 public class UISideWarehouseView : MonoBehaviour
 {
-    private static readonly string[] FILTER_NAMES = { "전체", "재료", "디저트" };
+    private static readonly string[] FILTER_KEYS = { "Common_All", "Common_Ingredient", "Common_Dessert" };
 
     [Header("Filter (전체 / 재료 / 디저트 순)")]
     [SerializeField] private UIButtonEx[] mFilterButtons;
@@ -60,14 +60,14 @@ public class UISideWarehouseView : MonoBehaviour
             mCellTemplate.gameObject.SetActive(false);
 
         // 버튼 수가 필터 종류보다 많아도(창고 탭 추가 등) 넘치는 버튼은 건너뛴다.
-        int count = Mathf.Min(mFilterButtons.Length, FILTER_NAMES.Length);
+        int count = Mathf.Min(mFilterButtons.Length, FILTER_KEYS.Length);
         for (int i = 0; i < count; i++)
         {
             if (mFilterButtons[i] == null) continue;
             var filter = (WarehouseEntries.eFilter)i;
             mFilterButtons[i].OnSubscribeOnClick(() => SelectFilter(filter)).AddTo(this);
             if (i < mFilterTexts.Length && mFilterTexts[i] != null)
-                mFilterTexts[i].SetTextEx(FILTER_NAMES[i]);
+                mFilterTexts[i].SetTextEx(Localize.Get(FILTER_KEYS[i]));
         }
 
         if (isActiveAndEnabled)
@@ -115,8 +115,8 @@ public class UISideWarehouseView : MonoBehaviour
         {
             mTextEmpty.gameObject.SetActive(list.Count == 0);
             mTextEmpty.SetTextEx(mFilter == WarehouseEntries.eFilter.Desserts
-                ? "보관 중인 디저트가 없어요"
-                : mFilter == WarehouseEntries.eFilter.Ingredients ? "보관 중인 재료가 없어요" : "창고가 비어 있어요");
+                ? Localize.Get("Warehouse_EmptyDessert")
+                : Localize.Get(mFilter == WarehouseEntries.eFilter.Ingredients ? "Warehouse_EmptyIngredient" : "Warehouse_Empty"));
         }
 
         // 고른 품목이 사라졌거나 수량이 바뀌었으면 새 값으로 다시 잡는다. 재료와 디저트는 Tid가 겹칠 수 있어 종류도 같이 비교한다.

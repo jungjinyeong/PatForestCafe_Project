@@ -71,16 +71,16 @@ public class UIPlacementActionBar : MonoBehaviour
         int floor = GameInstance.Model.Floor.ViewingFloor.Value;
         int count = placement.GetPlacedCountOnFloor(floor);
         int max = placement.GetMaxPlacement(floor);
-        mTextCount.SetTextEx(max > 0 ? $"배치 {count} / {max}" : $"배치 {count}");
+        mTextCount.SetTextEx(max > 0 ? Localize.Format("Placement_Count", count, max) : Localize.Format("Placement_CountNoMax", count));
     }
 
     private void OnClickReset()
     {
         GameInstance.UI.Open<UIPopupConfirm, UIPopupConfirm.Param>(eUIType.PopupConfirm, new UIPopupConfirm.Param
         {
-            Title = "배치 초기화",
-            Message = "놓은 가구를 모두 보관함으로 돌리고\n층 기본 배치로 되돌릴까요?\n(초기화는 되돌릴 수 없어요)",
-            OkText = "초기화",
+            Title = Localize.Get("Placement_Reset"),
+            Message = Localize.Get("Placement_ResetMessage"),
+            OkText = Localize.Get("Placement_ResetOk"),
             OnOk = () => GameInstance.Model.Placement.ResetAllPlacedFurniture(),
         });
     }

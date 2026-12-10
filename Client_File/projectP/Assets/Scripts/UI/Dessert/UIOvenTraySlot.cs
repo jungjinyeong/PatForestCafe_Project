@@ -35,7 +35,7 @@ public class UIOvenTraySlot : UIBase
         var tray = oven.Trays[index];
         bool unlocked = oven.IsTrayUnlocked(index);
 
-        mTextTitle.SetTextEx($"트레이 {index + 1}");
+        mTextTitle.SetTextEx(Localize.Format("Oven_Tray", index + 1));
         mButton.interactable = unlocked && tray.State != eOvenTrayState.Baking;
 
         mLockedRoot.SetActive(!unlocked);
@@ -51,23 +51,23 @@ public class UIOvenTraySlot : UIBase
         switch (tray.State)
         {
             case eOvenTrayState.Empty:
-                mTextState.SetTextEx("비어 있음");
+                mTextState.SetTextEx(Localize.Get("Oven_TrayEmpty"));
                 return;
             case eOvenTrayState.Ready:
-                mTextState.SetTextEx("설정 완료");
+                mTextState.SetTextEx(Localize.Get("Oven_TrayReady"));
                 break;
             case eOvenTrayState.Baking:
                 long remain = oven.GetRemainingSeconds(index);
-                mTextState.SetTextEx($"굽는 중 {remain}초");
+                mTextState.SetTextEx(Localize.Format("Oven_TrayBaking", remain));
                 break;
         }
 
         mTextRecipe.SetTextEx(GameInstance.Table.Get<CTable.MenuItemRow>(tray.RecipeTid)?.Name ?? tray.RecipeTid.ToString());
-        mTextQuantity.SetTextEx($"x {tray.Quantity}개");
+        mTextQuantity.SetTextEx(Localize.Format("Oven_TrayQuantity", tray.Quantity));
         mTextQuality.SetTextEx($"<color={DessertQuality.GetColorHex(tray.Quality)}>{DessertQuality.GetName(tray.Quality)}</color>");
 
         bool baking = tray.State == eOvenTrayState.Baking;
-        mTextAction.SetTextEx(baking ? string.Empty : "수정하기");
+        mTextAction.SetTextEx(baking ? string.Empty : Localize.Get("Oven_TrayEdit"));
         mProgressRoot.SetActive(baking);
         if (baking && mImgProgress != null)
         {

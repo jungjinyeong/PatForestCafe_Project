@@ -93,7 +93,7 @@ public class UIPopupStaff : UIWndBase, IUIParam<UIPopupStaff.Param>
     private void Refresh()
     {
         var list = StaffEntries.Get();
-        mTextHiredCount.SetTextEx($"채용 {list.Count}명");
+        mTextHiredCount.SetTextEx(Localize.Format("Staff_HiredCount", list.Count));
 
         while (mCells.Count < list.Count)
         {
@@ -137,13 +137,13 @@ public class UIPopupStaff : UIWndBase, IUIParam<UIPopupStaff.Param>
         mTextName.SetTextEx(entry.Name);
         mTextNumber.SetTextEx($"STAFF {entry.Index + 1:00}");
         mTextGlyph.SetTextEx(string.IsNullOrEmpty(entry.Name) ? "?" : entry.Name.Substring(0, 1));
-        mTextDesc.SetTextEx("직업사무소에서 채용한 직원이에요.\n업무 배치 기능이 열리면 층과 업무를 정해 줄 수 있어요.");
+        mTextDesc.SetTextEx(Localize.Get("Staff_Desc"));
 
         var infos = new List<(string label, string value)>
         {
-            ("직원 번호", $"#{entry.Index + 1}"),
-            ("작업 속도", $"x{entry.WorkSpeed:0.0}"),
-            ("배치", "미배치"),
+            (Localize.Get("Staff_InfoNumber"), $"#{entry.Index + 1}"),
+            (Localize.Get("Staff_InfoSpeed"), $"x{entry.WorkSpeed:0.0}"),
+            (Localize.Get("Staff_InfoAssign"), Localize.Get("Staff_Unassigned")),
         };
 
         for (int i = 0; i < mInfoRoots.Length; i++)

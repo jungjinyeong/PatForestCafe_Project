@@ -22,7 +22,7 @@ public class UIPopupWarehouse : UIWndBase, IUIParam<UIPopupWarehouse.Param>
         Desserts,
     }
 
-    private static readonly string[] TAB_NAMES = { "가공섬 재료", "디저트" };
+    private static readonly string[] TAB_KEYS = { "Warehouse_TabIngredient", "Common_Dessert" };
 
     [Header("Tabs")]
     [SerializeField] private UIButtonEx[] mTabButtons;
@@ -125,18 +125,18 @@ public class UIPopupWarehouse : UIWndBase, IUIParam<UIPopupWarehouse.Param>
             int sum = entries.Sum(e => e.Count);
             total += sum;
             if (i < mTabTexts.Length)
-                mTabTexts[i].SetTextEx($"{TAB_NAMES[i]} {entries.Count}");
+                mTabTexts[i].SetTextEx($"{Localize.Get(TAB_KEYS[i])} {entries.Count}");
             if (i < mTabSelectedMarks.Length)
                 mTabSelectedMarks[i].SetActive(i == (int)mTab);
         }
-        mTextTotal.SetTextEx($"총 보관 {total}개");
+        mTextTotal.SetTextEx(Localize.Format("Warehouse_Total", total));
 
         var list = GetEntries(mTab);
         RebuildGrid(list);
         mTextEmpty.gameObject.SetActive(list.Count == 0);
         mTextEmpty.SetTextEx(mTab == eTab.Desserts
-            ? "보관 중인 디저트가 없어요.\n오븐에서 구운 빵이 이곳에 자동으로 보관됩니다."
-            : "보관 중인 재료가 없어요.\n가공섬에서 재료를 모아 보세요.");
+            ? Localize.Get("Warehouse_EmptyDessertDetail")
+            : Localize.Get("Warehouse_EmptyIngredientDetail"));
 
         // 선택 중인 품목이 사라졌으면 첫 항목을 펼친다.
         SelectEntry(list.FirstOrDefault(e => e.Tid == mSelectedTid) ?? list.FirstOrDefault());
@@ -188,17 +188,17 @@ public class UIPopupWarehouse : UIWndBase, IUIParam<UIPopupWarehouse.Param>
         {
             var dessert = GameInstance.Model.Dessert.Get(entry.Tid);
             var row = GameInstance.Table.Get<CTable.DessertRow>(entry.Tid);
-            category = "디저트";
+            category = Localize.Get("Common_Dessert");
             desc = row?.Desc ?? string.Empty;
             tags = row.GetTags();
-            infos.Add(("분류", "오븐 완성 디저트"));
-            infos.Add(("보관 수량", $"{entry.Count}개"));
+            infos.Add((Localize.Get("Warehouse_InfoCategory"), Localize.Get("Warehouse_OvenDessert")));
+            infos.Add((Localize.Get("Warehouse_InfoCount"), Localize.Format("Common_CountPiece", entry.Count)));
             if (dessert != null)
             {
                 var qualities = DessertQuality.HIGH_TO_LOW
                     .Where(q => dessert.GetProduced(q) > 0)
                     .Select(q => $"<color={DessertQuality.GetColorHex(q)}>{DessertQuality.GetName(q)}</color> {dessert.GetProduced(q)}");
-                infos.Add(("품질", string.Join(" · ", qualities)));
+                infos.Add((Localize.Get("Warehouse_InfoQuality"), string.Join(" · ", qualities)));
             }
         }
         else
@@ -207,30 +207,30 @@ public class UIPopupWarehouse : UIWndBase, IUIParam<UIPopupWarehouse.Param>
             if (dessertIngredient != null)
             {
                 var quality = DessertQuality.FromGrade(dessertIngredient.Grade);
-                category = "빵 재료";
+                category = Localize.Get("Warehouse_DessertIngredient");
                 desc = dessertIngredient.Desc;
                 tags = dessertIngredient.GetTags();
-                infos.Add(("분류", $"빵 재료 · {dessertIngredient.Category}"));
-                infos.Add(("보관 수량", $"{entry.Count}개"));
-                infos.Add(("등급", $"<color={DessertQuality.GetColorHex(quality)}>{DessertQuality.GetName(quality)}</color>"));
+                infos.Add((Localize.Get("Warehouse_InfoCategory"), $"{category} · {LocalizeTag.GetCategoryName(dessertIngredient.Category)}"));
+                infos.Add((Localize.Get("Warehouse_InfoCount"), Localize.Format("Common_CountPiece", entry.Count)));
+                infos.Add((Localize.Get("Warehouse_InfoGrade"), $"<color={DessertQuality.GetColorHex(quality)}>{DessertQuality.GetName(quality)}</color>"));
             }
             else
             {
                 var drinkIngredient = GameInstance.Table.GetTable<CTable.DrinkIngredientRow>()?.Get(entry.Tid);
-                category = "음료 재료";
+                category = Localize.Get("Warehouse_DrinkIngredient");
                 desc = drinkIngredient?.Desc ?? string.Empty;
                 tags = drinkIngredient.GetTags();
-                infos.Add(("분류", "음료 재료"));
-                infos.Add(("보관 수량", $"{entry.Count}개"));
+                infos.Add((Localize.Get("Warehouse_InfoCategory"), category));
+                infos.Add((Localize.Get("Warehouse_InfoCount"), Localize.Format("Common_CountPiece", entry.Count)));
             }
         }
 
         var tagList = tags?.ToList() ?? new List<string>();
         if (tagList.Count > 0)
-            infos.Add(("속성", string.Join(", ", tagList)));
+            infos.Add((Localize.Get("Warehouse_InfoTags"), LocalizeTag.JoinTags(tagList)));
 
         mTextCategoryStamp.SetTextEx(category);
-        mTextDesc.SetTextEx(string.IsNullOrEmpty(desc) ? (entry.IsDessert ? "오븐으로 만든 완성 디저트입니다." : "가공섬에서 생산한 재료입니다.") : desc);
+        mTextDesc.SetTextEx(string.IsNullOrEmpty(desc) ? Localize.Get(entry.IsDessert ? "Warehouse_DefaultDessertDesc" : "Warehouse_DefaultIngredientDesc") : desc);
 
         for (int i = 0; i < mInfoRoots.Length; i++)
         {

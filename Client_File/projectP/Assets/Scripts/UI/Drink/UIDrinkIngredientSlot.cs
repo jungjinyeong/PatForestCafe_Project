@@ -8,7 +8,6 @@ using Extension;
 // 커피머신 기본/커스텀 재료 슬롯 1칸. 클릭하면 부모(UIPopupDrinkRecipeProduction)가 재료 선택 모달을 연다.
 public class UIDrinkIngredientSlot : UIBase
 {
-    private const string EMPTY_NAME = "재료 선택";
 
     [SerializeField] private UIButtonEx mButton;
     [SerializeField] private Image mImgIcon;
@@ -30,7 +29,7 @@ public class UIDrinkIngredientSlot : UIBase
 
         var row = ingredientTid != 0 ? GameInstance.Table.Get<CTable.DrinkIngredientRow>(ingredientTid) : null;
 
-        mTextName.SetTextEx(row != null ? row.Name : EMPTY_NAME);
+        mTextName.SetTextEx(row != null ? row.Name : Localize.Get("Drink_SelectIngredient"));
         mImgIcon.SetSpriteEx(row?.Atlas, row?.Icon);
 
         if (mFilledRoot != null) mFilledRoot.SetActive(row != null);

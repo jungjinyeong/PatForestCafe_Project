@@ -38,7 +38,7 @@ public class UIScrollIngredientShop : UIScrollRow<UIScrollIngredientShopData>
         if (data == null) return;
 
         mName.SetTextEx(data.Name);
-        if (mOwned != null) mOwned.SetTextEx($"보유 {data.OwnedCount}");
+        if (mOwned != null) mOwned.SetTextEx(Localize.Format("Common_OwnedCount", data.OwnedCount));
         mPrice.SetTextEx($"{data.Price} G");
     }
 }

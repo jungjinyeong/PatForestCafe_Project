@@ -114,7 +114,7 @@ public class UIPopupDessertSelect : UIWndBase, IUIParam<UIPopupDessertSelect.Par
             dataList.Add(new UIScrollDessertData
             {
                 Tid = dessertTid,
-                Name = stand.IsAssigned ? stand.gameObject.name : $"{stand.gameObject.name} (빈 자리)",
+                Name = stand.IsAssigned ? stand.gameObject.name : Localize.Format("DessertSelect_EmptyStand", stand.gameObject.name),
                 ShowAddIcon = true,
                 TargetStand = stand,
             });

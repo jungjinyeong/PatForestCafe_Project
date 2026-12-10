@@ -52,6 +52,8 @@ public class PlacedFurnitureSaveEntry
     public bool FlipX;
     // 층 기본 배치의 고정 가구(옮기기/철거 불가, 보유 수에 안 잡힘).
     public bool Fixed;
+    // 색상 번호(FurnitureVisualData 색상 목록 순서). 구 세이브는 0.
+    public int ColorIndex;
 }
 
 // 칠해진 바닥 칸 1개. 층(WaypointGroup.Order) + 배치 칸 + 바닥타일 종류(FurnitureRow Tid).
@@ -70,6 +72,8 @@ public class OwnedFurnitureSaveEntry
     public int Tid;
     public bool IsSub;
     public int Count;
+    // 색상 번호. 구 세이브는 0(색별 보유 이전 기록은 모두 0번 색으로 본다).
+    public int ColorIndex;
 }
 
 [Serializable]

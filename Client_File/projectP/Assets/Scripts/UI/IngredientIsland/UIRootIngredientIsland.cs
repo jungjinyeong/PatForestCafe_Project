@@ -70,7 +70,7 @@ public class UIRootIngredientIsland : UIWndBase
 
         var facility = GameInstance.Table.Get<CTable.IngredientFacilityRow>(view.FacilityTid);
         var ingredient = GameInstance.Model.Ingredient.Get(gainedTid);
-        string message = $"{facility?.Name}: {ingredient?.Name} +1 (보유 {ingredient?.Count.Value ?? 0})";
+        string message = Localize.Format("Island_Gathered", facility?.Name, ingredient?.Name, ingredient?.Count.Value ?? 0);
         Logger.Log($"[UIRootIngredientIsland] {message}");
         ShowGatherResult(message);
     }

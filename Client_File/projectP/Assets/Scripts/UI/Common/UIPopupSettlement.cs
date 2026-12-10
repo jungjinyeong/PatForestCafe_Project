@@ -49,16 +49,16 @@ public class UIPopupSettlement : UIWndBase, IUIParam<UIPopupSettlement.Param>
         var business = GameInstance.Model.Business;
         bool isClosed = business.State.Value == eBusinessState.Closed;
 
-        mTextTitle.SetTextEx($"{business.GetDateText(business.Day.Value)} 영업 정산");
+        mTextTitle.SetTextEx(Localize.Format("Lobby_SettlementTitle", business.GetDateText(business.Day.Value)));
 
         var rows = new (string label, string value)[]
         {
-            ("오늘 매출", $"{business.TodayGold.Value:N0} G"),
-            ("빵 판매", $"{business.TodayDessertSold.Value}개"),
-            ("음료 판매", $"{business.TodayDrinkSold.Value}잔"),
-            ("배달 완료", $"{business.TodayDelivered.Value}건"),
-            ("방문 손님", $"{business.TodayVisitors.Value}명"),
-            ("카페 경험치", $"+{business.TodayExp.Value}"),
+            (Localize.Get("Lobby_SettlementSales"), $"{business.TodayGold.Value:N0} G"),
+            (Localize.Get("Lobby_SettlementDessertSold"), Localize.Format("Common_CountPiece", business.TodayDessertSold.Value)),
+            (Localize.Get("Lobby_SettlementDrinkSold"), Localize.Format("Common_CountCup", business.TodayDrinkSold.Value)),
+            (Localize.Get("Lobby_SettlementDelivered"), Localize.Format("Common_CountCase", business.TodayDelivered.Value)),
+            (Localize.Get("Lobby_SettlementVisitors"), Localize.Format("Common_CountPeople", business.TodayVisitors.Value)),
+            (Localize.Get("Lobby_SettlementExp"), $"+{business.TodayExp.Value}"),
         };
 
         for (int i = 0; i < mRowLabels.Length && i < mRowValues.Length; i++)
@@ -71,6 +71,6 @@ public class UIPopupSettlement : UIWndBase, IUIParam<UIPopupSettlement.Param>
         }
 
         mBtnNextDay.interactable = isClosed;
-        mTextNextDay.SetTextEx(isClosed ? "확인" : "영업 중");
+        mTextNextDay.SetTextEx(Localize.Get(isClosed ? "Common_Confirm" : "Lobby_StateOpen"));
     }
 }

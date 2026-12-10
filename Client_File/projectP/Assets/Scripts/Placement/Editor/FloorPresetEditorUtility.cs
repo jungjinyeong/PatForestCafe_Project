@@ -75,6 +75,7 @@ public static class FloorPresetEditorUtility
                 Direction = pair.Value.Direction,
                 FlipX = pair.Value.FlipX,
                 AssignedDessertTid = pair.Value.AssignedDessertTid,
+                ColorIndex = pair.Value.ColorIndex,
                 // 고정 여부는 에셋(인스펙터)이 기준이다 — 씬에 깔린 고정 상태를 따르면 인스펙터에서 끈 체크가 저장 때 되살아난다.
                 Fixed = fixedKeys.Contains((pair.Value.Tid, pair.Value.IsSub, pair.Value.Cell)),
             })

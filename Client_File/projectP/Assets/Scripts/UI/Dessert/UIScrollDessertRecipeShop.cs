@@ -33,7 +33,7 @@ public class UIScrollDessertRecipeShop : UIScrollRow<UIScrollDessertRecipeShopDa
         var dessertRow = GameInstance.Table.Get<CTable.DessertRow>(data.DessertTid);
         mTextName.SetTextEx(GameInstance.Table.Get<CTable.MenuItemRow>(data.DessertTid)?.Name ?? data.DessertTid.ToString());
         mTextDesc.SetTextEx(dessertRow?.Desc ?? string.Empty);
-        mTextPrice.SetTextEx(data.Owned ? "보유 중" : $"{data.Price:N0} G");
+        mTextPrice.SetTextEx(data.Owned ? Localize.Get("Shop_RecipeOwned") : $"{data.Price:N0} G");
         mBtnBuy.interactable = !data.Owned;
     }
 }

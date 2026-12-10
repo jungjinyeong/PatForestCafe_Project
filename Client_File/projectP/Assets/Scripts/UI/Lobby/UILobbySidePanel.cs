@@ -5,7 +5,7 @@ using Extension;
 // 로비 오른쪽 열(UI_Root_Lobby/Sidebar): 세로 아이콘 탭 + 내용 슬롯(ContentSlot).
 // 로비 UX 개편 2차 — 내용 슬롯: 창고·업그레이드·가구 배치·직원·도감. 상점가는 하위 화면이 많아 당분간 팝업으로 둔다.
 // - 내용 교체: 창고·업그레이드·가구 배치·직원·도감(슬롯, 직원·도감 상세는 팝업) / 상점가(팝업) / 의뢰(준비 중)
-// - 버튼: 가공섬(화면 전환) / 층 이동(작은 목록) / 설정(준비 중)
+// - 버튼: 가공섬(화면 전환) / 층 이동(작은 목록) / 설정(팝업)
 // 가구 배치 화면이 보이는 동안 = 배치 모드(PlacementModel.IsEditMode). 다른 내용 탭으로 가면 배치 모드를 끄고,
 // 배치 모드가 다른 곳에서 꺼지면(영업 시작, [완료]) 직전 내용 탭으로 돌아간다.
 // UIRootLobby.Init()에서 Init()을 호출한다(GameInstance 의존 초기화 규칙).
@@ -124,10 +124,10 @@ public class UILobbySidePanel : MonoBehaviour
                     mFloorList.SetOpen(!mFloorList.IsOpen);
                 break;
             case eSideTab.Quest:
-                OpenComingSoon("의뢰는 준비 중이에요");
+                OpenComingSoon(Localize.Get("Lobby_QuestComingSoon"));
                 break;
             case eSideTab.Settings:
-                OpenComingSoon("설정은 준비 중이에요");
+                GameInstance.UI.Open<UIPopupOption, Param>(eUIType.PopupOption, new Param());
                 break;
         }
     }
@@ -148,7 +148,7 @@ public class UILobbySidePanel : MonoBehaviour
 
         if (!GameInstance.Model.Business.CanEditLayout)
         {
-            GameInstance.Model.Notice.Push(eNoticeType.Business, "영업 중에는 가구를 배치할 수 없어요 · 영업 정산 후에 배치해 주세요");
+            GameInstance.Model.Notice.Push(eNoticeType.Business, Localize.Get("Lobby_NoticeNoPlacementOpen"));
             return;
         }
 

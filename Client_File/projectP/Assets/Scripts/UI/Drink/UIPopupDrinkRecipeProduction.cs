@@ -186,7 +186,7 @@ public class UIPopupDrinkRecipeProduction : UIWndBase, IUIParam<UIPopupDrinkReci
             return;
 
         var list = DrinkCraftHelper.BuildPickerList(mBaseSlots.Concat(mCustomSlots), slot);
-        mPicker.Open(isBase ? "기본 재료 선택" : "커스텀 재료 선택", list, slot.IsFilled);
+        mPicker.Open(Localize.Get(isBase ? "Drink_SelectBase" : "Drink_SelectCustom"), list, slot.IsFilled);
     }
 
     private void OnPickIngredient(int ingredientTid)
@@ -259,7 +259,7 @@ public class UIPopupDrinkRecipeProduction : UIWndBase, IUIParam<UIPopupDrinkReci
         // 완성 음료는 픽업대에만 보관되므로, 빈 칸이 없으면 재료를 쓰기 전에 막는다.
         if (GameInstance.Model.Delivery.FindEmptyPickupSlot() < 0)
         {
-            ShowNotice("픽업대가 가득 찼어요. 배달하거나 폐기해 주세요.");
+            ShowNotice(Localize.Get("Drink_PickupFull"));
             return;
         }
 
@@ -273,15 +273,15 @@ public class UIPopupDrinkRecipeProduction : UIWndBase, IUIParam<UIPopupDrinkReci
         var required = DrinkCraftHelper.BuildRequiredIngredients(baseTids.Concat(customTids), iceCount);
         if (DrinkCraftHelper.TryFindShortage(required, out string shortage))
         {
-            ShowNotice($"{shortage}이(가) 부족해요.");
+            ShowNotice(Localize.Format("Common_ShortageOf", shortage));
             return;
         }
 
         DrinkCraftHelper.Consume(required);
 
-        string message = known ? "맛있게 완성되었어요."
-            : matched ? "아직 개발하지 않은 레시피예요. 가공섬 레시피 연구소에서 먼저 개발해 주세요."
-            : "등록 레시피와 다른 조합이에요.";
+        string message = Localize.Get(known ? "Drink_MsgKnown"
+            : matched ? "Drink_MsgUndeveloped"
+            : "Drink_MsgMismatch");
 
         var drink = PickupDrinkData.Create(known ? drinkTid : 0, mTemp, baseTids, customTids);
 
@@ -296,7 +296,7 @@ public class UIPopupDrinkRecipeProduction : UIWndBase, IUIParam<UIPopupDrinkReci
     {
         if (!GameInstance.Model.Delivery.TryStorePickup(mCraftResult.Drink))
         {
-            ShowNotice("픽업대에 빈 자리가 없어요.");
+            ShowNotice(Localize.Get("Drink_PickupNoSpace"));
             return;
         }
 
@@ -321,7 +321,7 @@ public class UIPopupDrinkRecipeProduction : UIWndBase, IUIParam<UIPopupDrinkReci
     {
         var slots = GameInstance.Model.Delivery.PickupSlots;
         int filled = slots.Count(slot => slot.Value != null);
-        mTextPickupStatus.SetTextEx($"픽업대 {filled}/{slots.Length}");
+        mTextPickupStatus.SetTextEx(Localize.Format("Drink_PickupStatus", filled, slots.Length));
     }
 
     #endregion

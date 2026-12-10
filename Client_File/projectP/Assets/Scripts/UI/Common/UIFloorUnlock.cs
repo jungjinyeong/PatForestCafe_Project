@@ -59,7 +59,7 @@ public class UIFloorUnlock : UIWndBase, IUIParam<UIFloorUnlock.Param>
         var floor = GameInstance.Model.Floor;
 
         var unlockedNames = floor.Floors.Where(f => floor.IsUnlocked(f.Id)).Select(f => f.Name);
-        mTextCurrentFloor?.SetTextEx($"열린 층: {string.Join(", ", unlockedNames)}");
+        mTextCurrentFloor?.SetTextEx(Localize.Format("Lobby_FloorUnlocked", string.Join(", ", unlockedNames)));
 
         mTextNextCost?.SetTextEx(BuildNextText(CTable.eFloorType.Store));
         mTextTerraceNextCost?.SetTextEx(BuildNextText(CTable.eFloorType.Terrace));
@@ -70,9 +70,9 @@ public class UIFloorUnlock : UIWndBase, IUIParam<UIFloorUnlock.Param>
         var floor = GameInstance.Model.Floor;
         var next = floor.GetNextLockedFloor(type);
         return next.HasValue
-            ? $"{floor.GetName(next.Value)} 해금 비용: {floor.GetUnlockCost(next.Value):N0} Gold"
-            : $"모든 {GetTypeName(type)}이 열렸습니다";
+            ? Localize.Format("Lobby_FloorUnlockCost", floor.GetName(next.Value), floor.GetUnlockCost(next.Value))
+            : Localize.Format("Lobby_FloorAllUnlocked", GetTypeName(type));
     }
 
-    private static string GetTypeName(CTable.eFloorType type) => type == CTable.eFloorType.Terrace ? "테라스층" : "매장층";
+    private static string GetTypeName(CTable.eFloorType type) => Localize.Get(type == CTable.eFloorType.Terrace ? "Lobby_FloorTypeTerrace" : "Lobby_FloorTypeStore");
 }

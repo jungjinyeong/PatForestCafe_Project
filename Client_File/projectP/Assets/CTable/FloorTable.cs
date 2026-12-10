@@ -12,7 +12,7 @@ namespace CTable
             {
                 string line = lines[i];
                 if (string.IsNullOrWhiteSpace(line)) continue;
-                string[] values = line.Split(',');
+                string[] values = CsvUtil.SplitLine(line);
                 if (values.Length < 7) continue;
 
                 var row = new FloorRow();
@@ -21,7 +21,8 @@ namespace CTable
                 row.FloorType = ParseEnum<eFloorType>(values[2].Trim(), i, "FloorType");
                 row.UnlockOrder = int.TryParse(values[3].Trim(), out int _UnlockOrder) ? _UnlockOrder : 0;
                 row.UnlockCost = long.TryParse(values[4].Trim(), out long _UnlockCost) ? _UnlockCost : 0;
-                row.Desc = values[5].Trim();
+                row.DescKey = Localize.MakeTableKey("Floor", "Desc", values[0].Trim());
+                row.DescSource = values[5].Trim();
                 row.MaxPlacement = int.TryParse(values[6].Trim(), out int _MaxPlacement) ? _MaxPlacement : 0;
 
                 AddRow(row.Tid, row);

@@ -15,6 +15,8 @@ namespace CTable
         public int DessertIngredient5;
         public long RecipePrice;
         public string Tags;
-        public string Desc;
+        public string DescKey;
+        public string DescSource;
+        public string Desc => Localize.Get(DescKey, DescSource);
     }
 }

@@ -43,7 +43,7 @@ public class UIScrollDrinkIngredient : UIScrollRow<UIScrollDrinkIngredientData>
         if (mTextCount != null)
         {
             mName.SetTextEx(data.Name);
-            mTextCount.SetTextEx($"{data.RemainCount}개");
+            mTextCount.SetTextEx(Localize.Format("Common_CountPiece", data.RemainCount));
         }
         else
         {
@@ -51,6 +51,6 @@ public class UIScrollDrinkIngredient : UIScrollRow<UIScrollDrinkIngredientData>
         }
 
         mTextDesc.SetTextEx(row?.Desc ?? string.Empty);
-        mTextTags.SetTextEx(row != null ? string.Join(", ", row.GetTags()) : string.Empty);
+        mTextTags.SetTextEx(row != null ? LocalizeTag.JoinTags(row.GetTags()) : string.Empty);
     }
 }

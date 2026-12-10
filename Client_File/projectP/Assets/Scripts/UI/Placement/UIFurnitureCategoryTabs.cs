@@ -8,7 +8,11 @@ using Extension;
 // 탭 순서 = CTable.eFurnitureCategory 값 순서(전체/진열대/테이블/의자/스탠드/장식/파티션). 창고/도감 탭과 같은 버튼+밑줄 구성.
 public class UIFurnitureCategoryTabs : MonoBehaviour
 {
-    private static readonly string[] TAB_NAMES = { "전체", "진열대", "테이블", "의자", "스탠드", "장식", "파티션" };
+    private static readonly string[] TAB_KEYS =
+    {
+        "Common_All", "FurnitureCategory_Display", "FurnitureCategory_Table", "FurnitureCategory_Chair",
+        "FurnitureCategory_Stand", "FurnitureCategory_Deco", "FurnitureCategory_Partition",
+    };
 
     [SerializeField] private UIButtonEx[] mTabButtons;
     [SerializeField] private TextMeshProUGUI[] mTabTexts;
@@ -26,7 +30,7 @@ public class UIFurnitureCategoryTabs : MonoBehaviour
         // 탭 순서 = enum 순서. 프리팹 버튼이 탭 이름(카테고리) 개수보다 많으면 남는 버튼은 숨긴다(정의 안 된 카테고리 방지).
         for (int i = 0; i < mTabButtons.Length; i++)
         {
-            bool isValid = i < TAB_NAMES.Length;
+            bool isValid = i < TAB_KEYS.Length;
             mTabButtons[i].gameObject.SetActive(isValid);
             if (!isValid)
                 continue;
@@ -35,8 +39,8 @@ public class UIFurnitureCategoryTabs : MonoBehaviour
             mTabButtons[i].OnSubscribeOnClick(() => Select(category)).AddTo(this);
         }
 
-        for (int i = 0; i < mTabTexts.Length && i < TAB_NAMES.Length; i++)
-            mTabTexts[i].SetTextEx(TAB_NAMES[i]);
+        for (int i = 0; i < mTabTexts.Length && i < TAB_KEYS.Length; i++)
+            mTabTexts[i].SetTextEx(Localize.Get(TAB_KEYS[i]));
     }
 
     public void Select(CTable.eFurnitureCategory category)

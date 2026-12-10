@@ -9,7 +9,9 @@ namespace CTable
         public override int key => Tid;
         public int Tid;
         public eItemType ItemType;
-        public string ItemName;
+        public string ItemNameKey;
+        public string ItemNameSource;
+        public string ItemName => Localize.Get(ItemNameKey, ItemNameSource);
         public string Atlas;
         public string Icon;
         public long Price;

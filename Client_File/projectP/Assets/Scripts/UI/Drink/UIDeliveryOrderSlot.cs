@@ -35,7 +35,7 @@ public class UIDeliveryOrderSlot : UIBase
         if (order == null)
             return;
 
-        mTextOrderNo.SetTextEx($"둘기딜리버리 #{order.OrderNo:00}");
+        mTextOrderNo.SetTextEx(Localize.Format("Delivery_OrderNo", order.OrderNo));
         mTextDrink.SetTextEx(GameInstance.Model.Drink.GetName(order.DrinkTid));
         mTextRequests.SetTextEx(BuildRequestText(order));
     }
@@ -52,12 +52,12 @@ public class UIDeliveryOrderSlot : UIBase
         if (order.HasTopping)
         {
             string toppingName = GameInstance.Table.Get<CTable.DrinkIngredientRow>(order.ToppingIngredientTid)?.Name;
-            sb.AppendLine($"└ {toppingName} 추가");
+            sb.AppendLine(Localize.Format("Delivery_Topping", toppingName));
         }
         if (order.HasIncludeTag)
-            sb.AppendLine($"+ 포함 {order.IncludeTag}");
+            sb.AppendLine(Localize.Format("Delivery_Include", LocalizeTag.GetTagName(order.IncludeTag)));
         if (order.HasExcludeTag)
-            sb.AppendLine($"<color=#B14935>- 제외 {order.ExcludeTag}</color>");
+            sb.AppendLine($"<color=#B14935>{Localize.Format("Delivery_Exclude", LocalizeTag.GetTagName(order.ExcludeTag))}</color>");
         return sb.ToString().TrimEnd();
     }
 }

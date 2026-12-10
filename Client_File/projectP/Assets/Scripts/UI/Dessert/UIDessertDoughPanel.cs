@@ -89,7 +89,7 @@ public class UIDessertDoughPanel : UIBase
         Active();
         mPicker.Close();
 
-        mTextTitle.SetTextEx($"트레이 {trayIndex + 1} - 반죽 설정");
+        mTextTitle.SetTextEx(Localize.Format("Oven_DoughTitle", trayIndex + 1));
 
         var recipes = GetDiscoveredDessertTids();
         mRecipeScrollEx.SetData(recipes.Select(tid => new UIScrollDessertRecipeData { DessertTid = tid }).ToList());
@@ -172,12 +172,12 @@ public class UIDessertDoughPanel : UIBase
                 return;
 
             var tids = table.All.Values.Where(r => r.Category == current.Category).OrderBy(r => r.Grade).Select(r => r.Tid);
-            mPicker.Open("재료 선택", $"{current.Category}류만 교체할 수 있어요.", tids, slot.IngredientTid, false);
+            mPicker.Open(Localize.Get("Oven_SelectIngredient"), Localize.Format("Oven_ReplaceSameCategory", LocalizeTag.GetCategoryName(current.Category)), tids, slot.IngredientTid, false);
         }
         else
         {
             var tids = table.All.Values.OrderBy(r => r.Category).ThenBy(r => r.Grade).Select(r => r.Tid);
-            mPicker.Open("재료 선택", "추가 재료를 골라 주세요. 속성이 더해져요.", tids, slot.IngredientTid, slot.IsFilled);
+            mPicker.Open(Localize.Get("Oven_SelectIngredient"), Localize.Get("Oven_PickExtra"), tids, slot.IngredientTid, slot.IsFilled);
         }
     }
 
@@ -239,17 +239,17 @@ public class UIDessertDoughPanel : UIBase
         var extraTids = mExtraSlots.Where(s => s.IsFilled).Select(s => s.IngredientTid).ToList();
         var quality = OvenModel.CalcQuality(baseTids);
 
-        mTextRecipeName.SetTextEx(menuRow?.Name ?? "레시피 없음");
+        mTextRecipeName.SetTextEx(menuRow?.Name ?? Localize.Get("Collection_NoRecipe"));
         mTextRecipeDesc.SetTextEx(dessertRow?.Desc ?? string.Empty);
-        mTextExpectedQuality.SetTextEx($"예상 품질 <color={DessertQuality.GetColorHex(quality)}>{DessertQuality.GetName(quality)}</color>");
-        mTextRecipeTags.SetTextEx(dessertRow != null ? string.Join(", ", dessertRow.GetTags()) : string.Empty);
+        mTextExpectedQuality.SetTextEx(Localize.Format("Oven_ExpectedQuality", $"<color={DessertQuality.GetColorHex(quality)}>{DessertQuality.GetName(quality)}</color>"));
+        mTextRecipeTags.SetTextEx(dessertRow != null ? LocalizeTag.JoinTags(dessertRow.GetTags()) : string.Empty);
 
         var ingredientTable = GameInstance.Table.GetTable<CTable.DessertIngredientRow>();
         var extraTags = extraTids.SelectMany(tid => ingredientTable?.Get(tid).GetTags() ?? Enumerable.Empty<string>()).Distinct().ToList();
-        mTextExtraTags.SetTextEx(extraTags.Count > 0 ? string.Join(", ", extraTags) : "추가 재료 없음");
+        mTextExtraTags.SetTextEx(extraTags.Count > 0 ? LocalizeTag.JoinTags(extraTags) : Localize.Get("Oven_NoExtra"));
 
         mQuantity = Mathf.Clamp(mQuantity, 1, Oven.MaxQuantity);
-        mTextQuantity.SetTextEx($"{mQuantity}개 (최대 {Oven.MaxQuantity})");
+        mTextQuantity.SetTextEx(Localize.Format("Oven_Quantity", mQuantity, Oven.MaxQuantity));
 
         mBtnSave.interactable = mRecipeTid != 0 && baseTids.Count > 0;
     }

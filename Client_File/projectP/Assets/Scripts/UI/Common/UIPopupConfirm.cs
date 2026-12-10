@@ -41,8 +41,8 @@ public class UIPopupConfirm : UIWndBase, IUIParam<UIPopupConfirm.Param>
         mOnOk = param.OnOk;
         mTextTitle.SetTextEx(param.Title);
         mTextMessage.SetTextEx(param.Message);
-        mTextOk.SetTextEx(string.IsNullOrEmpty(param.OkText) ? "확인" : param.OkText);
-        mTextCancel.SetTextEx(string.IsNullOrEmpty(param.CancelText) ? "취소" : param.CancelText);
+        mTextOk.SetTextEx(string.IsNullOrEmpty(param.OkText) ? Localize.Get("Common_Confirm") : param.OkText);
+        mTextCancel.SetTextEx(string.IsNullOrEmpty(param.CancelText) ? Localize.Get("Common_Cancel") : param.CancelText);
     }
 
     private void OnClickOk()

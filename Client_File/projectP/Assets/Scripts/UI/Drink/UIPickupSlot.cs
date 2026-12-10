@@ -8,7 +8,6 @@ using Extension;
 // 완성 음료 픽업대 1칸.
 public class UIPickupSlot : UIBase
 {
-    private const string FAILED_DRINK_NAME = "실패한 음료";
 
     [SerializeField] private UIButtonEx mButton;
     [SerializeField] private GameObject mDrinkRoot;
@@ -39,8 +38,8 @@ public class UIPickupSlot : UIBase
 
         var menuRow = drink.IsFailed ? null : GameInstance.Table.Get<CTable.MenuItemRow>(drink.DrinkTid);
         mImgDrink.SetSpriteEx(menuRow?.Atlas, menuRow?.Icon);
-        mTextName.SetTextEx(drink.IsFailed ? FAILED_DRINK_NAME : GameInstance.Model.Drink.GetName(drink.DrinkTid));
-        mTextDetail.SetTextEx(!drink.IsFailed && drink.Tags.Count > 0 ? string.Join(", ", drink.Tags) : string.Empty);
+        mTextName.SetTextEx(drink.IsFailed ? Localize.Get("Drink_FailedName") : GameInstance.Model.Drink.GetName(drink.DrinkTid));
+        mTextDetail.SetTextEx(!drink.IsFailed && drink.Tags.Count > 0 ? LocalizeTag.JoinTags(drink.Tags) : string.Empty);
     }
 
     public void SetSelected(bool selected)

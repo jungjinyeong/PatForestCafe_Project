@@ -45,14 +45,14 @@ public class UISideCollectionView : MonoBehaviour
         if (mCellTemplate != null)
             mCellTemplate.gameObject.SetActive(false);
 
-        int count = Mathf.Min(mFilterButtons.Length, CollectionEntries.FILTER_NAMES.Length);
+        int count = Mathf.Min(mFilterButtons.Length, CollectionEntries.FILTER_KEYS.Length);
         for (int i = 0; i < count; i++)
         {
             if (mFilterButtons[i] == null) continue;
             var filter = (CollectionEntries.eFilter)i;
             mFilterButtons[i].OnSubscribeOnClick(() => SelectFilter(filter)).AddTo(this);
             if (i < mFilterTexts.Length && mFilterTexts[i] != null)
-                mFilterTexts[i].SetTextEx(CollectionEntries.FILTER_NAMES[i]);
+                mFilterTexts[i].SetTextEx(Localize.Get(CollectionEntries.FILTER_KEYS[i]));
         }
 
         if (isActiveAndEnabled)
@@ -92,7 +92,7 @@ public class UISideCollectionView : MonoBehaviour
         }
 
         var list = CollectionEntries.Filter(mAllEntries, mFilter).ToList();
-        mTextFound?.SetTextEx($"발견 {list.Count(e => e.Discovered)} / {list.Count}");
+        mTextFound?.SetTextEx(Localize.Format("Collection_FoundCount", list.Count(e => e.Discovered), list.Count));
 
         while (mCells.Count < list.Count)
         {

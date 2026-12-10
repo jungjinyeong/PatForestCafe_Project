@@ -111,8 +111,8 @@ public class UIPopupWorkshop : UIWndBase, IUIParam<UIPopupWorkshop.Param>
     {
         var workshop = GameInstance.Model.Workshop;
 
-        mTextHiredCount?.SetTextEx($"일꾼 배치: {workshop.AssignedWorkerCount} / {workshop.HiredWorkerCount.Value}");
-        mTextHireCost?.SetTextEx($"고용 비용: {workshop.GetNextHireCost():N0} Gold");
+        mTextHiredCount?.SetTextEx(Localize.Format("Workshop_Workers", workshop.AssignedWorkerCount, workshop.HiredWorkerCount.Value));
+        mTextHireCost?.SetTextEx(Localize.Format("Workshop_HireCost", workshop.GetNextHireCost()));
 
         for (int i = 0; i < mSlotViews.Length; i++)
             RefreshSlot(i);
@@ -125,14 +125,14 @@ public class UIPopupWorkshop : UIWndBase, IUIParam<UIPopupWorkshop.Param>
 
         if (slot.IngredientTid.Value > 0)
         {
-            mSlotViews[slotIndex].SetStatusText($"생산 중: {GetIngredientName(slot.IngredientTid.Value)} (해제)");
+            mSlotViews[slotIndex].SetStatusText(Localize.Format("Workshop_Producing", GetIngredientName(slot.IngredientTid.Value)));
         }
         else
         {
             string candidateName = mCandidateIngredientTids.Count > 0
                 ? GetIngredientName(mCandidateIngredientTids[mSlotCandidateIndices[slotIndex]])
                 : "-";
-            mSlotViews[slotIndex].SetStatusText($"비어있음 (선택: {candidateName})");
+            mSlotViews[slotIndex].SetStatusText(Localize.Format("Workshop_EmptySlot", candidateName));
         }
     }
 

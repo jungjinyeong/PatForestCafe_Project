@@ -23,6 +23,8 @@ public class PlacedFurnitureRecord
     public bool FlipX;
     // 층 기본 배치(FloorPresetData)의 고정 가구. 옮기기/철거 불가, 보유·배치 수에 안 잡히고 가구 리셋에도 남는다.
     public bool Fixed;
+    // 색상 번호(FurnitureVisualData 색상 목록 순서). 색 목록이 없는 가구·구 세이브는 0.
+    public int ColorIndex;
 
     public PlacedFurnitureRecord Clone() => (PlacedFurnitureRecord)MemberwiseClone();
 }
@@ -35,12 +37,14 @@ public readonly struct SelectedFurniture
     public readonly int Tid;
     public readonly bool IsSub;
     public readonly int PlacementId;
+    public readonly int ColorIndex;
 
-    public SelectedFurniture(int tid, bool isSub, int placementId)
+    public SelectedFurniture(int tid, bool isSub, int placementId, int colorIndex = 0)
     {
         Tid = tid;
         IsSub = isSub;
         PlacementId = placementId;
+        ColorIndex = colorIndex;
     }
 
     public bool IsValid => Tid > 0;
@@ -57,11 +61,10 @@ public class PlacementUndoEntry
     public readonly List<KeyValuePair<int, PlacedFurnitureRecord>> MovedFrom = new List<KeyValuePair<int, PlacedFurnitureRecord>>();
     // 바뀐 바닥 칸의 바뀌기 전 Tid(0 = 비어 있었음). 한 묶음 안에서 처음 바뀐 값만 남긴다.
     public readonly Dictionary<(int floor, Vector2Int cell), int> FloorTilesBefore = new Dictionary<(int floor, Vector2Int cell), int>();
-    // 이 작업으로 골드를 내고 산 가구(되돌리면 보유 -1, 골드 환불).
-    public readonly List<(int tid, bool isSub, long price)> Purchases = new List<(int tid, bool isSub, long price)>();
 
+    // 가구 구매는 상점가에서만 하므로(배치 화면은 보관품만 꺼낸다) 되돌리기에 환불 항목이 없다.
     public bool IsEmpty => AddedIds.Count == 0 && RemovedRecords.Count == 0 && MovedFrom.Count == 0
-        && FloorTilesBefore.Count == 0 && Purchases.Count == 0;
+        && FloorTilesBefore.Count == 0;
 }
 
 public partial class PlacementModel : IModelBase
@@ -104,9 +107,9 @@ public partial class PlacementModel : IModelBase
     // 그림은 층별 바닥 Tilemap(TilePlacementArea)이 RuleTile로 그린다. 세이브 시 이 딕셔너리를 그대로 직렬화한다.
     private readonly Dictionary<int, Dictionary<Vector2Int, int>> mFloorTiles = new();
 
-    // 보유 가구 수(구매한 총 개수, 배치된 것 포함). 보관 중(미배치) = 보유 − 배치. 키 = (IsSub, Tid).
+    // 보유 가구 수(구매한 총 개수, 배치된 것 포함). 보관 중(미배치) = 보유 − 배치. 키 = (IsSub, Tid, 색상 번호) — 같은 가구도 색별로 따로 센다.
     // 가구는 팔 수 없다 — 리셋/취소해도 보유 수는 그대로이고 보관 중으로 돌아간다.
-    private readonly Dictionary<(bool isSub, int tid), int> mOwnedFurniture = new();
+    private readonly Dictionary<(bool isSub, int tid, int color), int> mOwnedFurniture = new();
 
     // 층 기본 배치(FloorPresetData)를 이미 깐 층. 첫 실행/해금 때 한 번만 깔도록 세이브에 함께 저장한다.
     private readonly HashSet<int> mAppliedPresetFloors = new();
@@ -132,8 +135,6 @@ public partial class PlacementModel : IModelBase
     private readonly List<PlacementUndoEntry> mUndoStack = new List<PlacementUndoEntry>();
     // 드래그 칠하기·지우기처럼 여러 프레임에 걸친 작업을 한 번에 되돌리도록 모으는 중인 묶음(CloseUndoGroup에서 쌓는다).
     private PlacementUndoEntry mOpenUndoGroup;
-    // 들고 있는 새 가구를 꺼낼 때 골드로 산 값(놓기를 되돌리면 환불). 0 = 보관품을 꺼냄.
-    private long mHoldingPurchasePrice;
     // 이미 놓인 가구를 집었을 때 집기 전 기록(놓기 확정 시 옮기기 되돌리기 기록으로 쓴다).
     private PlacedFurnitureRecord mHoldingMoveBefore;
 

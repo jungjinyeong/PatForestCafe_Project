@@ -8,6 +8,8 @@ public class UIScrollFurnitureData
 {
     public int Tid;
     public string Name;
+    // 가구 설명(표의 Desc). 비어 있을 수 있다.
+    public string Desc;
     public long Price;
     // true면 CTable.SubFurnitureRow, false면 CTable.FurnitureRow 소속 Tid.
     public bool IsSub;
@@ -22,10 +24,12 @@ public class UIScrollFurnitureData
     public bool IsUnlimitedUnlocked;
     // 보유 수(배치된 것 포함). 배치 화면 '선택 가구' 패널에 쓴다.
     public int OwnedCount;
-    // 배치 화면 트레이의 잠긴 카드(보관품 없음 + 골드 부족). PlacementModel.BuildPlacementCardData가 채운다.
-    public bool IsLocked;
+    // 색상 번호(FurnitureVisualData 색상 목록 순서). 배치 화면 카드는 색별로 나뉜다. 상점 목록(가구 단위)에서는 0.
+    public int ColorIndex;
 
     public string SizeText => $"{Width}×{Height}";
+
+    public UIScrollFurnitureData Clone() => (UIScrollFurnitureData)MemberwiseClone();
 }
 
 public class UIScrollFurniture : UIScrollRow<UIScrollFurnitureData>
@@ -60,8 +64,8 @@ public class UIScrollFurniture : UIScrollRow<UIScrollFurnitureData>
         mName.SetTextEx($"{data.Name}\n{data.SizeText}");
         // 이미 산 바닥타일·벽지는 "보유", 보관 중인 가구가 있으면 보관 수를 가격 대신 보여준다(누르면 골드 없이 배치).
         if (data.IsUnlimitedUnlocked)
-            mPrice.SetTextEx("보유");
+            mPrice.SetTextEx(Localize.Get("Placement_Owned"));
         else
-            mPrice.SetTextEx(data.StoredCount > 0 ? $"보관 {data.StoredCount}" : data.Price.ToString());
+            mPrice.SetTextEx(data.StoredCount > 0 ? Localize.Format("Placement_StoredCount", data.StoredCount) : data.Price.ToString());
     }
 }

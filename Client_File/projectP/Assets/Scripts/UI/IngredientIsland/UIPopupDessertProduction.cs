@@ -120,7 +120,7 @@ public class UIPopupDessertProduction : UIWndBase, IUIParam<UIPopupDessertProduc
             .Subscribe(result =>
             {
                 string name = GameInstance.Table.Get<CTable.MenuItemRow>(result.recipeTid)?.Name ?? result.recipeTid.ToString();
-                ShowNotice($"{name} {result.quantity}개({DessertQuality.GetName(result.quality)}) 굽기 완료! 창고에 보관했어요.");
+                ShowNotice(Localize.Format("Oven_BakeDone", name, result.quantity, DessertQuality.GetName(result.quality)));
                 RefreshStock();
             })
             .AddTo(this);
@@ -145,10 +145,10 @@ public class UIPopupDessertProduction : UIWndBase, IUIParam<UIPopupDessertProduc
         for (int i = 0; i < mTraySlots.Length; i++)
             mTraySlots[i].Refresh(i, Oven);
 
-        mTextStatus.SetTextEx($"활성 트레이 {Oven.ActiveTrayCount} / {Oven.UnlockedTrayCount}   |   굽기 {Oven.BakeSeconds}초   |   창고 자동 보관");
+        mTextStatus.SetTextEx(Localize.Format("Oven_Status", Oven.ActiveTrayCount, Oven.UnlockedTrayCount, Oven.BakeSeconds));
 
         string next = Oven.GetNextUpgradeSummary();
-        mTextUpgradeNote.SetTextEx(next != null ? $"다음 업그레이드: {next}" : "오븐 최대 레벨");
+        mTextUpgradeNote.SetTextEx(next != null ? Localize.Format("Oven_NextUpgrade", next) : Localize.Get("Oven_MaxLevel"));
 
         mBtnBake.interactable = Oven.ReadyTrayCount > 0;
     }
@@ -157,7 +157,7 @@ public class UIPopupDessertProduction : UIWndBase, IUIParam<UIPopupDessertProduc
     {
         if (!Oven.IsTrayUnlocked(index))
         {
-            ShowNotice("오븐 업그레이드 후 해금됩니다. (상점가 똘이 - 시설 업그레이드)");
+            ShowNotice(Localize.Get("Oven_TrayLockedNotice"));
             return;
         }
 
@@ -171,11 +171,11 @@ public class UIPopupDessertProduction : UIWndBase, IUIParam<UIPopupDessertProduc
     {
         if (Oven.TryStartBake(out string shortage))
         {
-            ShowNotice($"굽기 시작! {Oven.BakeSeconds}초 뒤 창고에 자동 보관돼요.");
+            ShowNotice(Localize.Format("Oven_BakeStarted", Oven.BakeSeconds));
             return;
         }
 
-        ShowNotice(shortage != null ? $"{shortage}이(가) 부족해요." : "반죽을 설정한 트레이가 없어요.");
+        ShowNotice(shortage != null ? Localize.Format("Common_ShortageOf", shortage) : Localize.Get("Oven_NoReadyTray"));
     }
 
     #endregion
@@ -220,11 +220,11 @@ public class UIPopupDessertProduction : UIWndBase, IUIParam<UIPopupDessertProduc
             return;
 
         mTextStockDetailName.SetTextEx(dessert.MenuItemRow?.Name ?? dessert.TId.ToString());
-        mTextStockDetailDesc.SetTextEx(dessert.Row?.Desc ?? "정성껏 구운 빵이에요.");
-        mTextStockDetailTags.SetTextEx(dessert.Row != null ? string.Join(", ", dessert.Row.GetTags()) : string.Empty);
+        mTextStockDetailDesc.SetTextEx(dessert.Row?.Desc ?? Localize.Get("Oven_DefaultBreadDesc"));
+        mTextStockDetailTags.SetTextEx(dessert.Row != null ? LocalizeTag.JoinTags(dessert.Row.GetTags()) : string.Empty);
 
         string quality = DessertQuality.BuildProducedText(dessert);
-        mTextStockDetailQuality.SetTextEx(string.IsNullOrEmpty(quality) ? "보관 중인 빵이 없어요." : quality);
+        mTextStockDetailQuality.SetTextEx(string.IsNullOrEmpty(quality) ? Localize.Get("Oven_NoStock") : quality);
         mStockDetailRoot.SetActive(true);
         SetStockSelection(dessert.TId);
     }

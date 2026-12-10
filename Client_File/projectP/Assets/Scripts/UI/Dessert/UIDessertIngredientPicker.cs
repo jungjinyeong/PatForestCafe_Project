@@ -131,9 +131,9 @@ public class UIDessertIngredientPicker : UIBase
 
         mTextGlyph.SetTextEx(string.IsNullOrEmpty(data.Name) ? "?" : data.Name.Substring(0, 1));
         mTextName.SetTextEx(data.Name);
-        mTextGrade.SetTextEx(string.IsNullOrEmpty(grade) ? $"{row.Category}" : $"{row.Category} · {grade}");
-        mTextCount.SetTextEx($"보유 {data.Count}개");
-        mTextTags.SetTextEx(string.Join(", ", row.GetTags()));
+        mTextGrade.SetTextEx(string.IsNullOrEmpty(grade) ? LocalizeTag.GetCategoryName(row.Category) : $"{LocalizeTag.GetCategoryName(row.Category)} · {grade}");
+        mTextCount.SetTextEx(Localize.Format("Oven_OwnedCount", data.Count));
+        mTextTags.SetTextEx(LocalizeTag.JoinTags(row.GetTags()));
         mTextDesc.SetTextEx(row.Desc);
     }
 }

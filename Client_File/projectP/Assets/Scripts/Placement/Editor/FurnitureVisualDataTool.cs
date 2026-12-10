@@ -143,7 +143,7 @@ public class FurnitureVisualDataTool : AssetPostprocessor
             if (lines.Length == 0)
                 continue;
 
-            string[] headers = lines[0].Split(',').Select(h => h.Trim()).ToArray();
+            string[] headers = CsvUtil.SplitLine(lines[0]).Select(h => h.Trim()).ToArray();
             int colTid = System.Array.IndexOf(headers, "Tid");
             int colName = System.Array.IndexOf(headers, "Name");
             int colVisual = System.Array.IndexOf(headers, VISUAL_PATH_COLUMN);
@@ -155,7 +155,7 @@ public class FurnitureVisualDataTool : AssetPostprocessor
 
             for (int i = 1; i < lines.Length; i++)
             {
-                string[] values = lines[i].Split(',');
+                string[] values = CsvUtil.SplitLine(lines[i]);
                 if (values.Length <= colVisual || values.Length <= colTid || !int.TryParse(values[colTid].Trim(), out int tid))
                     continue;
 

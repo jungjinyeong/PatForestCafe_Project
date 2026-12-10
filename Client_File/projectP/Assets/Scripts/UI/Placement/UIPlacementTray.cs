@@ -5,12 +5,12 @@ using Extension;
 
 // 배치 화면 아래 가로 트레이(프리팹 UI_PlacementTray, UI_Root_Lobby 안). 배치 모드(PlacementModel.IsEditMode)일 때만 보인다.
 // 상위 탭(바닥가구/벽가구/바닥 타일/벽 타일) + 하위 카테고리 탭(타일 탭에서는 숨김) + 한 줄 조작 안내 + ◀ 가구 카드 ▶ + [접기/펼치기].
-// 오른쪽 '선택 가구' 패널의 [보관함]이 SetStoredOnly로 보관 중인 가구만 보기를 켠다.
+// 가구 구매는 상점가 [가구 구입]에서만 한다 — 트레이는 보관 중인 가구(색별 카드)와 이미 산 타일·벽지만 보여 주고 꺼내 놓는다.
 // UIRootLobby.Init()에서 Init()을 호출한다(GameInstance 의존 초기화 규칙).
 public class UIPlacementTray : MonoBehaviour
 {
-    private const string TEXT_FOLD = "접기";
-    private const string TEXT_UNFOLD = "펼치기";
+    private const string TEXT_FOLD = "Placement_Fold";
+    private const string TEXT_UNFOLD = "Placement_Unfold";
 
     [Tooltip("배치 모드일 때만 켜는 트레이 전체")]
     [SerializeField] private GameObject mRoot;
@@ -35,19 +35,13 @@ public class UIPlacementTray : MonoBehaviour
     [Tooltip("목록이 비었을 때 문구(선택)")]
     [SerializeField] private TextMeshProUGUI mTextEmpty;
 
-    private readonly ReactiveProperty<bool> mIsStoredOnly = new ReactiveProperty<bool>(false);
     private bool mIsFolded;
     private bool mIsInitialized;
-
-    // 보관 중인 가구만 보기(오른쪽 패널 [보관함] 표시용).
-    public IReadOnlyReactiveProperty<bool> IsStoredOnly => mIsStoredOnly;
 
     public void Init()
     {
         if (mIsInitialized) return;
         mIsInitialized = true;
-
-        mIsStoredOnly.AddTo(this);
 
         mScrollEx.Init(mCardTemplate);
         mScrollEx.SetOnSelect(OnClickCard);
@@ -69,25 +63,12 @@ public class UIPlacementTray : MonoBehaviour
             .Subscribe(OnEditModeChanged)
             .AddTo(this);
 
-        // 보관 수·선택(체크)·골드(잠금)가 바뀌면 다시 그린다(스크롤 위치 유지).
+        // 보관 수·선택(체크)이 바뀌면 다시 그린다(스크롤 위치 유지).
         placement.InventoryVersion.AsUnitObservable()
             .Merge(placement.Selected.AsUnitObservable())
-            .Merge(GoldChanged())
             .Where(_ => mRoot.activeInHierarchy)
             .Subscribe(_ => RefreshList(false))
             .AddTo(this);
-
-        mIsStoredOnly
-            .Skip(1)
-            .Subscribe(_ => RefreshList(true))
-            .AddTo(this);
-    }
-
-    public void SetStoredOnly(bool isStoredOnly)
-    {
-        mIsStoredOnly.Value = isStoredOnly;
-        if (isStoredOnly)
-            SetFolded(false);
     }
 
     private void OnEditModeChanged(bool isEditMode)
@@ -97,7 +78,6 @@ public class UIPlacementTray : MonoBehaviour
             return;
 
         // 켤 때마다 바닥가구 · 전체 · 펼친 상태로 시작한다.
-        mIsStoredOnly.Value = false;
         SetFolded(false);
         if (mCategoryTabs != null)
             mCategoryTabs.Select(CTable.eFurnitureCategory.All);
@@ -119,7 +99,7 @@ public class UIPlacementTray : MonoBehaviour
         if (mBody != null)
             mBody.SetActive(!isFolded);
         if (mTextFold != null)
-            mTextFold.SetTextEx(isFolded ? TEXT_UNFOLD : TEXT_FOLD);
+            mTextFold.SetTextEx(Localize.Get(isFolded ? TEXT_UNFOLD : TEXT_FOLD));
         if (mFoldArrow != null)
             mFoldArrow.localScale = new Vector3(1f, isFolded ? -1f : 1f, 1f);
     }
@@ -127,7 +107,7 @@ public class UIPlacementTray : MonoBehaviour
     private void RefreshList(bool scrollToStart)
     {
         var category = mCategoryTabs != null ? mCategoryTabs.Selected : CTable.eFurnitureCategory.All;
-        var dataList = GameInstance.Model.Placement.BuildPlacementCardData(mGroupTabs.Selected, category, mIsStoredOnly.Value);
+        var dataList = GameInstance.Model.Placement.BuildPlacementCardData(mGroupTabs.Selected, category);
         mScrollEx.SetData(dataList);
         if (scrollToStart)
             mScrollEx.ScrollToLeft();
@@ -135,7 +115,7 @@ public class UIPlacementTray : MonoBehaviour
         if (mTextEmpty != null)
         {
             mTextEmpty.gameObject.SetActive(dataList.Count == 0);
-            mTextEmpty.SetTextEx(mIsStoredOnly.Value ? "보관 중인 가구가 없어요" : "이 분류의 가구가 없어요");
+            mTextEmpty.SetTextEx(Localize.Get("Placement_EmptyStored"));
         }
     }
 
@@ -144,19 +124,7 @@ public class UIPlacementTray : MonoBehaviour
         if (row is not UIFurnitureCard card || card.CurrentData == null)
             return;
 
-        if (card.CurrentData.IsLocked)
-        {
-            GameInstance.Model.Notice.Push(eNoticeType.Business, $"골드가 부족해요 · {card.CurrentData.Name} {card.CurrentData.Price:N0}G");
-            return;
-        }
-
-        // 보관 중인 가구가 있으면 골드 없이 꺼내 놓고, 없으면 산다.
-        GameInstance.Model.Placement.TryPlaceOrPurchase(card.CurrentData);
-    }
-
-    private static System.IObservable<Unit> GoldChanged()
-    {
-        var gold = GameInstance.Model.Item.GetWealth(CTable.eMoneyType.Gold);
-        return gold != null ? gold.Count.AsUnitObservable() : Observable.Empty<Unit>();
+        // 보관 중인 그 색 가구(또는 이미 산 타일·벽지)를 꺼내 든다.
+        GameInstance.Model.Placement.TryPlaceStored(card.CurrentData);
     }
 }

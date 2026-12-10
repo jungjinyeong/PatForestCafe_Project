@@ -82,6 +82,6 @@ public class UIPopupDessertMinigame : UIWndBase, IUIParam<UIPopupDessertMinigame
 
         GameInstance.Model.Ingredient.Gather(reward.Tid);
 
-        mTextResult?.SetTextEx($"<color={DessertQuality.GetColorHex(quality)}>[{DessertQuality.GetName(quality)}]</color> {reward.Name} 획득!");
+        mTextResult?.SetTextEx(Localize.Format("Minigame_Gained", $"<color={DessertQuality.GetColorHex(quality)}>[{DessertQuality.GetName(quality)}]</color>", reward.Name));
     }
 }

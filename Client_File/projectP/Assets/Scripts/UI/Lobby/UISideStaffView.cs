@@ -72,7 +72,7 @@ public class UISideStaffView : MonoBehaviour
     private void Refresh()
     {
         var list = StaffEntries.Get();
-        mTextHiredCount?.SetTextEx($"채용 {list.Count}명");
+        mTextHiredCount?.SetTextEx(Localize.Format("Staff_HiredCount", list.Count));
 
         while (mCells.Count < list.Count)
         {

@@ -83,8 +83,11 @@ public class PlaceableObject : MonoBehaviour
     private FurnitureVisualData mVisual;
     // 층 기본 배치(FloorPresetData)에서 고정으로 놓인 가구. 집기/철거가 안 되고 보유 수에 잡히지 않는다.
     private bool mIsFixed;
+    // 색상 번호(FurnitureVisualData 색상 목록 순서). 색 목록이 없으면 0.
+    private int mColorIndex;
 
     public int FurnitureTid => mFurnitureTid;
+    public int ColorIndex => mColorIndex;
     public bool IsFixed => mIsFixed;
     public TilePlacementArea Area => mArea;
     public Intaraction_DessertStand DessertStand => mDessertStand;
@@ -128,6 +131,7 @@ public class PlaceableObject : MonoBehaviour
         LayoutOrder = row != null ? Mathf.Max(0, row.LayoutOrder) : LAYER_FURNITURE_MIN;
         IsBulkPlaceable = PlacementModel.IsUnlimitedFurniture(tid, false);
         mVisual = visualOverride != null ? visualOverride : GameInstance.Model.Placement.GetFurnitureVisual(tid, false);
+        mColorIndex = 0;
 
         CacheBaseLayout();
         SetOrientation(CTable.eFurnitureDirection.Down, false);
@@ -145,6 +149,7 @@ public class PlaceableObject : MonoBehaviour
         LayoutOrder = LAYER_FURNITURE_MIN;
         IsBulkPlaceable = false;
         mVisual = visual;
+        mColorIndex = 0;
 
         CacheBaseLayout();
         Vector3 scale = transform.lossyScale;
@@ -158,7 +163,20 @@ public class PlaceableObject : MonoBehaviour
     // 아트 설정의 그림만 다시 읽어 적용한다(방향/칸/콜라이더는 그대로). 가구 테스트 씬에서 Inspector 편집을 반영할 때 쓴다.
     public void RefreshOrientationSprite()
     {
-        if (!mIsSubFurniture)
+        if (mIsSubFurniture)
+            ApplySubColorSprite();
+        else
+            ApplyOrientationSprite();
+    }
+
+    // 색 지정(Tid 지정 뒤에 부른다). 보유·배치 기록과 맞추기 위해 index는 그대로 두고,
+    // 아트 설정의 색 목록 범위를 벗어나면 그림만 0번 색으로 보인다(FurnitureVisualData가 clamp).
+    public void SetColor(int colorIndex)
+    {
+        mColorIndex = Mathf.Max(0, colorIndex);
+        if (mIsSubFurniture)
+            ApplySubColorSprite();
+        else
             ApplyOrientationSprite();
     }
 
@@ -321,14 +339,14 @@ public class PlaceableObject : MonoBehaviour
         if (mode == CTable.eFurnitureOrientMode.DirectionalSprite)
         {
             if (mDirection == CTable.eFurnitureDirection.Up)
-                sprite = mVisual.Back;
+                sprite = mVisual.GetBack(mColorIndex);
             else if (mDirection == CTable.eFurnitureDirection.Right || mDirection == CTable.eFurnitureDirection.Left)
-                sprite = mVisual.Side;
+                sprite = mVisual.GetSide(mColorIndex);
             flipX = mDirection == CTable.eFurnitureDirection.Left;
         }
 
         if (sprite == null && mVisual != null)
-            sprite = mVisual.Front;
+            sprite = mVisual.GetFront(mColorIndex);
 
         mSpriteRenderer.sprite = sprite != null ? sprite : mBaseSprite;
         mSpriteRenderer.flipX = flipX;
@@ -358,9 +376,23 @@ public class PlaceableObject : MonoBehaviour
             ? new Vector2Int(Mathf.Max(1, row.Width), Mathf.Max(1, row.Height))
             : Vector2Int.one;
         mAllowedGroupId = row != null ? row.AllowedGroupId : 0;
+        // sub가구는 회전이 없어 아트 설정을 색상 그림에만 쓴다(OrientMode는 sub면 None).
+        mVisual = GameInstance.Model.Placement.GetFurnitureVisual(tid, true);
+        mColorIndex = 0;
 
         if (mSpriteRenderer != null)
             mSpriteRenderer.sortingOrder = SORTING_SUB;
+    }
+
+    // sub가구 색: 색 목록이 있는 가구만 그 색의 정면 그림으로 바꾼다(없으면 프리팹 그림 그대로).
+    private void ApplySubColorSprite()
+    {
+        if (mSpriteRenderer == null || mVisual == null || !mVisual.HasColorVariants)
+            return;
+
+        var sprite = mVisual.GetFront(mColorIndex);
+        if (sprite != null)
+            mSpriteRenderer.sprite = sprite;
     }
 
     public void SetPlacementId(int placementId)

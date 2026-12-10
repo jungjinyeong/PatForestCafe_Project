@@ -12,12 +12,13 @@ namespace CTable
             {
                 string line = lines[i];
                 if (string.IsNullOrWhiteSpace(line)) continue;
-                string[] values = line.Split(',');
-                if (values.Length < 14) continue;
+                string[] values = CsvUtil.SplitLine(line);
+                if (values.Length < 15) continue;
 
                 var row = new FurnitureRow();
                 row.Tid = int.TryParse(values[0].Trim(), out int _Tid) ? _Tid : 0;
-                row.Name = values[1].Trim();
+                row.NameKey = Localize.MakeTableKey("Furniture", "Name", values[0].Trim());
+                row.NameSource = values[1].Trim();
                 row.Atlas = values[2].Trim();
                 row.Icon = values[3].Trim();
                 row.VisualPath = values[4].Trim();
@@ -30,6 +31,8 @@ namespace CTable
                 row.FurnitureType = ParseEnum<eFurnitureType>(values[11].Trim(), i, "FurnitureType");
                 row.Category = ParseEnum<eFurnitureCategory>(values[12].Trim(), i, "Category");
                 row.UseIncome = int.TryParse(values[13].Trim(), out int _UseIncome) ? _UseIncome : 0;
+                row.DescKey = Localize.MakeTableKey("Furniture", "Desc", values[0].Trim());
+                row.DescSource = values[14].Trim();
 
                 AddRow(row.Tid, row);
             }

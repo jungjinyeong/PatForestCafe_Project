@@ -30,6 +30,6 @@ public class UIPopupOfflineIncome : UIWndBase, IUIParam<UIPopupOfflineIncome.Par
     {
         if (mTextGold == null) return;
 
-        mTextGold.SetTextEx($"자리를 비운 동안 {param.Gold:N0} Gold를 획득했습니다!");
+        mTextGold.SetTextEx(Localize.Format("Lobby_OfflineIncome", param.Gold));
     }
 }

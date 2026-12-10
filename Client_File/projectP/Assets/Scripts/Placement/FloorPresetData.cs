@@ -26,6 +26,8 @@ public class FloorPresetData : ScriptableObject
         public int AssignedDessertTid;
         // true = 옮기기/철거 불가, 보유 수에 안 잡힘. false = 무료 지급(보유 +1), 일반 가구처럼 다룸.
         public bool Fixed;
+        // 색상 번호(FurnitureVisualData 색상 목록 순서). 기존 에셋은 0.
+        public int ColorIndex;
     }
 
     [Serializable]

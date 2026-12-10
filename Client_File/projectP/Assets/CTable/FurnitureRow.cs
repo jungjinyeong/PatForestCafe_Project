@@ -8,7 +8,9 @@ namespace CTable
     {
         public override int key => Tid;
         public int Tid;
-        public string Name;
+        public string NameKey;
+        public string NameSource;
+        public string Name => Localize.Get(NameKey, NameSource);
         public string Atlas;
         public string Icon;
         public string VisualPath;
@@ -21,5 +23,8 @@ namespace CTable
         public eFurnitureType FurnitureType;
         public eFurnitureCategory Category;
         public int UseIncome;
+        public string DescKey;
+        public string DescSource;
+        public string Desc => Localize.Get(DescKey, DescSource);
     }
 }

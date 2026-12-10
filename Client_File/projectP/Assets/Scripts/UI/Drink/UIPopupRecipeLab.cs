@@ -30,8 +30,8 @@ public class UIPopupRecipeLab : UIWndBase, IUIParam<UIPopupRecipeLab.Param>
     private const float ANALYSIS_SECONDS = 2.2f;
     private const float ANALYSIS_STEP_INTERVAL = 0.3f;
 
-    private const string NPC_LINE_DEFAULT = "“준비가 되면 재료를 올려 주세요. 제가 조합을 분석할게요!”";
-    private const string NPC_LINE_ANALYZING = "“좋아, 이제 조합을 하나씩 검증해 볼게!”";
+    private const string NPC_LINE_DEFAULT = "RecipeLab_NpcDefault";
+    private const string NPC_LINE_ANALYZING = "RecipeLab_NpcAnalyzing";
 
     [Header("NPC")]
     [SerializeField] private TextMeshProUGUI mTextNpcLine;
@@ -191,7 +191,7 @@ public class UIPopupRecipeLab : UIWndBase, IUIParam<UIPopupRecipeLab.Param>
         if (slot == null)
             return;
 
-        mPicker.Open($"{index + 1}번 투입칸에 넣을 재료", DrinkCraftHelper.BuildPickerList(mBaseSlots, slot), slot.IsFilled);
+        mPicker.Open(Localize.Format("RecipeLab_SlotIngredient", index + 1), DrinkCraftHelper.BuildPickerList(mBaseSlots, slot), slot.IsFilled);
     }
 
     private void OnPickIngredient(int ingredientTid)
@@ -252,11 +252,11 @@ public class UIPopupRecipeLab : UIWndBase, IUIParam<UIPopupRecipeLab.Param>
         if (GameInstance.Model.Drink.TryGetRecipeMatch(baseCounts, mTemp, out int drinkTid) &&
             GameInstance.Model.RecipeBook.IsDiscovered(drinkTid))
         {
-            mTextNpcLine.SetTextEx($"“이건 이미 개발된 {GameInstance.Model.Drink.GetName(drinkTid)}의 레시피야. 다시 검토가 필요하겠는걸?”");
+            mTextNpcLine.SetTextEx(Localize.Format("RecipeLab_NpcAlreadyKnown", GameInstance.Model.Drink.GetName(drinkTid)));
             return;
         }
 
-        mTextNpcLine.SetTextEx(NPC_LINE_DEFAULT);
+        mTextNpcLine.SetTextEx(Localize.Get(NPC_LINE_DEFAULT));
     }
 
     #endregion
@@ -274,7 +274,7 @@ public class UIPopupRecipeLab : UIWndBase, IUIParam<UIPopupRecipeLab.Param>
         mKnownScrollEx.SetData(discovered);
 
         int total = GameInstance.Table.GetTable<CTable.DrinkRow>()?.All.Count ?? 0;
-        mTextDiscoveredCount.SetTextEx($"발견한 레시피 {discovered.Count}/{total}");
+        mTextDiscoveredCount.SetTextEx(Localize.Format("RecipeLab_Discovered", discovered.Count, total));
 
         RefreshRecipeBookCount();
     }
@@ -282,7 +282,7 @@ public class UIPopupRecipeLab : UIWndBase, IUIParam<UIPopupRecipeLab.Param>
     private void RefreshRecipeBookCount()
     {
         int bookCount = GameInstance.Model.Item.Get(RECIPE_BOOK_ITEM_TID)?.Count.Value ?? 0;
-        mTextRecipeBookCount.SetTextEx($"레시피 개발권 {bookCount}장");
+        mTextRecipeBookCount.SetTextEx(Localize.Format("RecipeLab_TicketCount", bookCount));
     }
 
     #endregion
@@ -296,7 +296,7 @@ public class UIPopupRecipeLab : UIWndBase, IUIParam<UIPopupRecipeLab.Param>
 
         if (!GameInstance.Model.Item.HasEnough(RECIPE_BOOK_ITEM_TID, 1))
         {
-            ShowNotice("레시피 개발권이 없어요.");
+            ShowNotice(Localize.Get("RecipeLab_NoTicket"));
             return;
         }
 
@@ -326,13 +326,13 @@ public class UIPopupRecipeLab : UIWndBase, IUIParam<UIPopupRecipeLab.Param>
         var required = DrinkCraftHelper.BuildRequiredIngredients(baseTids, GameInstance.Model.Drink.GetIceCount(drinkTid));
         if (DrinkCraftHelper.TryFindShortage(required, out string shortage))
         {
-            ShowNotice($"새 레시피의 기운이 느껴지지만 {shortage}이(가) 부족해요.");
+            ShowNotice(Localize.Format("RecipeLab_ShortageHint", shortage));
             return;
         }
 
         if (!GameInstance.Model.Item.HasEnough(RECIPE_BOOK_ITEM_TID, 1))
         {
-            ShowNotice("레시피 개발권이 없어요.");
+            ShowNotice(Localize.Get("RecipeLab_NoTicket"));
             return;
         }
 
@@ -349,7 +349,7 @@ public class UIPopupRecipeLab : UIWndBase, IUIParam<UIPopupRecipeLab.Param>
         mPendingDrinkTid = drinkTid;
         mPendingDrink = drink;
 
-        mTextNpcLine.SetTextEx(NPC_LINE_ANALYZING);
+        mTextNpcLine.SetTextEx(Localize.Get(NPC_LINE_ANALYZING));
         mAnalysisRoot.SetActive(true);
         foreach (var step in mAnalysisSteps) step.SetActive(false);
 
@@ -386,16 +386,16 @@ public class UIPopupRecipeLab : UIWndBase, IUIParam<UIPopupRecipeLab.Param>
             case eOutcome.Discovered:
                 ResetSlots();
                 RefreshKnownRecipes();
-                mCraftResult.Show(drink, "짜잔! 새로운 레시피를 발견했어요!\n도감과 커피머신 제작 목록에 등록돼요.",
+                mCraftResult.Show(drink, Localize.Get("RecipeLab_FoundNew"),
                     GameInstance.Model.Delivery.FindEmptyPickupSlot() >= 0);
                 break;
 
             case eOutcome.AlreadyKnown:
-                ShowResult($"{drinkName}은(는) 이미 등록된 레시피예요.", "도감과 제작 목록에서 다시 확인할 수 있어요.");
+                ShowResult(Localize.Format("RecipeLab_AlreadyTitle", drinkName), Localize.Get("RecipeLab_AlreadyMessage"));
                 break;
 
             case eOutcome.NotFound:
-                ShowResult("아직 레시피를 발견하지 못했어요.", "다른 재료 조합으로 다시 연구해 보세요.");
+                ShowResult(Localize.Get("RecipeLab_NotFoundTitle"), Localize.Get("RecipeLab_NotFoundMessage"));
                 break;
         }
     }
@@ -417,7 +417,7 @@ public class UIPopupRecipeLab : UIWndBase, IUIParam<UIPopupRecipeLab.Param>
     {
         if (!GameInstance.Model.Delivery.TryStorePickup(mCraftResult.Drink))
         {
-            ShowNotice("픽업대에 빈 자리가 없어요.");
+            ShowNotice(Localize.Get("Drink_PickupNoSpace"));
             return;
         }
 

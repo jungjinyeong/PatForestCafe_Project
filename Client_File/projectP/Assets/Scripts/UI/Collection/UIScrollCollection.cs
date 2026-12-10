@@ -43,7 +43,7 @@ public class UIScrollCollection : UIScrollRow<UIScrollCollectionData>
         mTextNumber.SetTextEx(data.Number.ToString("00"));
         mTextCategory.SetTextEx(UIPopupCollection.GetCategoryName(data.IsDrink));
         mTextName.SetTextEx(data.Discovered ? menuRow?.Name ?? data.Tid.ToString() : UNDISCOVERED_NAME);
-        mTextStatus.SetTextEx(data.Discovered ? "발견 완료" : "미발견");
+        mTextStatus.SetTextEx(Localize.Get(data.Discovered ? "Collection_FoundDone" : "Collection_NotFound"));
 
         if (data.Discovered && menuRow != null)
             mImageThumb.SetSpriteEx(menuRow.Atlas, menuRow.Icon);

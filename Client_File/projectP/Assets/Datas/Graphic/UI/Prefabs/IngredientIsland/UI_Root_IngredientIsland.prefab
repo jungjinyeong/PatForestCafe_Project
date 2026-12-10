@@ -1067,8 +1067,29 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 3783515152855201004, guid: 81f39581812678f4d89329cd4484cda9, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8433023133688302745}
   m_SourcePrefab: {fileID: 100100000, guid: 81f39581812678f4d89329cd4484cda9, type: 3}
+--- !u!1 &3275287229660948576 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3783515152855201004, guid: 81f39581812678f4d89329cd4484cda9, type: 3}
+  m_PrefabInstance: {fileID: 1870566823534894220}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &8433023133688302745
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3275287229660948576}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 779500f8bbaf1794093a5ff2acc7cb4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UITextEx
+  mKey: Island_DessertMinigame
 --- !u!224 &8062164137265936422 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 8509297563890656426, guid: 81f39581812678f4d89329cd4484cda9, type: 3}
@@ -1216,7 +1237,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 3783515152855201004, guid: 81f39581812678f4d89329cd4484cda9, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6801232152000303213}
   m_SourcePrefab: {fileID: 100100000, guid: 81f39581812678f4d89329cd4484cda9, type: 3}
 --- !u!114 &3206593491095276628 stripped
 MonoBehaviour:
@@ -1234,6 +1258,24 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 8509297563890656426, guid: 81f39581812678f4d89329cd4484cda9, type: 3}
   m_PrefabInstance: {fileID: 5635044276926053464}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &8841142308519512244 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3783515152855201004, guid: 81f39581812678f4d89329cd4484cda9, type: 3}
+  m_PrefabInstance: {fileID: 5635044276926053464}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &6801232152000303213
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8841142308519512244}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 779500f8bbaf1794093a5ff2acc7cb4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UITextEx
+  mKey: RecipeLab_Title
 --- !u!1001 &8448500878993417751
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1333,7 +1375,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 3783515152855201004, guid: 81f39581812678f4d89329cd4484cda9, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2531754795789486379}
   m_SourcePrefab: {fileID: 100100000, guid: 81f39581812678f4d89329cd4484cda9, type: 3}
 --- !u!224 &227435927020421821 stripped
 RectTransform:
@@ -1351,3 +1396,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cdc7934d629305544861405e32b859ea, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UIButtonEx
+--- !u!1 &4737404408814867195 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3783515152855201004, guid: 81f39581812678f4d89329cd4484cda9, type: 3}
+  m_PrefabInstance: {fileID: 8448500878993417751}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2531754795789486379
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4737404408814867195}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 779500f8bbaf1794093a5ff2acc7cb4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UITextEx
+  mKey: Island_BackToLobby

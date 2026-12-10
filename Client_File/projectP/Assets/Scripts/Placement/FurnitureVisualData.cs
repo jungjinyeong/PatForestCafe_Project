@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Sirenix.OdinInspector;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
@@ -41,12 +42,64 @@ public class FurnitureVisualData : ScriptableObject
     [FloorTilePreview]
     [SerializeField] private TileBase mFloorTile;
 
+    // 가구 색상 1개(상점에서 색을 골라 사고, 색별로 따로 보유·배치한다). 그림이 비어 있으면 위의 기본 방향별 그림을 쓴다.
+    [System.Serializable]
+    public class ColorVariant
+    {
+        [LabelText("아이디")]
+        [PropertyTooltip("로컬라이즈 키(FurnitureColor/{아이디})에 쓴다. 예: honey_oak")]
+        public string Id;
+        [LabelText("이름")]
+        [PropertyTooltip("한국어 원문(로컬라이즈 키가 없을 때 그대로 보인다). 예: 허니 오크")]
+        public string Name;
+        [LabelText("스와치 색")]
+        [PropertyTooltip("상점 색 선택 동그라미 색")]
+        public Color Swatch = Color.white;
+        [LabelText("정면")]
+        public Sprite Front;
+        [LabelText("뒷면")]
+        public Sprite Back;
+        [LabelText("옆면")]
+        public Sprite Side;
+    }
+
+    [Title("색상")]
+    [LabelText("색상 목록")]
+    [PropertyTooltip("비어 있으면 단일 색(위의 기본 그림)이다. 세이브는 목록 순서(번호)로 색을 저장하므로 새 색은 목록 끝에 추가하세요 — 순서를 바꾸거나 중간을 지우면 이미 산 가구의 색이 바뀐다.\n" +
+                     "바닥타일·벽지에는 쓰지 않는다.")]
+    [SerializeField] private List<ColorVariant> mColorVariants = new List<ColorVariant>();
+
     public AssetReferenceGameObject Prefab => mPrefab;
     public CTable.eFurnitureOrientMode OrientMode => mOrientMode;
     public Sprite Front => mFront;
     public Sprite Back => mBack;
     public Sprite Side => mSide;
     public TileBase FloorTile => mFloorTile;
+
+    public bool HasColorVariants => mColorVariants != null && mColorVariants.Count > 0;
+    // 고를 수 있는 색 수(색 목록이 없으면 단일 색 1).
+    public int ColorCount => HasColorVariants ? mColorVariants.Count : 1;
+
+    // 범위를 벗어난 색 번호(아트에서 색을 지운 세이브 등)는 0번 색으로 본다.
+    public int ClampColor(int colorIndex) => colorIndex >= 0 && colorIndex < ColorCount ? colorIndex : 0;
+
+    public string GetColorName(int colorIndex)
+    {
+        var variant = GetVariant(colorIndex);
+        return variant == null ? string.Empty : Localize.Get($"FurnitureColor/{variant.Id}", variant.Name);
+    }
+
+    public Color GetSwatch(int colorIndex) => GetVariant(colorIndex)?.Swatch ?? Color.white;
+
+    // 색별 그림. 그 색의 그림이 비어 있으면 기본 그림을 쓴다.
+    // Unity 오브젝트는 ??로 비교하면 파괴/미지정 판정이 틀릴 수 있어 != null로 고른다.
+    public Sprite GetFront(int colorIndex) => Pick(GetVariant(colorIndex)?.Front, mFront);
+    public Sprite GetBack(int colorIndex) => Pick(GetVariant(colorIndex)?.Back, mBack);
+    public Sprite GetSide(int colorIndex) => Pick(GetVariant(colorIndex)?.Side, mSide);
+
+    private static Sprite Pick(Sprite colorSprite, Sprite baseSprite) => colorSprite != null ? colorSprite : baseSprite;
+
+    private ColorVariant GetVariant(int colorIndex) => HasColorVariants ? mColorVariants[ClampColor(colorIndex)] : null;
 
 #if UNITY_EDITOR
     // Play 중 Inspector에서 값을 바꾸면 발행한다. 가구 테스트 씬(GameModeFurnitureTest)이 받아 배치된 가구 그림을 바로 갱신한다.
