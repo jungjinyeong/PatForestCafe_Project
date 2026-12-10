@@ -17,7 +17,7 @@ namespace CTable
 
                 var row = new ItemRow();
                 row.Tid = int.TryParse(values[0].Trim(), out int _Tid) ? _Tid : 0;
-                row.ItemType = (eItemType)Enum.Parse(typeof(eItemType), values[1].Trim());
+                row.ItemType = ParseEnum<eItemType>(values[1].Trim(), i, "ItemType");
                 row.ItemName = values[2].Trim();
                 row.Atlas = values[3].Trim();
                 row.Icon = values[4].Trim();

@@ -17,6 +17,18 @@ public class TableBaseGroup<T> : TableBaseGroupBase where T : TableBaseRow, new(
 
     protected void AddRow(int tid, T row) => mRows[tid] = row;
 
+    // 생성된 Load에서 Enum(...) 컬럼을 읽을 때 쓴다. 비었거나 없는 멤버(숫자 포함)면 경고만 남기고 기본값(0번 멤버)으로 읽어
+    // 한 칸 때문에 테이블 로드 전체가 멈추지 않게 한다.
+    protected TEnum ParseEnum<TEnum>(string value, int lineIndex, string column) where TEnum : struct, System.Enum
+    {
+        if (System.Enum.TryParse(value, out TEnum result) && System.Enum.IsDefined(typeof(TEnum), result)
+            && !int.TryParse(value, out _))
+            return result;
+
+        Logger.Warning($"[{GetType().Name}] {lineIndex + 1}행 {column}: '{value}'은 {typeof(TEnum).Name} 멤버가 아닙니다 → {default(TEnum)}");
+        return default;
+    }
+
     public override void Load(string[] csvLines)
     {
         foreach (var line in csvLines)

@@ -85,7 +85,7 @@ public partial class PlacementModel
             return false;
 
         var row = GameInstance.Table.Get<CTable.FurnitureRow>(tid);
-        return row != null && (row.FurnitureType == (int)CTable.eFurnitureType.Tile || row.FurnitureType == (int)CTable.eFurnitureType.Wall);
+        return row != null && (row.FurnitureType == CTable.eFurnitureType.Tile || row.FurnitureType == CTable.eFurnitureType.Wall);
     }
 
     // 무제한 설치 가구(바닥타일·벽지)를 이미 샀는지.
@@ -326,7 +326,7 @@ public partial class PlacementModel
         if (row == null)
             return false;
 
-        var type = (CTable.eFurnitureType)row.FurnitureType;
+        var type = row.FurnitureType;
         return type == CTable.eFurnitureType.DessertTable || type == CTable.eFurnitureType.Counter || type == CTable.eFurnitureType.Kiosk;
     }
 
@@ -337,7 +337,7 @@ public partial class PlacementModel
         if (row == null)
             return false;
 
-        var type = (CTable.eFurnitureType)row.FurnitureType;
+        var type = row.FurnitureType;
         return type == CTable.eFurnitureType.Chair || type == CTable.eFurnitureType.Table
             || type == CTable.eFurnitureType.VendingMachine || type == CTable.eFurnitureType.FoodStall;
     }
@@ -349,7 +349,7 @@ public partial class PlacementModel
             return false;
 
         var row = GameInstance.Table.Get<CTable.FurnitureRow>(tid);
-        return row != null && IsFacilityType((CTable.eFurnitureType)row.FurnitureType);
+        return row != null && IsFacilityType(row.FurnitureType);
     }
 
     private static bool IsFacilityType(CTable.eFurnitureType type)
@@ -375,7 +375,7 @@ public partial class PlacementModel
             return false;
 
         var row = GameInstance.Table.Get<CTable.FurnitureRow>(tid);
-        return row != null && row.FurnitureType == (int)CTable.eFurnitureType.Wall;
+        return row != null && row.FurnitureType == CTable.eFurnitureType.Wall;
     }
 
     // 새로 꺼낸 벽지를 들고 있는 동안에는 다른 벽지가 붙은 칸도 놓을 수 있는 칸으로 본다(바꿔 붙이기). 그 밖에는 null(겹치면 무효).
@@ -472,7 +472,7 @@ public partial class PlacementModel
             return false;
 
         var row = GameInstance.Table.Get<CTable.FurnitureRow>(tid);
-        return row != null && row.FurnitureType == (int)CTable.eFurnitureType.Tile;
+        return row != null && row.FurnitureType == CTable.eFurnitureType.Tile;
     }
 
     // 들고 있는 대량 설치 가구를 cells(footprint 기준 셀)마다 놓는다. 놓을 수 없는 칸과 이미 같은 종류인 칸은 건너뛰고,
@@ -814,10 +814,10 @@ public partial class PlacementModel
             foreach (var row in furnitureGroup.All.Values)
             {
                 // 층 필수 시설은 층마다 기본 제공되고 사고팔거나 보관함에서 꺼내지 않는다.
-                if (IsFacilityType((CTable.eFurnitureType)row.FurnitureType))
+                if (IsFacilityType(row.FurnitureType))
                     continue;
                 dataList.Add(new UIScrollFurnitureData { Tid = row.Tid, Name = row.Name, Price = row.Price, IsSub = false,
-                    Category = (CTable.eFurnitureCategory)row.Category, Width = Mathf.Max(1, row.Width), Height = Mathf.Max(1, row.Height),
+                    Category = row.Category, Width = Mathf.Max(1, row.Width), Height = Mathf.Max(1, row.Height),
                     StoredCount = GetStoredCount(row.Tid, false), IsUnlimitedUnlocked = IsUnlimitedUnlocked(row.Tid, false), OwnedCount = GetOwnedCount(row.Tid, false) });
             }
         }
@@ -827,7 +827,7 @@ public partial class PlacementModel
         {
             foreach (var row in subFurnitureGroup.All.Values)
                 dataList.Add(new UIScrollFurnitureData { Tid = row.Tid, Name = row.Name, Price = row.Price, IsSub = true,
-                    Category = (CTable.eFurnitureCategory)row.Category, Width = Mathf.Max(1, row.Width), Height = Mathf.Max(1, row.Height),
+                    Category = row.Category, Width = Mathf.Max(1, row.Width), Height = Mathf.Max(1, row.Height),
                     StoredCount = GetStoredCount(row.Tid, true), OwnedCount = GetOwnedCount(row.Tid, true) });
         }
 
@@ -1245,7 +1245,7 @@ public partial class PlacementModel
                 continue;
             var row = GameInstance.Table.Get<CTable.FurnitureRow>(record.Tid);
             if (row != null)
-                placedTypes.Add((CTable.eFurnitureType)row.FurnitureType);
+                placedTypes.Add(row.FurnitureType);
         }
 
         var requiredTypes = isTerrace ? TERRACE_FACILITY_TYPES : STORE_FACILITY_TYPES;
@@ -1292,9 +1292,9 @@ public partial class PlacementModel
 
             // 기본 배치에 있는 그 종류 시설(없으면 표에서 Tid가 가장 작은 행).
             var presetEntry = preset?.Furniture.FirstOrDefault(e => e != null && !e.IsSub
-                && GameInstance.Table.Get<CTable.FurnitureRow>(e.Tid) is { } r && (CTable.eFurnitureType)r.FurnitureType == type);
+                && GameInstance.Table.Get<CTable.FurnitureRow>(e.Tid) is { } r && r.FurnitureType == type);
             int tid = presetEntry?.Tid ?? furnitureTable.All.Values
-                .Where(r => (CTable.eFurnitureType)r.FurnitureType == type).Select(r => r.Tid).DefaultIfEmpty(0).Min();
+                .Where(r => r.FurnitureType == type).Select(r => r.Tid).DefaultIfEmpty(0).Min();
             if (tid <= 0)
             {
                 Logger.Warning($"[PlacementModel] {floor}층 필수 시설 {type}에 해당하는 가구 행이 없습니다.");
@@ -1626,7 +1626,7 @@ public partial class PlacementModel
             return CTable.eFurniturePlaceGroup.WallTile;
 
         var row = GameInstance.Table.Get<CTable.FurnitureRow>(tid);
-        return row != null && row.FixedType == (int)CTable.eFurnitureFixedType.WallFixed
+        return row != null && row.FixedType == CTable.eFurnitureFixedType.WallFixed
             ? CTable.eFurniturePlaceGroup.WallFurniture
             : CTable.eFurniturePlaceGroup.FloorFurniture;
     }
@@ -1651,13 +1651,13 @@ public partial class PlacementModel
         {
             var subRow = GameInstance.Table.Get<CTable.SubFurnitureRow>(tid);
             return subRow == null ? null : new UIScrollFurnitureData { Tid = tid, Name = subRow.Name, Price = subRow.Price, IsSub = true,
-                Category = (CTable.eFurnitureCategory)subRow.Category, Width = Mathf.Max(1, subRow.Width), Height = Mathf.Max(1, subRow.Height),
+                Category = subRow.Category, Width = Mathf.Max(1, subRow.Width), Height = Mathf.Max(1, subRow.Height),
                 StoredCount = GetStoredCount(tid, true), OwnedCount = GetOwnedCount(tid, true) };
         }
 
         var row = GameInstance.Table.Get<CTable.FurnitureRow>(tid);
         return row == null ? null : new UIScrollFurnitureData { Tid = tid, Name = row.Name, Price = row.Price, IsSub = false,
-            Category = (CTable.eFurnitureCategory)row.Category, Width = Mathf.Max(1, row.Width), Height = Mathf.Max(1, row.Height),
+            Category = row.Category, Width = Mathf.Max(1, row.Width), Height = Mathf.Max(1, row.Height),
             StoredCount = GetStoredCount(tid, false), IsUnlimitedUnlocked = IsUnlimitedUnlocked(tid, false), OwnedCount = GetOwnedCount(tid, false) };
     }
 

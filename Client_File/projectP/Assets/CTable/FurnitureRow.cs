@@ -16,10 +16,10 @@ namespace CTable
         public int Width;
         public int Height;
         public int GroupId;
-        public int FixedType;
+        public eFurnitureFixedType FixedType;
         public int LayoutOrder;
-        public int FurnitureType;
-        public int Category;
+        public eFurnitureType FurnitureType;
+        public eFurnitureCategory Category;
         public int UseIncome;
     }
 }

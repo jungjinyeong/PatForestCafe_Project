@@ -17,8 +17,9 @@ namespace CTable
 
                 var row = new DrinkRow();
                 row.Tid = int.TryParse(values[0].Trim(), out int _Tid) ? _Tid : 0;
-                row.DrinkType = (eDrinkType)Enum.Parse(typeof(eDrinkType), values[2].Trim());
-                row.DrinkTempType = (eDrinkTempType)Enum.Parse(typeof(eDrinkTempType), values[3].Trim());
+                row.Name = values[1].Trim();
+                row.DrinkType = ParseEnum<eDrinkType>(values[2].Trim(), i, "DrinkType");
+                row.DrinkTempType = ParseEnum<eDrinkTempType>(values[3].Trim(), i, "DrinkTempType");
                 row.DrinkIngredient1 = int.TryParse(values[4].Trim(), out int _DrinkIngredient1) ? _DrinkIngredient1 : 0;
                 row.DrinkIngredient2 = int.TryParse(values[5].Trim(), out int _DrinkIngredient2) ? _DrinkIngredient2 : 0;
                 row.DrinkIngredient3 = int.TryParse(values[6].Trim(), out int _DrinkIngredient3) ? _DrinkIngredient3 : 0;

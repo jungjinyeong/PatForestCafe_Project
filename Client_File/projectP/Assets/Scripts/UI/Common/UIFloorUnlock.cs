@@ -28,8 +28,8 @@ public class UIFloorUnlock : UIWndBase, IUIParam<UIFloorUnlock.Param>
         base.Init();
 
         // 테라스 줄은 프리팹에 아직 없을 수 있어 null 체크 후 연결한다.
-        if (mBtnUnlock != null) mBtnUnlock.OnSubscribeOnClick(() => OnClickUnlock(eFloorType.Store)).AddTo(this);
-        if (mBtnUnlockTerrace != null) mBtnUnlockTerrace.OnSubscribeOnClick(() => OnClickUnlock(eFloorType.Terrace)).AddTo(this);
+        if (mBtnUnlock != null) mBtnUnlock.OnSubscribeOnClick(() => OnClickUnlock(CTable.eFloorType.Store)).AddTo(this);
+        if (mBtnUnlockTerrace != null) mBtnUnlockTerrace.OnSubscribeOnClick(() => OnClickUnlock(CTable.eFloorType.Terrace)).AddTo(this);
     }
 
     public override void Open()
@@ -43,7 +43,7 @@ public class UIFloorUnlock : UIWndBase, IUIParam<UIFloorUnlock.Param>
     {
     }
 
-    private void OnClickUnlock(eFloorType type)
+    private void OnClickUnlock(CTable.eFloorType type)
     {
         if (!GameInstance.Model.Floor.TryUnlockNextFloor(type))
         {
@@ -61,11 +61,11 @@ public class UIFloorUnlock : UIWndBase, IUIParam<UIFloorUnlock.Param>
         var unlockedNames = floor.Floors.Where(f => floor.IsUnlocked(f.Id)).Select(f => f.Name);
         mTextCurrentFloor?.SetTextEx($"열린 층: {string.Join(", ", unlockedNames)}");
 
-        mTextNextCost?.SetTextEx(BuildNextText(eFloorType.Store));
-        mTextTerraceNextCost?.SetTextEx(BuildNextText(eFloorType.Terrace));
+        mTextNextCost?.SetTextEx(BuildNextText(CTable.eFloorType.Store));
+        mTextTerraceNextCost?.SetTextEx(BuildNextText(CTable.eFloorType.Terrace));
     }
 
-    private static string BuildNextText(eFloorType type)
+    private static string BuildNextText(CTable.eFloorType type)
     {
         var floor = GameInstance.Model.Floor;
         var next = floor.GetNextLockedFloor(type);
@@ -74,5 +74,5 @@ public class UIFloorUnlock : UIWndBase, IUIParam<UIFloorUnlock.Param>
             : $"모든 {GetTypeName(type)}이 열렸습니다";
     }
 
-    private static string GetTypeName(eFloorType type) => type == eFloorType.Terrace ? "테라스층" : "매장층";
+    private static string GetTypeName(CTable.eFloorType type) => type == CTable.eFloorType.Terrace ? "테라스층" : "매장층";
 }

@@ -1,10 +1,10 @@
 Tid,Name,FloorType,UnlockOrder,UnlockCost,Desc,MaxPlacement
-int,string,int,int,long,string,int
-@층ID(아래→위 =WaypointGroup.Order),@표시이름,@층종류(0=매장 1=테라스),@해금순서(0=기본개방 같은 종류 안에서 작은 수부터),@해금비용(골드),@층 설명(층 이동 목록에 표시),@층별 최대 배치 가구 수(바닥타일·벽지·고정 가구 제외 / 0=무제한)
-1,B3,0,3,2000,깊은 지하 매장,40
-2,B2,0,2,1000,지하 창고 매장,40
-3,B1,0,1,500,지하 매장,40
-4,1F,0,0,0,메인 로비,40
-5,T1,1,0,0,테라스,40
-6,T2,1,1,4000,윗층 테라스,40
-7,T3,1,2,8000,하늘 테라스,40
+int,string,Enum(eFloorType),int,long,string,int
+@층ID(아래→위 =WaypointGroup.Order),@표시이름,@층종류(Enum.csv eFloorType: Store=매장 Terrace=테라스),@해금순서(0=기본개방 같은 종류 안에서 작은 수부터),@해금비용(골드),@층 설명(층 이동 목록에 표시),@층별 최대 배치 가구 수(바닥타일·벽지·고정 가구 제외 / 0=무제한)
+1,B3,Store,3,2000,깊은 지하 매장,40
+2,B2,Store,2,1000,지하 창고 매장,40
+3,B1,Store,1,500,지하 매장,40
+4,1F,Store,0,0,메인 로비,40
+5,T1,Terrace,0,0,테라스,40
+6,T2,Terrace,1,4000,윗층 테라스,40
+7,T3,Terrace,2,8000,하늘 테라스,40

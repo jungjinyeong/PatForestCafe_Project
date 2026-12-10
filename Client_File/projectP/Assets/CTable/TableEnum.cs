@@ -1,29 +1,71 @@
-﻿namespace CTable
+﻿// 자동 생성 파일 — Assets/CSV/Enum.csv를 고치고 Tools/CSV to CS로 다시 만드세요.
+namespace CTable
 {
     public enum eDrinkType
     {
-        Coffee,
-        Tea,
-        Ade,
-        Juice,
-        Smoothie,
-        BubbleTea
+        Coffee, // 커피
+        Tea, // 차
+        Ade, // 에이드
+        Juice, // 주스
+        Smoothie, // 스무디
+        BubbleTea, // 버블티
     }
 
     public enum eDrinkTempType
     {
-        Ice,
-        Hot
+        Ice, // 아이스
+        Hot, // 핫
     }
 
     public enum eItemType
     {
-        Money,
-        Normal
+        Money, // 재화
+        Normal, // 일반 아이템
     }
 
     public enum eMoneyType
     {
-        Gold
+        Gold, // 골드
+    }
+
+    public enum eFurnitureFixedType
+    {
+        Fixed, // 고정 — 한번 배치되면 이동 불가
+        WallFixed, // 벽고정 — 벽에 붙어서만 배치 가능
+        Free, // 자유 — 어디든 자유 배치
+    }
+
+    public enum eFurnitureType
+    {
+        DessertTable, // 빵테이블
+        Counter, // 계산대
+        Door, // 문
+        Stairwell, // 통합 계단실
+        Kiosk, // 키오스크
+        Wall, // 벽
+        Tile, // 타일
+        Carpet, // 카펫
+        Chair, // 의자 — 테라스 좌석(Trigger_Seat 웨이포인트). 테라스층에 놓인 수 = 테라스 수용 인원
+        Deco, // 장식 — 기능 없는 꾸미기 가구(화분·울타리·랜턴·기둥 등)
+        Table, // 테이블 — 테라스 상호작용 가구(Trigger_TerraceUse 웨이포인트). 테라스 손님이 돌아다니며 이용
+        VendingMachine, // 자판기 — 테라스 전용 수입 가구. 손님이 이용할 때마다 FurnitureRow.UseIncome 골드
+        FoodStall, // 포장마차 — 테라스 전용 수입 가구. 손님이 이용할 때마다 FurnitureRow.UseIncome 골드
+    }
+
+    public enum eFurnitureCategory
+    {
+        All, // 전체 — 표에 쓰지 않는 "전체" 탭 전용 값
+        Display, // 진열대
+        Table, // 테이블
+        Chair, // 의자
+        Stand, // 스탠드
+        Deco, // 장식
+        Partition, // 파티션
+    }
+
+    public enum eFloorType
+    {
+        Store, // 매장층(B3~1F) — 손님이 빵을 사고 결제하는 층
+        Terrace, // 테라스층(T1~T3) — 손님이 마지막에 들러 머무는 층
     }
 }

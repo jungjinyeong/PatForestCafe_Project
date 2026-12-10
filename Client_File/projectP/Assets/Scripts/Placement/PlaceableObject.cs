@@ -122,7 +122,7 @@ public class PlaceableObject : MonoBehaviour
             ? new Vector2Int(Mathf.Max(1, row.Width), Mathf.Max(1, row.Height))
             : Vector2Int.one;
         mGroupId = row != null ? row.GroupId : 0;
-        Surface = row != null && (row.FurnitureType == (int)CTable.eFurnitureType.Wall || row.FixedType == (int)CTable.eFurnitureFixedType.WallFixed)
+        Surface = row != null && (row.FurnitureType == CTable.eFurnitureType.Wall || row.FixedType == CTable.eFurnitureFixedType.WallFixed)
             ? ePlacementSurface.Wall
             : ePlacementSurface.Floor;
         LayoutOrder = row != null ? Mathf.Max(0, row.LayoutOrder) : LAYER_FURNITURE_MIN;

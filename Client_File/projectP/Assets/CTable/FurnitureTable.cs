@@ -25,10 +25,10 @@ namespace CTable
                 row.Width = int.TryParse(values[6].Trim(), out int _Width) ? _Width : 0;
                 row.Height = int.TryParse(values[7].Trim(), out int _Height) ? _Height : 0;
                 row.GroupId = int.TryParse(values[8].Trim(), out int _GroupId) ? _GroupId : 0;
-                row.FixedType = int.TryParse(values[9].Trim(), out int _FixedType) ? _FixedType : 0;
+                row.FixedType = ParseEnum<eFurnitureFixedType>(values[9].Trim(), i, "FixedType");
                 row.LayoutOrder = int.TryParse(values[10].Trim(), out int _LayoutOrder) ? _LayoutOrder : 0;
-                row.FurnitureType = int.TryParse(values[11].Trim(), out int _FurnitureType) ? _FurnitureType : 0;
-                row.Category = int.TryParse(values[12].Trim(), out int _Category) ? _Category : 0;
+                row.FurnitureType = ParseEnum<eFurnitureType>(values[11].Trim(), i, "FurnitureType");
+                row.Category = ParseEnum<eFurnitureCategory>(values[12].Trim(), i, "Category");
                 row.UseIncome = int.TryParse(values[13].Trim(), out int _UseIncome) ? _UseIncome : 0;
 
                 AddRow(row.Tid, row);

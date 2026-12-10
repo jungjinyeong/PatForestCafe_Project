@@ -1,0 +1,39 @@
+EnumName,Member,Value,Desc
+string,string,int,string
+@enum 타입 이름,@멤버 이름 (같은 enum 안에서 행 순서 = 선언 순서),@정수값 (비우면 앞 멤버 +1),@설명 (생성 코드에 주석으로 들어감)
+eDrinkType,Coffee,,커피
+eDrinkType,Tea,,차
+eDrinkType,Ade,,에이드
+eDrinkType,Juice,,주스
+eDrinkType,Smoothie,,스무디
+eDrinkType,BubbleTea,,버블티
+eDrinkTempType,Ice,,아이스
+eDrinkTempType,Hot,,핫
+eItemType,Money,,재화
+eItemType,Normal,,일반 아이템
+eMoneyType,Gold,,골드
+eFurnitureFixedType,Fixed,,고정 — 한번 배치되면 이동 불가
+eFurnitureFixedType,WallFixed,,벽고정 — 벽에 붙어서만 배치 가능
+eFurnitureFixedType,Free,,자유 — 어디든 자유 배치
+eFurnitureType,DessertTable,,빵테이블
+eFurnitureType,Counter,,계산대
+eFurnitureType,Door,,문
+eFurnitureType,Stairwell,,통합 계단실
+eFurnitureType,Kiosk,,키오스크
+eFurnitureType,Wall,,벽
+eFurnitureType,Tile,,타일
+eFurnitureType,Carpet,,카펫
+eFurnitureType,Chair,,의자 — 테라스 좌석(Trigger_Seat 웨이포인트). 테라스층에 놓인 수 = 테라스 수용 인원
+eFurnitureType,Deco,,장식 — 기능 없는 꾸미기 가구(화분·울타리·랜턴·기둥 등)
+eFurnitureType,Table,,테이블 — 테라스 상호작용 가구(Trigger_TerraceUse 웨이포인트). 테라스 손님이 돌아다니며 이용
+eFurnitureType,VendingMachine,,자판기 — 테라스 전용 수입 가구. 손님이 이용할 때마다 FurnitureRow.UseIncome 골드
+eFurnitureType,FoodStall,,포장마차 — 테라스 전용 수입 가구. 손님이 이용할 때마다 FurnitureRow.UseIncome 골드
+eFurnitureCategory,All,,전체 — 표에 쓰지 않는 "전체" 탭 전용 값
+eFurnitureCategory,Display,,진열대
+eFurnitureCategory,Table,,테이블
+eFurnitureCategory,Chair,,의자
+eFurnitureCategory,Stand,,스탠드
+eFurnitureCategory,Deco,,장식
+eFurnitureCategory,Partition,,파티션
+eFloorType,Store,,매장층(B3~1F) — 손님이 빵을 사고 결제하는 층
+eFloorType,Terrace,,테라스층(T1~T3) — 손님이 마지막에 들러 머무는 층

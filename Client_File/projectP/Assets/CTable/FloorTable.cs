@@ -18,7 +18,7 @@ namespace CTable
                 var row = new FloorRow();
                 row.Tid = int.TryParse(values[0].Trim(), out int _Tid) ? _Tid : 0;
                 row.Name = values[1].Trim();
-                row.FloorType = int.TryParse(values[2].Trim(), out int _FloorType) ? _FloorType : 0;
+                row.FloorType = ParseEnum<eFloorType>(values[2].Trim(), i, "FloorType");
                 row.UnlockOrder = int.TryParse(values[3].Trim(), out int _UnlockOrder) ? _UnlockOrder : 0;
                 row.UnlockCost = long.TryParse(values[4].Trim(), out long _UnlockCost) ? _UnlockCost : 0;
                 row.Desc = values[5].Trim();

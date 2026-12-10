@@ -33,6 +33,8 @@ public class CsvToCsTool : OdinEditorWindow
 
         foreach (string file in files)
         {
+            if (IsEnumCsv(file)) continue;
+
             string[] lines = File.ReadAllLines(file);
             if (lines.Length < 4)
             {
@@ -46,6 +48,14 @@ public class CsvToCsTool : OdinEditorWindow
 
         AssetDatabase.Refresh();
         Logger.Log($"전체 변환 완료! ({files.Length}개 파일 처리)");
+    }
+
+    [Button("TableEnum.cs만 재생성 (Enum.csv)")]
+    public void RebuildTableEnumOnly()
+    {
+        RebuildTableEnumFile();
+        AssetDatabase.Refresh();
+        Logger.Log("TableEnum.cs 재생성 완료");
     }
 
     // ──────────────────────────────────────────────
@@ -62,20 +72,86 @@ public class CsvToCsTool : OdinEditorWindow
         SaveFile(className + "Table.cs", GenerateGroupCode(className, headers, types));
     }
 
-    // Assets/CSV 전체를 스캔해 TableEnum.cs 하나로 재생성
+    // ──────────────────────────────────────────────
+    // Enum
+    // ──────────────────────────────────────────────
+
+    private class EnumMember
+    {
+        public string Name;
+        public string Value; // 비어 있으면 C# 기본(앞 멤버 +1)
+        public string Desc;
+    }
+
+    private static bool IsEnumCsv(string filePath) =>
+        Path.GetFileNameWithoutExtension(filePath) == TableManager.ENUM_TABLE_NAME;
+
+    private static bool IsIdentifier(string s) =>
+        System.Text.RegularExpressions.Regex.IsMatch(s, @"^[A-Za-z_][A-Za-z0-9_]*$");
+
+    // Assets/CSV/Enum.csv(enum 정의: 행 순서 = 선언 순서)로 TableEnum.cs를 재생성하고,
+    // 다른 CSV의 Enum(...) 컬럼 값이 정의에 있는지, 스크립트에 같은 이름의 enum이 있는지 검사한다.
     private void RebuildTableEnumFile()
     {
         string csvFolder = Path.Combine(Application.dataPath, "CSV");
         if (!Directory.Exists(csvFolder)) return;
 
-        var enumMap  = new Dictionary<string, List<string>>();
-        var enumSeen = new Dictionary<string, HashSet<string>>();
+        // 1. Enum.csv 읽기
+        var enumMap = new Dictionary<string, List<EnumMember>>();
+        var order   = new List<string>(); // enum 선언 순서 (Dictionary 열거 순서에 기대지 않음)
 
+        string enumCsvPath = Path.Combine(csvFolder, TableManager.ENUM_TABLE_NAME + ".csv");
+        if (File.Exists(enumCsvPath))
+        {
+            string[] lines = File.ReadAllLines(enumCsvPath);
+            for (int row = 3; row < lines.Length; row++)
+            {
+                if (string.IsNullOrWhiteSpace(lines[row])) continue;
+                string[] v = lines[row].Split(',').Select(s => s.Trim()).ToArray();
+                string where = $"Enum.csv {row + 1}행";
+
+                if (v.Length < 2 || !IsIdentifier(v[0]) || !IsIdentifier(v[1]))
+                {
+                    Logger.Error($"[CsvToCs] {where}: EnumName/Member가 올바른 이름이 아닙니다 → 건너뜀 ({lines[row]})");
+                    continue;
+                }
+                string value = v.Length > 2 ? v[2] : "";
+                if (value.Length > 0 && !int.TryParse(value, out _))
+                {
+                    Logger.Error($"[CsvToCs] {where}: Value '{value}'는 정수가 아닙니다 → 비운 것으로 처리");
+                    value = "";
+                }
+
+                if (!enumMap.TryGetValue(v[0], out var members))
+                {
+                    members = new List<EnumMember>();
+                    enumMap[v[0]] = members;
+                    order.Add(v[0]);
+                }
+                if (members.Any(m => m.Name == v[1]))
+                {
+                    Logger.Error($"[CsvToCs] {where}: {v[0]}.{v[1]} 중복 → 건너뜀");
+                    continue;
+                }
+                // 설명에 쉼표가 있으면 Split으로 쪼개지므로 나머지 칸을 다시 이어 붙인다.
+                string desc = v.Length > 3 ? string.Join(",", v.Skip(3)).TrimEnd(',') : "";
+                members.Add(new EnumMember { Name = v[1], Value = value, Desc = desc });
+            }
+        }
+        else
+        {
+            Logger.Warning($"[CsvToCs] {enumCsvPath} 이 없습니다. 테이블 값에서 enum을 모읍니다.");
+        }
+
+        // 2. 테이블의 Enum(...) 컬럼 검사. 정의에 없는 enum은 값을 모아 뒤에 붙여 컴파일은 되게 한다.
         foreach (string file in Directory.GetFiles(csvFolder, "*.csv"))
         {
+            if (IsEnumCsv(file)) continue;
+
             string[] lines = File.ReadAllLines(file);
             if (lines.Length < 4) continue;
 
+            string tableName = Path.GetFileName(file);
             string[] types = lines[1].Split(',').Select(s => s.Trim()).ToArray();
 
             for (int col = 0; col < types.Length; col++)
@@ -83,10 +159,17 @@ public class CsvToCsTool : OdinEditorWindow
                 if (!types[col].StartsWith("Enum")) continue;
 
                 string enumName = types[col].Replace("Enum(", "").Replace(")", "").Trim();
-                if (!enumMap.ContainsKey(enumName))
+                if (!IsIdentifier(enumName))
                 {
-                    enumMap[enumName]  = new List<string>();
-                    enumSeen[enumName] = new HashSet<string>();
+                    Logger.Error($"[CsvToCs] {tableName} {col + 1}열: 타입 '{types[col]}'의 enum 이름이 올바르지 않습니다 → 건너뜀");
+                    continue;
+                }
+                if (!enumMap.TryGetValue(enumName, out var members))
+                {
+                    Logger.Error($"[CsvToCs] {tableName}: {enumName}이 Enum.csv에 없습니다. 테이블 값으로 임시 생성합니다 — Enum.csv에 추가하세요.");
+                    members = new List<EnumMember>();
+                    enumMap[enumName] = members;
+                    order.Add(enumName);
                 }
 
                 for (int row = 3; row < lines.Length; row++)
@@ -94,32 +177,68 @@ public class CsvToCsTool : OdinEditorWindow
                     string[] values = lines[row].Split(',');
                     if (col >= values.Length) continue;
                     string val = values[col].Trim();
-                    if (!string.IsNullOrEmpty(val) && enumSeen[enumName].Add(val))
-                        enumMap[enumName].Add(val);
+                    if (string.IsNullOrEmpty(val) || members.Any(m => m.Name == val)) continue;
+
+                    if (!IsIdentifier(val))
+                    {
+                        // 숫자·한글 등은 멤버 이름이 될 수 없어 추가하면 컴파일이 깨진다. 로드 시 기본값으로 읽힌다.
+                        Logger.Error($"[CsvToCs] {tableName} {row + 1}행: '{val}'은 {enumName} 멤버 이름이 아닙니다. Enum.csv의 멤버 이름으로 고치세요.");
+                        continue;
+                    }
+                    Logger.Error($"[CsvToCs] {tableName} {row + 1}행: '{val}'은 {enumName}에 없는 값입니다. 임시로 멤버에 추가합니다 — Enum.csv에 추가하세요.");
+                    members.Add(new EnumMember { Name = val, Value = "", Desc = $"Enum.csv에 없음 ({tableName})" });
                 }
             }
         }
 
-        if (enumMap.Count == 0) return;
+        if (order.Count == 0) return;
 
+        // 3. Assets/CTable 밖 스크립트에 같은 이름의 enum이 있으면 컴파일 에러가 나므로 알려준다.
+        ReportDuplicateEnumsInScripts(order);
+
+        // 4. 생성
         var sb = new StringBuilder();
+        sb.AppendLine("// 자동 생성 파일 — Assets/CSV/Enum.csv를 고치고 Tools/CSV to CS로 다시 만드세요.");
         sb.AppendLine("namespace CTable");
         sb.AppendLine("{");
-        foreach (var kvp in enumMap)
+        for (int i = 0; i < order.Count; i++)
         {
-            sb.AppendLine($"    public enum {kvp.Key}");
+            if (i > 0) sb.AppendLine();
+            sb.AppendLine($"    public enum {order[i]}");
             sb.AppendLine("    {");
-            sb.AppendLine("        " + string.Join(",\n        ", kvp.Value));
+            foreach (var m in enumMap[order[i]])
+            {
+                string value = m.Value.Length > 0 ? $" = {m.Value}" : "";
+                string desc  = m.Desc.Length > 0 ? $" // {m.Desc}" : "";
+                sb.AppendLine($"        {m.Name}{value},{desc}");
+            }
             sb.AppendLine("    }");
-            sb.AppendLine();
         }
-        // 마지막 빈 줄 제거 후 namespace 닫기
-        while (sb.Length > 0 && (sb[sb.Length - 1] == '\n' || sb[sb.Length - 1] == '\r'))
-            sb.Length--;
-        sb.AppendLine();
         sb.Append("}");
 
         SaveFile("TableEnum.cs", sb.ToString());
+    }
+
+    private void ReportDuplicateEnumsInScripts(List<string> enumNames)
+    {
+        string ctableFolder = Path.GetFullPath(Path.Combine(Application.dataPath, "CTable"));
+        string scriptsFolder = Path.Combine(Application.dataPath, "Scripts");
+        if (!Directory.Exists(scriptsFolder)) return;
+
+        foreach (string file in Directory.GetFiles(scriptsFolder, "*.cs", SearchOption.AllDirectories))
+        {
+            if (Path.GetFullPath(file).StartsWith(ctableFolder)) continue;
+
+            string text = File.ReadAllText(file);
+            foreach (string name in enumNames)
+            {
+                if (System.Text.RegularExpressions.Regex.IsMatch(text, $@"\benum\s+{System.Text.RegularExpressions.Regex.Escape(name)}\b"))
+                {
+                    string rel = "Assets" + file.Substring(Application.dataPath.Length).Replace('\\', '/');
+                    Logger.Error($"[CsvToCs] {name}이 {rel}에도 정의돼 있습니다. Enum.csv로 옮겼다면 스크립트 쪽 정의를 지우세요(같은 namespace면 컴파일 에러).");
+                }
+            }
+        }
     }
 
     // ──────────────────────────────────────────────
@@ -212,7 +331,7 @@ namespace CTable
         if (rawType.StartsWith("Enum"))
         {
             string enumType = rawType.Replace("Enum(", "").Replace(")", "").Trim();
-            return $"row.{fieldName} = ({enumType})Enum.Parse(typeof({enumType}), {col});";
+            return $"row.{fieldName} = ParseEnum<{enumType}>({col}, i, \"{fieldName}\");";
         }
 
         if (rawType.StartsWith("["))

@@ -613,7 +613,7 @@ public partial class CharNpc
         PlayAnimation("Idle");
 
         var row = GetTerraceFurnitureRow(mTerraceUseTarget);
-        int kind = row != null ? row.FurnitureType : -1;
+        int kind = row != null ? (int)row.FurnitureType : -1;
         mTerraceUseCounts.TryGetValue(kind, out int count);
         mTerraceUseCounts[kind] = count + 1;
 
@@ -705,7 +705,7 @@ public partial class CharNpc
     private static int GetTerraceFurnitureKind(Waypoint waypoint)
     {
         var row = GetTerraceFurnitureRow(waypoint);
-        return row != null ? row.FurnitureType : -1;
+        return row != null ? (int)row.FurnitureType : -1;
     }
 
     private static CTable.FurnitureRow GetTerraceFurnitureRow(Waypoint waypoint)

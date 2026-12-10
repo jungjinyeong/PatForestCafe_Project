@@ -5,6 +5,9 @@ using UnityEngine;
 
 public class TableManager
 {
+    // Assets/CSV/Enum.csv는 데이터 테이블이 아니라 CsvToCsTool이 TableEnum.cs를 만들 때 쓰는 enum 정의 파일이다.
+    public const string ENUM_TABLE_NAME = "Enum";
+
     // 키: Row 타입 (e.g. CTable.ItemRow), 값: 해당 TableBaseGroup 인스턴스
     private readonly Dictionary<Type, TableBaseGroupBase> mTables = new Dictionary<Type, TableBaseGroupBase>();
 
@@ -37,6 +40,8 @@ public class TableManager
 
     private void RegisterTable(string tableName, string[] lines)
     {
+        if (tableName == ENUM_TABLE_NAME) return;
+
         // 생성된 그룹 클래스는 CTable 네임스페이스에 위치
         string tableClassName = $"CTable.{tableName}Table";
         Type tableType = FindType(tableClassName);

@@ -9,7 +9,7 @@ namespace CTable
         public override int key => Tid;
         public int Tid;
         public string Name;
-        public int FloorType;
+        public eFloorType FloorType;
         public int UnlockOrder;
         public long UnlockCost;
         public string Desc;

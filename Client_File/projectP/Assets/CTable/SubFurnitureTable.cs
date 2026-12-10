@@ -25,7 +25,7 @@ namespace CTable
                 row.Width = int.TryParse(values[6].Trim(), out int _Width) ? _Width : 0;
                 row.Height = int.TryParse(values[7].Trim(), out int _Height) ? _Height : 0;
                 row.AllowedGroupId = int.TryParse(values[8].Trim(), out int _AllowedGroupId) ? _AllowedGroupId : 0;
-                row.Category = int.TryParse(values[9].Trim(), out int _Category) ? _Category : 0;
+                row.Category = ParseEnum<eFurnitureCategory>(values[9].Trim(), i, "Category");
 
                 AddRow(row.Tid, row);
             }

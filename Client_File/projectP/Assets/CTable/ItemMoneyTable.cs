@@ -17,7 +17,7 @@ namespace CTable
 
                 var row = new ItemMoneyRow();
                 row.Tid = int.TryParse(values[0].Trim(), out int _Tid) ? _Tid : 0;
-                row.MoneyType = (eMoneyType)Enum.Parse(typeof(eMoneyType), values[2].Trim());
+                row.MoneyType = ParseEnum<eMoneyType>(values[2].Trim(), i, "MoneyType");
 
                 AddRow(row.Tid, row);
             }

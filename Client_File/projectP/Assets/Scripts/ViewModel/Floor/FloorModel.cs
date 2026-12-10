@@ -4,7 +4,7 @@ using UnityEngine;
 using UniRx;
 
 // 층 잠금 진행도. 층 ID는 Floor.csv(CTable.FloorRow)의 Tid이고 씬의 WaypointGroup.Order와 같다(아래→위 1~7: B3 B2 B1 1F T1 T2 T3).
-// 매장층(FloorType 0)과 테라스층(FloorType 1)은 각자 UnlockOrder 순서로 따로 해금한다. UnlockOrder 0 = 처음부터 열림(1F, T1).
+// 매장층(FloorType=Store)과 테라스층(FloorType=Terrace)은 각자 UnlockOrder 순서로 따로 해금한다. UnlockOrder 0 = 처음부터 열림(1F, T1).
 // 테이블이 없으면 아래 기본값(Floor.csv와 같은 내용)을 쓴다.
 public class FloorModel : IModelBase
 {
@@ -14,7 +14,7 @@ public class FloorModel : IModelBase
         public string Name;
         // 층 이동 목록에 이름 옆으로 붙는 설명(예: "메인 로비"). Floor.csv Desc.
         public string Desc;
-        public eFloorType Type;
+        public CTable.eFloorType Type;
         public int UnlockOrder;
         public int UnlockCost;
     }
@@ -22,13 +22,13 @@ public class FloorModel : IModelBase
     // Floor.csv가 없을 때만 사용하는 기본 층 구성.
     private static readonly FloorInfo[] mDefaultFloors =
     {
-        new FloorInfo { Id = 1, Name = "B3", Desc = "깊은 지하 매장", Type = eFloorType.Store, UnlockOrder = 3, UnlockCost = 2000 },
-        new FloorInfo { Id = 2, Name = "B2", Desc = "지하 창고 매장", Type = eFloorType.Store, UnlockOrder = 2, UnlockCost = 1000 },
-        new FloorInfo { Id = 3, Name = "B1", Desc = "지하 매장", Type = eFloorType.Store, UnlockOrder = 1, UnlockCost = 500 },
-        new FloorInfo { Id = 4, Name = "1F", Desc = "메인 로비", Type = eFloorType.Store, UnlockOrder = 0, UnlockCost = 0 },
-        new FloorInfo { Id = 5, Name = "T1", Desc = "테라스", Type = eFloorType.Terrace, UnlockOrder = 0, UnlockCost = 0 },
-        new FloorInfo { Id = 6, Name = "T2", Desc = "윗층 테라스", Type = eFloorType.Terrace, UnlockOrder = 1, UnlockCost = 4000 },
-        new FloorInfo { Id = 7, Name = "T3", Desc = "하늘 테라스", Type = eFloorType.Terrace, UnlockOrder = 2, UnlockCost = 8000 },
+        new FloorInfo { Id = 1, Name = "B3", Desc = "깊은 지하 매장", Type = CTable.eFloorType.Store, UnlockOrder = 3, UnlockCost = 2000 },
+        new FloorInfo { Id = 2, Name = "B2", Desc = "지하 창고 매장", Type = CTable.eFloorType.Store, UnlockOrder = 2, UnlockCost = 1000 },
+        new FloorInfo { Id = 3, Name = "B1", Desc = "지하 매장", Type = CTable.eFloorType.Store, UnlockOrder = 1, UnlockCost = 500 },
+        new FloorInfo { Id = 4, Name = "1F", Desc = "메인 로비", Type = CTable.eFloorType.Store, UnlockOrder = 0, UnlockCost = 0 },
+        new FloorInfo { Id = 5, Name = "T1", Desc = "테라스", Type = CTable.eFloorType.Terrace, UnlockOrder = 0, UnlockCost = 0 },
+        new FloorInfo { Id = 6, Name = "T2", Desc = "윗층 테라스", Type = CTable.eFloorType.Terrace, UnlockOrder = 1, UnlockCost = 4000 },
+        new FloorInfo { Id = 7, Name = "T3", Desc = "하늘 테라스", Type = CTable.eFloorType.Terrace, UnlockOrder = 2, UnlockCost = 8000 },
     };
 
     private readonly List<FloorInfo> mFloors = new List<FloorInfo>();
@@ -67,7 +67,7 @@ public class FloorModel : IModelBase
                     Id = row.Tid,
                     Name = string.IsNullOrEmpty(row.Name) ? row.Tid.ToString() : row.Name,
                     Desc = row.Desc ?? string.Empty,
-                    Type = row.FloorType == (int)eFloorType.Terrace ? eFloorType.Terrace : eFloorType.Store,
+                    Type = row.FloorType,
                     UnlockOrder = row.UnlockOrder,
                     UnlockCost = (int)System.Math.Clamp(row.UnlockCost, 0L, int.MaxValue),
                 });
@@ -81,7 +81,7 @@ public class FloorModel : IModelBase
 
         mFloors.Sort((a, b) => a.Id.CompareTo(b.Id));
 
-        var defaultView = mFloors.Where(f => f.Type == eFloorType.Store).OrderBy(f => f.UnlockOrder).FirstOrDefault();
+        var defaultView = mFloors.Where(f => f.Type == CTable.eFloorType.Store).OrderBy(f => f.UnlockOrder).FirstOrDefault();
         DefaultViewFloor = defaultView != null ? defaultView.Id : (mFloors.Count > 0 ? mFloors[0].Id : 0);
         mViewingFloor.Value = DefaultViewFloor;
 
@@ -111,7 +111,7 @@ public class FloorModel : IModelBase
     }
 
     // 같은 종류에서 잠긴 층 중 UnlockOrder가 가장 작은 층. 그 종류가 전부 열렸으면 null.
-    public int? GetNextLockedFloor(eFloorType type)
+    public int? GetNextLockedFloor(CTable.eFloorType type)
     {
         FloorInfo next = null;
         foreach (var info in mFloors)
@@ -127,7 +127,7 @@ public class FloorModel : IModelBase
 
     public int GetUnlockCost(int floor) => GetFloor(floor)?.UnlockCost ?? 0;
 
-    public bool TryUnlockNextFloor(eFloorType type)
+    public bool TryUnlockNextFloor(CTable.eFloorType type)
     {
         var next = GetNextLockedFloor(type);
         if (next == null)
