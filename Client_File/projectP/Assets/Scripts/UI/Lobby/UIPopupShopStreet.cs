@@ -3,8 +3,9 @@ using UniRx;
 using Extension;
 using UnityEngine.Serialization;
 
-// 상점가 허브 — 뼈대 단계라 3명의 상인을 각자 별도 서브 패널로 분리했다(프로토타입처럼 하나의 동적 상세창을
-// 전환하는 대신). 서비스 버튼 중 기존 기능이 있는 것(가구구입/시설업그레이드/층별설비/직원채용)은 그대로 연결하고,
+// 상점가 허브 — 왼쪽 상인 카드 목록 + 오른쪽 상인 상세(배너·대사·서비스 카드) 레이아웃.
+// 상인마다 오른쪽 상세를 별도 서브 패널(Panel_Mouse/Ddol/Job)로 두고, 카드를 누르면 해당 패널만 켠다.
+// 첫 화면은 빈 상세 없이 맨 위 상인(똘이)을 선택한 상태로 연다. 서비스 버튼 중 기존 기능이 있는 것(가구구입/시설업그레이드/층별설비/직원채용)은 그대로 연결하고,
 // 아직 대응 시스템이 없는 것(가공섬 계약/공방 협약/가공섬 업그레이드/연구권 구입)은 준비 중 팝업(UIPopupComingSoon)만 띄운다.
 // 재료 구입은 가공섬에 따로 있던 재료 상점을 찍찍이 서비스로 통합한 것으로, 별도 팝업 없이 상점가 안의 서브 패널(UIShopStreetIngredientPanel)로 연다.
 public class UIPopupShopStreet : UIWndBase, IUIParam<UIPopupShopStreet.Param>
@@ -22,6 +23,10 @@ public class UIPopupShopStreet : UIWndBase, IUIParam<UIPopupShopStreet.Param>
     [SerializeField] private GameObject mPanelMouse;
     [SerializeField] private GameObject mPanelDdol;
     [SerializeField] private GameObject mPanelJob;
+    [Tooltip("상인 카드의 선택 표시(초록 배경 + 흰 글씨). 선택된 상인의 것만 켠다.")]
+    [SerializeField] private GameObject mSelectedMouse;
+    [SerializeField] private GameObject mSelectedDdol;
+    [SerializeField] private GameObject mSelectedJob;
     [SerializeField, FormerlySerializedAs("mPanelMaterialShop")] private UIShopStreetIngredientPanel mPanelIngredientShop;
 
     [Header("찍찍이 (Placeholder)")]
@@ -49,7 +54,7 @@ public class UIPopupShopStreet : UIWndBase, IUIParam<UIPopupShopStreet.Param>
         base.Init();
 
         if (mPanelIngredientShop != null) mPanelIngredientShop.Init();
-        OpenMerchant(null);
+        OpenMerchant(mPanelDdol);
 
         if (mBtnMouse != null) mBtnMouse.OnSubscribeOnClick(() => OpenMerchant(mPanelMouse)).AddTo(this);
         if (mBtnDdol != null) mBtnDdol.OnSubscribeOnClick(() => OpenMerchant(mPanelDdol)).AddTo(this);
@@ -73,8 +78,8 @@ public class UIPopupShopStreet : UIWndBase, IUIParam<UIPopupShopStreet.Param>
     {
         base.Open();
 
-        // 매번 "상인 선택" 첫 화면부터 시작하도록 서브 패널을 초기화한다.
-        OpenMerchant(null);
+        // 매번 첫 화면(맨 위 상인 똘이 선택)부터 시작한다.
+        OpenMerchant(mPanelDdol);
     }
 
     public void Set(Param param)
@@ -91,19 +96,21 @@ public class UIPopupShopStreet : UIWndBase, IUIParam<UIPopupShopStreet.Param>
         GameInstance.UI.Open<UIPopupDessertRecipeShop, UIPopupDessertRecipeShop.Param>(eUIType.PopupDessertRecipeShop, new UIPopupDessertRecipeShop.Param());
     }
 
-    // 찍찍이 패널 대신 재료 구입 패널을 보여준다. 찍찍이 버튼을 다시 누르면 찍찍이 패널로 돌아간다.
+    // 찍찍이 서비스 목록 위에 재료 구입 패널을 덮는다(배너·찍찍이 선택은 유지). 찍찍이 카드를 다시 누르면 서비스 목록으로 돌아간다.
     private void OnClickIngredientShop()
     {
-        OpenMerchant(null);
+        OpenMerchant(mPanelMouse);
         if (mPanelIngredientShop != null) mPanelIngredientShop.Show(true);
     }
 
-    // panel이 null이면 모든 서브 패널을 닫는다(상인 선택 첫 화면).
     private void OpenMerchant(GameObject panel)
     {
         if (mPanelMouse != null) mPanelMouse.SetActive(panel == mPanelMouse);
         if (mPanelDdol != null) mPanelDdol.SetActive(panel == mPanelDdol);
         if (mPanelJob != null) mPanelJob.SetActive(panel == mPanelJob);
+        if (mSelectedMouse != null) mSelectedMouse.SetActive(panel == mPanelMouse);
+        if (mSelectedDdol != null) mSelectedDdol.SetActive(panel == mPanelDdol);
+        if (mSelectedJob != null) mSelectedJob.SetActive(panel == mPanelJob);
         if (mPanelIngredientShop != null) mPanelIngredientShop.gameObject.SetActive(false);
     }
 
