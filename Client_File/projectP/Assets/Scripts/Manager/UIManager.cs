@@ -346,11 +346,19 @@ public class UIManager : MonoBehaviour
     // 팝업 레이어 창이 하나라도 열려 있는지 — 로비 카메라 줌처럼 팝업이 떠 있을 때 막아야 하는 입력에서 쓴다.
     public bool HasOpenPopup()
     {
+        return HasOpenPopupExcept(eUIType.Min);
+    }
+
+    // ignoreType 팝업은 빼고 센다. 가구를 들고 있는 동안 떠 있는 확정/취소 팝업(PopupPlacementConfirm)처럼
+    // 월드 조작을 막지 않는 팝업을 무시할 때 쓴다.
+    public bool HasOpenPopupExcept(eUIType ignoreType)
+    {
         if (mUIWndStack == null)
             return false;
 
         return mUIWndStack.m_uiStack.Exists(wnd => wnd != null
             && wnd.gameObject.activeInHierarchy
+            && wnd.GetUIType() != ignoreType
             && GetLayerType(wnd.GetUIType()) == eUILayerType.Popup);
     }
 

@@ -122,9 +122,10 @@ public class LobbyFloorCameraController : MonoBehaviour
     }
 
     // 팝업이 떠 있으면(팝업 안 스크롤 목록 등) 줌을 무시한다. 포인터가 UI 위(하단 메뉴, 사이드바, 가공섬 화면 등)일 때도 무시.
+    // 가구를 들고 있는 동안 떠 있는 확정/취소 팝업은 예외(들고 있는 채로 줌·이동해 가려진 곳에 놓을 수 있게).
     private bool CanZoom()
     {
-        if (GameInstance.UI != null && GameInstance.UI.HasOpenPopup())
+        if (HasBlockingPopup())
             return false;
 
         if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
@@ -151,16 +152,21 @@ public class LobbyFloorCameraController : MonoBehaviour
         mPanX += dir * mPanSpeed * viewWidth * Time.unscaledDeltaTime;
     }
 
-    // 팝업이 떠 있거나 로비 화면이 아닐 때(가공섬 등)는 움직이지 않는다.
+    // 팝업이 떠 있거나 로비 화면이 아닐 때(가공섬 등)는 움직이지 않는다. 가구를 들고 있을 때의 확정/취소 팝업은 예외.
     private bool CanPan()
     {
         if (!mHasFloorBounds)
             return false;
-        if (GameInstance.UI != null && GameInstance.UI.HasOpenPopup())
+        if (HasBlockingPopup())
             return false;
         if (mViewFrame != null && !mViewFrame.gameObject.activeInHierarchy)
             return false;
         return true;
+    }
+
+    private static bool HasBlockingPopup()
+    {
+        return GameInstance.UI != null && GameInstance.UI.HasOpenPopupExcept(eUIType.PopupPlacementConfirm);
     }
 
     // step > 0 = 확대(휠 위), step < 0 = 축소(휠 아래).
