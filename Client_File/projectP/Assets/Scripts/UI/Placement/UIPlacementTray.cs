@@ -38,6 +38,11 @@ public class UIPlacementTray : MonoBehaviour
     private bool mIsFolded;
     private bool mIsInitialized;
 
+    // 펼친 트레이가 월드를 가리는 영역(손잡이 포함 트레이 전체). 접었거나 배치 모드가 아니면 null.
+    // 로비 카메라가 이만큼 아래로 더 내려가 트레이에 가린 층 아래쪽 줄을 볼 수 있게 한다(LobbyFloorCameraController.SetBottomOccluder).
+    public RectTransform CoveringRect =>
+        mRoot != null && mRoot.activeInHierarchy && mBody != null && mBody.activeSelf ? mRoot.transform as RectTransform : null;
+
     public void Init()
     {
         if (mIsInitialized) return;

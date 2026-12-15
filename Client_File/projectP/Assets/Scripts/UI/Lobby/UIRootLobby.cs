@@ -34,6 +34,9 @@ public class UIRootLobby : UIWndBase
         if (mFloorCamera != null)
         {
             mFloorCamera.SetViewFrame(mViewFrame);
+            // 배치 화면 아래 트레이에 가린 층 아래쪽까지 위아래 이동으로 볼 수 있게 한다.
+            if (mPlacementTray != null)
+                mFloorCamera.SetBottomOccluder(() => mPlacementTray.CoveringRect);
             mFloorCamera.Init();
         }
 

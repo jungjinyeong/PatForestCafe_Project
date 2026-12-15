@@ -53,7 +53,7 @@ public class UIDrinkIngredientPicker : UIBase
         if (row is not UIScrollDrinkIngredient ingredientRow || ingredientRow.CurrentData == null)
             return;
 
-        if (ingredientRow.CurrentData.RemainCount <= 0)
+        if (!ingredientRow.CurrentData.CanPick)
             return;
 
         mOnPick?.Invoke(ingredientRow.CurrentData.Tid);

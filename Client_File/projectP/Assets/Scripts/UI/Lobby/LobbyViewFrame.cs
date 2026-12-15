@@ -27,8 +27,14 @@ public class LobbyViewFrame : MonoBehaviour
     // 액자 안쪽 영역의 Viewport 사각형(0~1). 카메라 좌우 이동 범위(보이는 폭)를 재는 데도 쓴다.
     public bool TryGetInnerViewportRect(out Rect viewportRect)
     {
+        return TryGetViewportRect(mInner, out viewportRect);
+    }
+
+    // 액자와 같은 캔버스에 있는 UI(배치 트레이 등)의 Viewport 사각형(0~1). 꺼져 있으면 false.
+    public bool TryGetViewportRect(RectTransform target, out Rect viewportRect)
+    {
         viewportRect = new Rect(0f, 0f, 1f, 1f);
-        if (mInner == null || !mInner.gameObject.activeInHierarchy || Screen.width <= 0 || Screen.height <= 0)
+        if (target == null || !target.gameObject.activeInHierarchy || Screen.width <= 0 || Screen.height <= 0)
             return false;
 
         // 캔버스 렌더 모드(Overlay / Screen Space - Camera)에 상관없이 화면 픽셀 좌표로 바꾼다.
@@ -39,7 +45,7 @@ public class LobbyViewFrame : MonoBehaviour
             return false;
         var uiCamera = mRootCanvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : mRootCanvas.worldCamera;
 
-        mInner.GetWorldCorners(mCorners);
+        target.GetWorldCorners(mCorners);
         var min = RectTransformUtility.WorldToScreenPoint(uiCamera, mCorners[0]);
         var max = RectTransformUtility.WorldToScreenPoint(uiCamera, mCorners[2]);
         viewportRect = Rect.MinMaxRect(min.x / Screen.width, min.y / Screen.height, max.x / Screen.width, max.y / Screen.height);

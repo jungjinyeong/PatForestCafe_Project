@@ -53,6 +53,7 @@ public static class DrinkCraftHelper
                 Tid = row.Tid,
                 Name = row.Name,
                 RemainCount = Mathf.Max(0, owned - used),
+                IsInfinite = row.IsInfinite,
             });
         }
 
@@ -60,13 +61,23 @@ public static class DrinkCraftHelper
     }
 
     // 슬롯 재료 + 레시피 얼음 자동 소모분을 합친 필요 재료.
+    // 무한 재료(물·얼음·원두, DrinkIngredientRow.IsInfinite)는 손님 주문(DrinkModel.ConsumeIngredients)과 같이 보유·소모 대상에서 뺀다.
     public static Dictionary<int, int> BuildRequiredIngredients(IEnumerable<int> ingredientTids, int iceCount)
     {
-        var required = CountIngredients(ingredientTids);
+        var counts = CountIngredients(ingredientTids);
         if (iceCount > 0)
         {
-            required.TryGetValue(DrinkModel.ICE_INGREDIENT_TID, out int ice);
-            required[DrinkModel.ICE_INGREDIENT_TID] = ice + iceCount;
+            counts.TryGetValue(DrinkModel.ICE_INGREDIENT_TID, out int ice);
+            counts[DrinkModel.ICE_INGREDIENT_TID] = ice + iceCount;
+        }
+
+        var required = new Dictionary<int, int>();
+        foreach (var pair in counts)
+        {
+            var row = GameInstance.Table.Get<CTable.DrinkIngredientRow>(pair.Key);
+            if (row != null && row.IsInfinite)
+                continue;
+            required[pair.Key] = pair.Value;
         }
         return required;
     }
