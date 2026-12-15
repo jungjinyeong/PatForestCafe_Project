@@ -14,5 +14,6 @@ namespace CTable
         public float SaleRate;
         public float IceDrinkRate;
         public float HotDrinkRate;
+        public string IslandPrefab;
     }
 }

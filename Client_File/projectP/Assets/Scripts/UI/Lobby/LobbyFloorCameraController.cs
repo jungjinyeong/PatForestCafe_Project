@@ -125,6 +125,10 @@ public class LobbyFloorCameraController : MonoBehaviour
     // 가구를 들고 있는 동안 떠 있는 확정/취소 팝업은 예외(들고 있는 채로 줌·이동해 가려진 곳에 놓을 수 있게).
     private bool CanZoom()
     {
+        // 가공섬(IngredientIslandWorld)이 떠 있는 동안 로비 카메라는 꺼져 있다. 숨은 로비 카메라가 줌되지 않게 한다.
+        if (mCamera == null || !mCamera.enabled)
+            return false;
+
         if (HasBlockingPopup())
             return false;
 
