@@ -10,9 +10,21 @@
 | 대상 | 규칙 | 예시 |
 |---|---|---|
 | 팝업 프리팹 | `UI_Popup_{기능명}.prefab` | `UI_Popup_Collection.prefab` |
-| 팝업 프리팹 위치 | `Assets/Datas/UI/{도메인}/Popup/` | `Assets/Datas/UI/Lobby/Popup/` |
+| 팝업 프리팹 위치 | `Assets/Datas/Graphic/UI/Prefabs/{도메인}/` (로비 팝업은 `Lobby/Popup/`) | `Assets/Datas/Graphic/UI/Prefabs/Business/` |
 | 팝업 스크립트 | `UIPopup{기능명}.cs` | `UIPopupCollection.cs` |
 | 팝업 스크립트 위치 | `Assets/Scripts/UI/{도메인}/` | `Assets/Scripts/UI/Drink/` |
+
+스크립트와 프리팹은 같은 도메인 폴더 이름을 씁니다. `Common`에는 특정 컨텐츠에 묶이지 않는 공용 부품만 둡니다(`UIPopupConfirm`, `UIPopupComingSoon`, `UISlidePanel`, `UITextEx`, 공통 버튼). 그 밖의 도메인 폴더는 다음과 같습니다.
+
+| 도메인 폴더 | 내용 |
+|---|---|
+| `System` | UIManager가 직접 쥐는 전역 연출(`UITransition`, `UIIndicator`) |
+| `Hud` | HUD 루트와 탑바(`UIHudController`, `UITopbarInfo`) |
+| `Business` | 영업 정산·오프라인 수익(`UIPopupSettlement`, `UIPopupOfflineIncome`) |
+| `Option` | 설정(`UIPopupOption`) |
+| `Lobby`, `Placement`, `Drink`, `Dessert`, `Collection`, `IngredientIsland` | 각 컨텐츠 |
+
+UI 프리팹은 GUID와 고정 주소(`UIPrefabs/{프리팹명}`)로 연결되어 있어서, `.meta`와 같이 옮기면 폴더를 바꿔도 참조가 유지됩니다.
 | 루트 GameObject 이름 | 프리팹 파일명과 동일 | `UI_Popup_Collection` |
 | 스크롤 아이템 컨트롤러 | `UIScroll{기능명}.cs` | `UIScrollCollection.cs` |
 | 스크롤 아이템 데이터 클래스 | `UIScroll{기능명}Data` | `UIScrollCollectionData` |
@@ -66,7 +78,7 @@ UI_Popup_{Name}                              ← 루트, RectTransform 풀스트
 
 ## 4. 공통 버튼 재사용 패턴
 
-닫기 버튼, 확인 버튼 등은 새로 만들지 않고 `Assets/Datas/UI/Common/Btns/`의 공통 버튼 프리팹(`UI_Btn_Common`, `UI_Btn_Close` 등)을 **Nested Prefab Instance**로 배치하고, 다음 속성만 오버라이드한다:
+닫기 버튼, 확인 버튼 등은 새로 만들지 않고 `Assets/Datas/Graphic/UI/Prefabs/Common/Buttons/`의 공통 버튼 프리팹(`UI_Btn_Common`, `UI_Btn_Close` 등)을 **Nested Prefab Instance**로 배치하고, 다음 속성만 오버라이드한다:
 
 - `m_Pivot`, `m_AnchorMin`, `m_AnchorMax` — 배치 위치에 맞는 앵커/피벗 (보통 코너 또는 중앙)
 - `m_SizeDelta`, `m_AnchoredPosition` — 실제 크기/위치
