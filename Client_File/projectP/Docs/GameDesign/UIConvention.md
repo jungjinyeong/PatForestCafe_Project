@@ -10,9 +10,12 @@
 | 대상 | 규칙 | 예시 |
 |---|---|---|
 | 팝업 프리팹 | `UI_Popup_{기능명}.prefab` | `UI_Popup_Collection.prefab` |
-| 팝업 프리팹 위치 | `Assets/Datas/Graphic/UI/Prefabs/{도메인}/` (로비 팝업은 `Lobby/Popup/`) | `Assets/Datas/Graphic/UI/Prefabs/Business/` |
+| 팝업 프리팹 위치 | `Assets/Datas/Graphic/UI/Prefabs/{도메인}/` | `Assets/Datas/Graphic/UI/Prefabs/Staff/` |
 | 팝업 스크립트 | `UIPopup{기능명}.cs` | `UIPopupCollection.cs` |
 | 팝업 스크립트 위치 | `Assets/Scripts/UI/{도메인}/` | `Assets/Scripts/UI/Drink/` |
+| 루트 GameObject 이름 | 프리팹 파일명과 동일 | `UI_Popup_Collection` |
+| 스크롤 아이템 컨트롤러 | `UIScroll{기능명}.cs` | `UIScrollCollection.cs` |
+| 스크롤 아이템 데이터 클래스 | `UIScroll{기능명}Data` | `UIScrollCollectionData` |
 
 스크립트와 프리팹은 같은 도메인 폴더 이름을 씁니다. `Common`에는 특정 컨텐츠에 묶이지 않는 공용 부품만 둡니다(`UIPopupConfirm`, `UIPopupComingSoon`, `UISlidePanel`, `UITextEx`, 공통 버튼). 그 밖의 도메인 폴더는 다음과 같습니다.
 
@@ -22,12 +25,16 @@
 | `Hud` | HUD 루트와 탑바(`UIHudController`, `UITopbarInfo`) |
 | `Business` | 영업 정산·오프라인 수익(`UIPopupSettlement`, `UIPopupOfflineIncome`) |
 | `Option` | 설정(`UIPopupOption`) |
-| `Lobby`, `Placement`, `Drink`, `Dessert`, `Collection`, `IngredientIsland` | 각 컨텐츠 |
+| `Lobby` | 로비 화면 틀만: 루트, 사이드 패널 틀, 알림, 층 이동·층 해금, 카메라·연출, 캐릭터 머리 위 UI(`LobbyCharUI`) |
+| `Shop` | 상점가 허브·가구 구입·재료 구입 |
+| `Staff` | 직원 관리·직업사무소 |
+| `Warehouse` | 창고 |
+| `Upgrade` | 업그레이드 |
+| `Placement`, `Drink`, `Dessert`, `Collection`, `IngredientIsland` | 각 컨텐츠 |
+
+로비 사이드 패널의 탭 화면(`UISide{컨텐츠}View`)은 로비 화면 안에 있어도 해당 컨텐츠 폴더에 둡니다(예: `UISideStaffView` → `Staff/`).
 
 UI 프리팹은 GUID와 고정 주소(`UIPrefabs/{프리팹명}`)로 연결되어 있어서, `.meta`와 같이 옮기면 폴더를 바꿔도 참조가 유지됩니다.
-| 루트 GameObject 이름 | 프리팹 파일명과 동일 | `UI_Popup_Collection` |
-| 스크롤 아이템 컨트롤러 | `UIScroll{기능명}.cs` | `UIScrollCollection.cs` |
-| 스크롤 아이템 데이터 클래스 | `UIScroll{기능명}Data` | `UIScrollCollectionData` |
 
 `eUIType` enum에 `UIPopup{기능명}` 항목을 등록하고, `UIManager.prefab`의 캐시 딕셔너리에 프리팹을 드래그 등록해야 실제로 열립니다(이 부분은 코드만으로 불가능 — 에디터 작업 필요).
 
