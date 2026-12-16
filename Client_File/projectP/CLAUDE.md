@@ -236,3 +236,4 @@ public void Init()
 - [가공섬](Docs/GameDesign/IngredientIsland.md)
 - [기획 구현 순서](Docs/GameDesign/ImplementationOrder.md) — 현재 프로젝트 코드 분석 기준 구현 우선순위
 - [웹 프로토타입 갭 리스트](Docs/GameDesign/WebPrototypeGap.md) — ForestCafe UI Lab 사이트 대비 추가 구현 항목·진행 기록
+- [UI 컨벤션](Docs/GameDesign/UIConvention.md) — UI 프리팹/스크립트 작업 전 반드시 읽을 것
