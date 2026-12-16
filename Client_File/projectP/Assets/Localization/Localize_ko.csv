@@ -186,6 +186,11 @@ DrinkIngredient/Name/100021,흑당시럽
 DrinkIngredient/Name/100022,생크림
 DrinkIngredient/Name/100023,펄
 DrinkIngredient/Name/100024,타로
+DrinkIngredient/Name/100025,복숭아
+DrinkIngredient/Name/100026,민트
+DrinkIngredient/Name/100027,꿀
+DrinkIngredient/Name/100028,코코넛
+DrinkIngredient/Name/100029,장미
 DrinkIngredient/Desc/100001,음료의 맛을 맑고 깔끔하게 풀어 주는 물이에요.
 DrinkIngredient/Desc/100002,포근하고 부드러운 질감을 더해 주는 우유예요.
 DrinkIngredient/Desc/100003,고소하게 볶아 깊은 향을 더하는 커피 원두예요.
@@ -210,6 +215,11 @@ DrinkIngredient/Desc/100021,깊고 진한 단맛의 흑당 시럽이에요.
 DrinkIngredient/Desc/100022,폭신하게 올리는 휘핑 생크림이에요.
 DrinkIngredient/Desc/100023,쫀득쫀득한 타피오카 펄이에요.
 DrinkIngredient/Desc/100024,고소하고 달콤한 타로예요.
+DrinkIngredient/Desc/100025,말랑하게 익어 달콤한 향이 퍼지는 복숭아예요.
+DrinkIngredient/Desc/100026,입안을 시원하게 깨워 주는 싱그러운 민트 잎이에요.
+DrinkIngredient/Desc/100027,꽃향이 은은하게 남는 진득한 꿀이에요.
+DrinkIngredient/Desc/100028,고소하고 부드러운 코코넛 밀크예요.
+DrinkIngredient/Desc/100029,은은한 꽃향을 더하는 장미 시럽이에요.
 Floor/Desc/1,깊은 지하 매장
 Floor/Desc/2,지하 창고 매장
 Floor/Desc/3,지하 매장
@@ -851,13 +861,10 @@ RecipeLab_NpcTitle,연구소 직원 꾸리
 RecipeLab_NpcDefault,“준비가 되면 재료를 올려 주세요. 제가 조합을 분석할게요!”
 RecipeLab_NpcAnalyzing,"“좋아, 이제 조합을 하나씩 검증해 볼게!”"
 RecipeLab_NpcAlreadyKnown,“이건 이미 개발된 {0}의 레시피야. 다시 검토가 필요하겠는걸?”
-RecipeLab_SlotIngredient,{0}번 투입칸에 넣을 재료
 RecipeLab_Discovered,발견한 레시피 {0}/{1}
 RecipeLab_TicketCount,레시피 개발권 {0}장
 RecipeLab_NoTicket,레시피 개발권이 없어요.
 RecipeLab_ShortageHint,새 레시피의 기운이 느껴지지만 {0}이(가) 부족해요.
-RecipeLab_FoundNew,"짜잔! 새로운 레시피를 발견했어요!
-도감과 커피머신 제작 목록에 등록돼요."
 RecipeLab_AlreadyTitle,{0}은(는) 이미 등록된 레시피예요.
 RecipeLab_AlreadyMessage,도감과 제작 목록에서 다시 확인할 수 있어요.
 RecipeLab_NotFoundTitle,아직 레시피를 발견하지 못했어요.
@@ -886,6 +893,18 @@ RecipeLab_HelpMessage,"연구소는 음료 레시피를 개발할 수 있는 공
 RecipeLab_Back,연구소로 돌아가기
 RecipeLab_OpenRecipes,오픈된 레시피
 RecipeLab_IngredientTags,재료 속성
+RecipeLab_Reset,초기화
+RecipeLab_Replay,투입 다시 보기
+RecipeLab_InputCount,{0} / {1}
+RecipeLab_InputFull,재료는 최대 {0}번까지 넣을 수 있어요.
+RecipeLab_TempLocked,재료를 넣은 뒤에는 온도를 바꿀 수 없어요. 초기화해 주세요.
+RecipeLab_NoteTitle,Recipe Notes
+RecipeLab_NoteEmpty,오늘의 재료를 골라 보세요
+RecipeLab_NoteQuestion,어떤 맛일까…
+RecipeLab_StampSuccess,개발 성공!
+RecipeLab_StampFail,개발 실패
+RecipeLab_BadgeNew,★ 새 레시피 발견
+RecipeLab_BadgeKnown,√ 기록된 레시피
 Quality_Low,하급
 Quality_Mid,중급
 Quality_High,고급

@@ -307,13 +307,10 @@ RecipeLab_NpcTitle,연구소 직원 꾸리,NPC 이름
 RecipeLab_NpcDefault,“준비가 되면 재료를 올려 주세요. 제가 조합을 분석할게요!”,NPC 대사
 RecipeLab_NpcAnalyzing,"“좋아, 이제 조합을 하나씩 검증해 볼게!”",NPC 대사
 RecipeLab_NpcAlreadyKnown,“이건 이미 개발된 {0}의 레시피야. 다시 검토가 필요하겠는걸?”,NPC 대사 {0}=음료
-RecipeLab_SlotIngredient,{0}번 투입칸에 넣을 재료,재료 선택 제목 {0}=칸 번호
 RecipeLab_Discovered,발견한 레시피 {0}/{1},연구소 {0}=발견 {1}=전체
 RecipeLab_TicketCount,레시피 개발권 {0}장,연구소 {0}=수량
 RecipeLab_NoTicket,레시피 개발권이 없어요.,알림
 RecipeLab_ShortageHint,새 레시피의 기운이 느껴지지만 {0}이(가) 부족해요.,알림 {0}=재료
-RecipeLab_FoundNew,"짜잔! 새로운 레시피를 발견했어요!
-도감과 커피머신 제작 목록에 등록돼요.",연구 결과
 RecipeLab_AlreadyTitle,{0}은(는) 이미 등록된 레시피예요.,연구 결과 {0}=음료
 RecipeLab_AlreadyMessage,도감과 제작 목록에서 다시 확인할 수 있어요.,연구 결과
 RecipeLab_NotFoundTitle,아직 레시피를 발견하지 못했어요.,연구 결과
@@ -342,6 +339,18 @@ RecipeLab_HelpMessage,"연구소는 음료 레시피를 개발할 수 있는 공
 RecipeLab_Back,연구소로 돌아가기,버튼
 RecipeLab_OpenRecipes,오픈된 레시피,연구소 라벨
 RecipeLab_IngredientTags,재료 속성,연구소 라벨
+RecipeLab_Reset,초기화,버튼: 투입한 재료 전부 비우기
+RecipeLab_Replay,투입 다시 보기,버튼: 투입 연출 재생
+RecipeLab_InputCount,{0} / {1},투입 횟수 {0}=현재 {1}=최대
+RecipeLab_InputFull,재료는 최대 {0}번까지 넣을 수 있어요.,알림 {0}=최대 횟수
+RecipeLab_TempLocked,재료를 넣은 뒤에는 온도를 바꿀 수 없어요. 초기화해 주세요.,알림
+RecipeLab_NoteTitle,Recipe Notes,연구 노트 제목
+RecipeLab_NoteEmpty,오늘의 재료를 골라 보세요,연구 노트 빈 상태
+RecipeLab_NoteQuestion,어떤 맛일까…,연구 노트 하단 문구
+RecipeLab_StampSuccess,개발 성공!,연구 노트 도장
+RecipeLab_StampFail,개발 실패,연구 노트 도장
+RecipeLab_BadgeNew,★ 새 레시피 발견,연구 결과 배지(최초 발견)
+RecipeLab_BadgeKnown,√ 기록된 레시피,연구 결과 배지(재발견)
 @--- 디저트·가공섬 ---,,
 Quality_Low,하급,품질 등급
 Quality_Mid,중급,품질 등급

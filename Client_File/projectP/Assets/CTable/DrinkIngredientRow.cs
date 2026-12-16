@@ -20,5 +20,6 @@ namespace CTable
         public string Icon;
         public bool IsTopping;
         public bool IsInfinite;
+        public string Color;
     }
 }

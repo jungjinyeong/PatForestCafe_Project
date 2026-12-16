@@ -1,27 +1,32 @@
-Tid,Name,Price,Tags,Desc,Atlas,Icon,IsTopping,IsInfinite
-int,<string>,long,string,<string>,string,string,bool,bool
-@아이디,@음료재료명,@골드가격,@속성(|구분),@설명,@아틀라스,@아이콘,@토핑요청가능,@무한 재료(손님 주문 시 소모 안 함)
-100001,물,10,깔끔함,음료의 맛을 맑고 깔끔하게 풀어 주는 물이에요.,IngredientAtlas,ing_0100_water_v01,FALSE,TRUE
-100002,우유,20,부드러움,포근하고 부드러운 질감을 더해 주는 우유예요.,IngredientAtlas,ing_0130_milk,FALSE,FALSE
-100003,원두,30,쓴맛|향긋함,고소하게 볶아 깊은 향을 더하는 커피 원두예요.,IngredientAtlas,ing_0120_coffee_beans,TRUE,TRUE
-100004,헤이즐넛시럽,40,달콤함|고소함,고소한 헤이즐넛 향을 더하는 시럽이에요.,,,TRUE,FALSE
-100005,바닐라시럽,40,달콤함|향긋함,은은한 바닐라 향을 더하는 시럽이에요.,,,TRUE,FALSE
-100006,카라멜시럽,40,달콤함|진한 맛,진하고 달콤한 카라멜 시럽이에요.,,,TRUE,FALSE
-100007,초콜릿시럽,40,달콤함|진한 맛,진한 풍미와 달콤함을 더하는 초콜릿 시럽이에요.,,,TRUE,FALSE
-100008,얼음,5,시원함,음료를 시원하게 만들어 주는 얼음이에요.,IngredientAtlas,ing_0110_ice,FALSE,TRUE
-100009,홍차잎,30,향긋함|떫은맛,향긋하고 깊은 맛을 내는 홍차잎이에요.,,,FALSE,FALSE
-100010,녹차가루,35,쌉쌀함|향긋함,쌉쌀하고 향긋한 녹차가루예요.,,,FALSE,FALSE
-100011,레몬,25,상큼함,상큼한 향으로 음료를 산뜻하게 만드는 레몬이에요.,,,FALSE,FALSE
-100012,자몽,30,상큼함|쌉쌀함,쌉쌀하면서 상큼한 자몽이에요.,,,FALSE,FALSE
-100013,오렌지,25,상큼함|달콤함,달콤하고 상큼한 오렌지예요.,,,FALSE,FALSE
-100014,청포도,30,상큼함|달콤함,싱그럽고 달콤한 청포도예요.,,,FALSE,FALSE
-100015,딸기,30,달콤함|상큼함,잘 익어 달콤하고 산뜻한 향이 나는 딸기예요.,IngredientAtlas,ing_0140_strawberry,FALSE,FALSE
-100016,바나나,20,달콤함|부드러움,부드럽고 달콤한 바나나예요.,,,FALSE,FALSE
-100017,블루베리,35,상큼함|달콤함,새콤달콤한 블루베리예요.,,,FALSE,FALSE
-100018,망고,35,달콤함|진한 맛,진하고 달콤한 망고예요.,,,FALSE,FALSE
-100019,플레인요거트,30,상큼함|부드러움,새콤하고 부드러운 플레인 요거트예요.,,,FALSE,FALSE
-100020,탄산수,15,청량함,톡 쏘는 청량감을 더하는 탄산수예요.,,,FALSE,FALSE
-100021,흑당시럽,40,달콤함|진한 맛,깊고 진한 단맛의 흑당 시럽이에요.,,,TRUE,FALSE
-100022,생크림,35,부드러움|고소함,폭신하게 올리는 휘핑 생크림이에요.,,,TRUE,FALSE
-100023,펄,25,쫀득함,쫀득쫀득한 타피오카 펄이에요.,,,TRUE,FALSE
-100024,타로,35,고소함|달콤함,고소하고 달콤한 타로예요.,,,FALSE,FALSE
+Tid,Name,Price,Tags,Desc,Atlas,Icon,IsTopping,IsInfinite,Color
+int,<string>,long,string,<string>,string,string,bool,bool,string
+@아이디,@음료재료명,@골드가격,@속성(|구분),@설명,@아틀라스,@아이콘,@토핑요청가능,@무한 재료(손님 주문 시 소모 안 함),@연구 노트 액체 색상(RRGGBB)
+100001,물,10,깔끔함,음료의 맛을 맑고 깔끔하게 풀어 주는 물이에요.,IngredientAtlas,ing_0100_water_v01,FALSE,TRUE,80B9C0
+100002,우유,20,부드러움,포근하고 부드러운 질감을 더해 주는 우유예요.,IngredientAtlas,ing_0130_milk,FALSE,FALSE,DDCBA5
+100003,원두,30,쓴맛|향긋함,고소하게 볶아 깊은 향을 더하는 커피 원두예요.,IngredientAtlas,ing_0120_coffee_beans,TRUE,TRUE,75402A
+100004,헤이즐넛시럽,40,달콤함|고소함,고소한 헤이즐넛 향을 더하는 시럽이에요.,IngredientAtlas,ing_0150_hazelnut_syrup,TRUE,FALSE,A8743F
+100005,바닐라시럽,40,달콤함|향긋함,은은한 바닐라 향을 더하는 시럽이에요.,IngredientAtlas,ing_0151_vanilla_syrup,TRUE,FALSE,C0924E
+100006,카라멜시럽,40,달콤함|진한 맛,진하고 달콤한 카라멜 시럽이에요.,IngredientAtlas,ing_0152_caramel_syrup,TRUE,FALSE,B76631
+100007,초콜릿시럽,40,달콤함|진한 맛,진한 풍미와 달콤함을 더하는 초콜릿 시럽이에요.,IngredientAtlas,ing_0153_chocolate_syrup,TRUE,FALSE,573020
+100008,얼음,5,시원함,음료를 시원하게 만들어 주는 얼음이에요.,IngredientAtlas,ing_0110_ice,FALSE,TRUE,D7F6FE
+100009,홍차잎,30,향긋함|떫은맛,향긋하고 깊은 맛을 내는 홍차잎이에요.,IngredientAtlas,ing_0154_black_tea,FALSE,FALSE,BE6734
+100010,녹차가루,35,쌉쌀함|향긋함,쌉쌀하고 향긋한 녹차가루예요.,IngredientAtlas,ing_0155_matcha,FALSE,FALSE,85A54B
+100011,레몬,25,상큼함,상큼한 향으로 음료를 산뜻하게 만드는 레몬이에요.,IngredientAtlas,ing_0156_lemon,FALSE,FALSE,E8CF42
+100012,자몽,30,상큼함|쌉쌀함,쌉쌀하면서 상큼한 자몽이에요.,IngredientAtlas,ing_0157_grapefruit,FALSE,FALSE,E86F5C
+100013,오렌지,25,상큼함|달콤함,달콤하고 상큼한 오렌지예요.,IngredientAtlas,ing_0158_orange,FALSE,FALSE,F59B30
+100014,청포도,30,상큼함|달콤함,싱그럽고 달콤한 청포도예요.,IngredientAtlas,ing_0159_green_grape,FALSE,FALSE,ABD052
+100015,딸기,30,달콤함|상큼함,잘 익어 달콤하고 산뜻한 향이 나는 딸기예요.,IngredientAtlas,ing_0140_strawberry,FALSE,FALSE,A9444B
+100016,바나나,20,달콤함|부드러움,부드럽고 달콤한 바나나예요.,IngredientAtlas,ing_0160_banana,FALSE,FALSE,C2A044
+100017,블루베리,35,상큼함|달콤함,새콤달콤한 블루베리예요.,IngredientAtlas,ing_0161_blueberry,FALSE,FALSE,7761AC
+100018,망고,35,달콤함|진한 맛,진하고 달콤한 망고예요.,IngredientAtlas,ing_0162_mango,FALSE,FALSE,FFA32B
+100019,플레인요거트,30,상큼함|부드러움,새콤하고 부드러운 플레인 요거트예요.,IngredientAtlas,ing_0163_plain_yogurt,FALSE,FALSE,EFE9DC
+100020,탄산수,15,청량함,톡 쏘는 청량감을 더하는 탄산수예요.,IngredientAtlas,ing_0164_sparkling_water,FALSE,FALSE,A9D8E6
+100021,흑당시럽,40,달콤함|진한 맛,깊고 진한 단맛의 흑당 시럽이에요.,IngredientAtlas,ing_0165_brown_sugar_syrup,TRUE,FALSE,5E3A22
+100022,생크림,35,부드러움|고소함,폭신하게 올리는 휘핑 생크림이에요.,IngredientAtlas,ing_0166_whipped_cream,TRUE,FALSE,F7F0DC
+100023,펄,25,쫀득함,쫀득쫀득한 타피오카 펄이에요.,IngredientAtlas,ing_0167_pearl,TRUE,FALSE,3B2A25
+100024,타로,35,고소함|달콤함,고소하고 달콤한 타로예요.,IngredientAtlas,ing_0168_taro,FALSE,FALSE,B49CCC
+100025,복숭아,30,달콤함|향긋함,말랑하게 익어 달콤한 향이 퍼지는 복숭아예요.,IngredientAtlas,ing_0169_peach,FALSE,FALSE,F69A82
+100026,민트,25,청량함|향긋함,입안을 시원하게 깨워 주는 싱그러운 민트 잎이에요.,IngredientAtlas,ing_0170_mint,FALSE,FALSE,50B89C
+100027,꿀,35,달콤함|진한 맛,꽃향이 은은하게 남는 진득한 꿀이에요.,IngredientAtlas,ing_0171_honey,TRUE,FALSE,E59B20
+100028,코코넛,30,고소함|부드러움,고소하고 부드러운 코코넛 밀크예요.,IngredientAtlas,ing_0172_coconut,FALSE,FALSE,E6D4B9
+100029,장미,40,향긋함|달콤함,은은한 꽃향을 더하는 장미 시럽이에요.,IngredientAtlas,ing_0173_rose,TRUE,FALSE,DF6589
