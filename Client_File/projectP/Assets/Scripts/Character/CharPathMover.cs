@@ -61,7 +61,7 @@ public class CharPathMover : CharBase
         mIsMoving = true;
 
         if (mAnimator2D != null)
-            mAnimator2D.PlayAnimation("Run");
+            mAnimator2D.PlayAnimation(CharAnimName.WALK);
 
         return true;
     }
@@ -125,6 +125,6 @@ public class CharPathMover : CharBase
         mPath = null;
 
         if (mAnimator2D != null)
-            mAnimator2D.PlayAnimation("Idle");
+            mAnimator2D.PlayAnimation(CharAnimName.IDLE);
     }
 }

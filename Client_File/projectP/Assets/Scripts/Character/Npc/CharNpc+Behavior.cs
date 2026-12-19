@@ -194,7 +194,7 @@ public partial class CharNpc
     // 진열대 앞에서 멈춰 잠시 둘러본 뒤 살지 정한다. 첫 진열대에서만 20% 확률로 사지 않고 다른 진열대로 간다.
     private void OnArriveDessertStand(Waypoint standWaypoint, bool isRetry)
     {
-        PlayAnimation("Idle");
+        PlayAnimation(CharAnimName.IDLE);
 
         Wait(DESSERT_BROWSE_SECONDS, () =>
         {
@@ -242,7 +242,7 @@ public partial class CharNpc
             return;
         }
 
-        PlayAnimation("Idle");
+        PlayAnimation(CharAnimName.IDLE);
         float lookAroundSeconds = GameInstance.Config.GetValue(eConfigType.DessertUnavailablePauseMs) / 1000f;
 
         Wait(lookAroundSeconds, () =>
@@ -275,7 +275,7 @@ public partial class CharNpc
 
         MoveToPoint(point, () =>
         {
-            PlayAnimation("Idle");
+            PlayAnimation(CharAnimName.IDLE);
             mIsInKioskEvent = true;
             LobbyUI?.SetSweatIconActive(true);
             LobbyUI?.SetKioskBubbleActive(true);
@@ -326,7 +326,7 @@ public partial class CharNpc
 
         MoveTo(target, () =>
         {
-            PlayAnimation("Idle");
+            PlayAnimation(CharAnimName.IDLE);
             Wait(WANDER_PAUSE_SECONDS, () => BeginWander(remaining - 1, target));
         });
     }
@@ -475,13 +475,13 @@ public partial class CharNpc
             return;
         }
 
-        MoveToPoint(mPaymentLine.GetSlotPosition(slot), () => PlayAnimation("Idle"));
+        MoveToPoint(mPaymentLine.GetSlotPosition(slot), () => PlayAnimation(CharAnimName.IDLE));
     }
 
     // 시설 앞(0번 칸)에서 결제 게이지를 기다린다. 시설이 사라지는 등으로 SERVICE_TIMEOUT_SECONDS 안에 끝나지 않으면 결제를 포기한다.
     private void BeginServiceAtFront()
     {
-        PlayAnimation("Idle");
+        PlayAnimation(CharAnimName.IDLE);
 
         var facility = mPaymentFacility;
         var onPaid = mOnPaid;
@@ -521,7 +521,7 @@ public partial class CharNpc
         if (!mHasPointTarget && !mIsWaitingForLine)
         {
             mIsWaitingForLine = true;
-            MoveToPoint(line.GetOverflowPosition(), () => PlayAnimation("Idle"));
+            MoveToPoint(line.GetOverflowPosition(), () => PlayAnimation(CharAnimName.IDLE));
         }
 
         // MoveToPoint가 대기 타이머를 지우므로 이동을 시작한 뒤에 타이머를 건다.
@@ -583,10 +583,11 @@ public partial class CharNpc
         LeaveStore();
     }
 
-    // 예약한 좌석에 잠시 앉았다가 테라스 가구를 돌아다니며 이용한다. 좌석은 테라스를 떠날 때까지 잡아 둔다(좌석 수 = 수용 인원).
+    // 예약한 좌석에 잠시 앉아 산 디저트를 먹다가 테라스 가구를 돌아다니며 이용한다. 좌석은 테라스를 떠날 때까지 잡아 둔다(좌석 수 = 수용 인원).
+    // 먹기 모션은 좌석에서만 쓴다(테라스 가구 이용 중에는 대기 모션).
     private void SitOnSeat()
     {
-        PlayAnimation("Idle");
+        PlayAnimation(CharAnimName.EAT);
         float lingerSeconds = Random.Range(mTerraceLingerMinSeconds, mTerraceLingerMaxSeconds);
         Wait(lingerSeconds, ContinueTerraceVisit);
     }
@@ -610,7 +611,7 @@ public partial class CharNpc
 
     private void UseTerraceFurniture()
     {
-        PlayAnimation("Idle");
+        PlayAnimation(CharAnimName.IDLE);
 
         var row = GetTerraceFurnitureRow(mTerraceUseTarget);
         int kind = row != null ? (int)row.FurnitureType : -1;

@@ -128,7 +128,7 @@ public partial class CharNpc : CharBase
         mHasPointTarget = false;
         mIsMoving = true;
         mBlockedSeconds = 0f;
-        PlayAnimation("Run");
+        PlayAnimation(CharAnimName.WALK);
         BeginSegmentTo(target);
     }
 
@@ -146,7 +146,7 @@ public partial class CharNpc : CharBase
         mHasPointTarget = true;
         mIsMoving = true;
         mBlockedSeconds = 0f;
-        PlayAnimation("Run");
+        PlayAnimation(CharAnimName.WALK);
     }
 
     private void MoveTowardsPoint()
