@@ -153,7 +153,6 @@ public class UIPopupRecipeLab : UIWndBase, IUIParam<UIPopupRecipeLab.Param>
         else if (mCraftResult.Drink != null)
         {
             mCraftResult.Show(mCraftResult.Drink, Localize.Get("RecipeLab_BadgeNew"), GameInstance.Model.Delivery.FindEmptyPickupSlot() >= 0);
-            mCraftResult.SetPaintedDrink(mStage.DiscoveredDrink);
         }
         else
         {
@@ -443,7 +442,7 @@ public class UIPopupRecipeLab : UIWndBase, IUIParam<UIPopupRecipeLab.Param>
         mPendingDrinkTid = drinkTid;
         mPendingDrink = drink;
 
-        RunSequence(mStage.PlayStudy(mModel.Temp, mModel.Sequence, outcome != eRecipeLabOutcome.NotFound), ShowOutcome);
+        RunSequence(mStage.PlayStudy(mModel.Temp, mModel.Sequence, outcome != eRecipeLabOutcome.NotFound ? drinkTid : 0), ShowOutcome);
     }
 
     private void ShowOutcome()
@@ -461,29 +460,27 @@ public class UIPopupRecipeLab : UIWndBase, IUIParam<UIPopupRecipeLab.Param>
                 ResetSession();
                 RefreshKnownRecipes();
                 mCraftResult.Show(drink, Localize.Get("RecipeLab_BadgeNew"), GameInstance.Model.Delivery.FindEmptyPickupSlot() >= 0);
-                mCraftResult.SetPaintedDrink(mStage.SnapshotDiscoveredDrink());
                 break;
 
             case eRecipeLabOutcome.AlreadyKnown:
                 ShowResult(Localize.Format("RecipeLab_AlreadyTitle", drinkName), Localize.Get("RecipeLab_AlreadyMessage"),
-                    Localize.Get("RecipeLab_BadgeKnown"), mStage.FinalDrink);
+                    Localize.Get("RecipeLab_BadgeKnown"), true);
                 break;
 
             case eRecipeLabOutcome.NotFound:
-                ShowResult(Localize.Get("RecipeLab_NotFoundTitle"), Localize.Get("RecipeLab_NotFoundMessage"), string.Empty, null);
+                ShowResult(Localize.Get("RecipeLab_NotFoundTitle"), Localize.Get("RecipeLab_NotFoundMessage"), string.Empty, false);
                 break;
         }
     }
 
-    private void ShowResult(string title, string message, string badge, Texture drink)
+    // hasDrink면 방금 연구한 음료(메뉴 아이콘, 없으면 컵 그림)를 보여 준다.
+    private void ShowResult(string title, string message, string badge, bool hasDrink)
     {
         mTextResultTitle.SetTextEx(title);
         mTextResultMessage.SetTextEx(message);
         mTextResultBadge.SetTextEx(badge);
 
-        bool hasDrink = drink != null;
-        mImgResultDrink.gameObject.SetActive(hasDrink);
-        mImgResultDrink.texture = drink;
+        mImgResultDrink.gameObject.SetActive(hasDrink && mStage.ApplyResultDrink(mImgResultDrink));
 
         mResultRoot.SetActive(true);
     }

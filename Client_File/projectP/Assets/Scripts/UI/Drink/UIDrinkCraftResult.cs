@@ -12,7 +12,7 @@ public class UIDrinkCraftResult : UIBase
     [SerializeField] private TextMeshProUGUI mTextMessage;
     [SerializeField] private TextMeshProUGUI mTextTags;
     [SerializeField] private Image mImgDrink;
-    [SerializeField] private RawImage mRawDrink;        // 선택: 레시피 연구소의 컵 그림(UIRecipeCupPainter)으로 음료를 보여 줄 때
+    [SerializeField] private RawImage mRawDrink;        // 구버전 레시피 연구소 컵 그림 자리(이제 mImgDrink + DrinkPortrait만 쓴다, 항상 숨김)
     [SerializeField] private GameObject mSuccessRoot;
     [SerializeField] private GameObject mFailedRoot;
     [SerializeField] private UIButtonEx mBtnStore;
@@ -34,31 +34,18 @@ public class UIDrinkCraftResult : UIBase
         Active();
 
         bool success = !drink.IsFailed;
-        var menuRow = success ? GameInstance.Table.Get<CTable.MenuItemRow>(drink.DrinkTid) : null;
 
         mTextTitle.SetTextEx(success ? Localize.Format("Drink_Completed", GameInstance.Model.Drink.GetName(drink.DrinkTid)) : Localize.Get("Drink_FailedTitle"));
         mTextMessage.SetTextEx(message);
         mTextTags.SetTextEx(success && drink.Tags.Count > 0 ? LocalizeTag.JoinTags(drink.Tags) : Localize.Get("Drink_NoTags"));
-        mImgDrink.SetSpriteEx(menuRow?.Atlas, menuRow?.Icon);
+        // 메뉴 아이콘, 없으면 테이블 재료 순서로 그린 컵 그림(레시피 연구소·도감과 같은 그림).
+        DrinkPortrait.Apply(mImgDrink, success ? drink.DrinkTid : 0);
 
         if (mSuccessRoot != null) mSuccessRoot.SetActive(success);
         if (mFailedRoot != null) mFailedRoot.SetActive(!success);
 
         mBtnStore.interactable = canStore;
-        SetPaintedDrink(null);
-    }
-
-    // 메뉴 아이콘 대신 그려 둔 음료 텍스처를 보여 준다(null이면 메뉴 아이콘으로 되돌림). Show 다음에 호출한다.
-    public void SetPaintedDrink(Texture texture)
-    {
-        if (mRawDrink == null)
-            return;
-
-        bool painted = texture != null;
-        mRawDrink.texture = texture;
-        mRawDrink.gameObject.SetActive(painted);
-        if (painted)
-            mImgDrink.enabled = false;
+        if (mRawDrink != null) mRawDrink.gameObject.SetActive(false);
     }
 
     public void Hide()

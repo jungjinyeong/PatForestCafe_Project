@@ -161,8 +161,9 @@ public class UIPopupCollection : UIWndBase, IUIParam<UIPopupCollection.Param>
         mTextRecipeName.SetTextEx(entry.Discovered ? menuRow?.Name ?? entry.Tid.ToString() : "???");
         mTextCategoryStamp.SetTextEx(GetStampText(entry));
 
-        if (entry.Discovered && menuRow != null)
-            mImageArt.SetSpriteEx(menuRow.Atlas, menuRow.Icon);
+        // 메뉴 아이콘, 아이콘 없는 음료는 테이블 재료 순서로 그린 컵 그림(DrinkPortrait).
+        if (entry.Discovered)
+            DrinkPortrait.Apply(mImageArt, entry.Tid);
         else
             mImageArt.enabled = false;
         mTextArtPlaceholder.SetTextEx(mImageArt.enabled ? string.Empty : "?");

@@ -9,11 +9,7 @@ argument-hint: "[게임 컨셉 추가 설명 (선택)]"
 
 **이 프로젝트는 이미 이 게임의 베이스가 상당 부분 구현되어 있다.** 이 커맨드는 "처음부터 새로 만드는" 용도가 아니라, 컨셉 지시에 맞춰 **기존 구조 대비 실제로 빠진 부분만 찾아서 최소한으로 채우는** 용도다. 아래 1단계에서 관련 참조 파일을 먼저 읽지 않고 새 Model/View를 만들면 안 된다.
 
-이 작업은 프로젝트의 `CLAUDE.md`에 정의된 코딩 컨벤션(MVC/ViewModel 구조, 네이밍, UniRx 사용법, GameInstance.Init() 규칙, 절대 수정 금지 파일 등)을 **그대로 참조하여** 따른다. 이 커맨드 파일에는 컨벤션을 다시 적지 않는다. 컨벤션과 이 파일 내용이 충돌하면 `CLAUDE.md`가 우선한다.
-
-## 0단계 — 시작 전 확인
-- `docs/GDD.md`, `CONVENTIONS.md` 등 추가 기획/컨벤션 문서가 있는지 먼저 확인. (2026-07 기준: 없음. 이 파일 + `.claude/context/cafe/*.md` + `CLAUDE.md`가 기준.)
-- **절대 수정 금지**: `Assets/CTable/`, `Assets/CSV/`, `Assets/Plugins/`, `Assets/StreamingAssets/config.json`, `ProjectSettings/`, `Packages/manifest.json`. 이 파일들의 수정(새 테이블 추가 포함)이 필요해 보이면 절대 먼저 만들지 말고, 스키마안을 제시하고 사용자 확인을 받은 뒤 진행한다.
+컨벤션·절대 수정 금지 파일·기획 문서 위치는 `CLAUDE.md`를 따른다. 이 파일에는 다시 적지 않으며, 충돌하면 `CLAUDE.md`가 우선한다.
 
 ## 1단계 — 기존 구현 매핑 (재사용 우선, 새로 만들지 않음)
 
@@ -36,16 +32,9 @@ argument-hint: "[게임 컨셉 추가 설명 (선택)]"
 6. View도 마찬가지로 기존 UI(각 참조 파일의 UI 목록)로 커버되는지 먼저 확인 후, 안 되면 최소 범위로 새 View를 추가한다.
 
 ## 3단계 — 초기화 체인
-새 Model/컴포넌트가 `GameInstance.Model`, `GameInstance.Table`, `GameInstance.Config` 등에 의존하면 `CLAUDE.md`의 GameInstance 의존 초기화 규칙을 그대로 따른다. 실제 체인: `GameInstance.Init()` → `TableManager.LoadAllTables()` → `CommonModelManager.Init()`(Model들) → 이후 `GameModeLobby+FSM` 로비 진입 단계에서 UI/스폰 관련 `Init()` 호출. 새 로직을 어디에 걸어야 할지 애매하면 `GameModeLobby+FSM.cs`의 기존 단계들을 먼저 확인한다.
+실제 체인: `GameInstance.Init()` → `TableManager.LoadAllTables()` → `CommonModelManager.Init()`(Model들) → 이후 `GameModeLobby+FSM` 로비 진입 단계에서 UI/스폰 관련 `Init()` 호출. 새 로직을 어디에 걸어야 할지 애매하면 `GameModeLobby+FSM.cs`의 기존 단계들을 먼저 확인한다.
 
-## 4단계 — UniRx 적용 지점 (사용법 자체는 CLAUDE.md 참조)
-- 시간 지연/타이머(예: `CharNpc`의 일시정지 재개) → `Observable.Timer`
-- 반복 틱(예: `SpawnManager`의 자동 스폰) → `Observable.Interval`
-- 상태 변화 구독 → `ReactiveProperty`(예: `BreadData.Count`, `ItemData`/`WealthData`)
-- 버튼 클릭 → `UIButtonEx.OnSubscribeOnClick`
-- MonoBehaviour가 아닌 곳(Model 등)에서 구독이 필요하면 `CompositeDisposable` 사용
-
-## 5단계 — 완료 후 보고
+## 4단계 — 완료 후 보고
 작업 완료 후 다음을 요약해서 보여줄 것:
 1. 참조 파일의 매핑표 기준으로 "이미 있어서 재사용한 것" vs "실제로 추가/수정한 것" 구분
 2. CTable/CSV에 추가가 필요해서 **사용자 확인을 받은/받아야 하는 스키마**와 그 승인 여부

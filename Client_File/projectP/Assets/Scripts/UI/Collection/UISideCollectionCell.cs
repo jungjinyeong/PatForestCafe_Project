@@ -38,8 +38,9 @@ public class UISideCollectionCell : UIBase
         mTextNumber.SetTextEx(data.Number.ToString("00"));
         mTextName.SetTextEx(data.Discovered ? menuRow?.Name ?? data.Tid.ToString() : "???");
 
-        if (menuRow != null)
-            mImageIcon.SetSpriteEx(menuRow.Atlas, menuRow.Icon);
+        // 메뉴 아이콘, 아이콘 없는 음료는 테이블 재료 순서로 그린 컵 그림(DrinkPortrait).
+        if (data.Discovered)
+            DrinkPortrait.Apply(mImageIcon, data.Tid);
         else
             mImageIcon.enabled = false;
 

@@ -274,8 +274,8 @@ public class UIRecipeNote : MonoBehaviour
         }
     }
 
-    // 완성 음료가 오버슈트하며 커지고 연기·반짝임이 퍼진다. drink == null이면 연기만(개발 실패).
-    public void DrawBurst(Texture drink, float p)
+    // 완성 음료(DrinkPortrait 그림)가 오버슈트하며 커지고 연기·반짝임이 퍼진다. drink == null이면 연기만(개발 실패).
+    public void DrawBurst(Sprite drink, float p)
     {
         foreach (var item in mGatherItems) item.gameObject.SetActive(false);
 
@@ -283,7 +283,7 @@ public class UIRecipeNote : MonoBehaviour
         mBurstDrink.gameObject.SetActive(showDrink);
         if (showDrink)
         {
-            mBurstDrink.texture = drink;
+            mBurstDrink.SetSpriteEx(drink);
             float w = BURST_DRINK_SIZE * Mathf.Min(1f, p * 3f) * (1f + 0.18f * Mathf.Sin(p * 8f) * (1f - p));
             mBurstDrink.rectTransform.sizeDelta = new Vector2(w, w);
             mBurstDrink.rectTransform.anchoredPosition = ToLocal(BURST_CENTER);

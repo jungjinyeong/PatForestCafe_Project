@@ -76,5 +76,31 @@ namespace Extension
 
             rowImg.texture = result;
         }
+
+        // 스프라이트(아틀라스에 패킹된 것 포함)를 RawImage에 그린다: 텍스처 + 해당 영역 uvRect. null이면 비운다.
+        // 타이트 패킹 스프라이트는 textureRect를 쓸 수 없어 텍스처 전체를 보여 준다.
+        public static void SetSpriteEx(this RawImage rawImg, Sprite sprite)
+        {
+            if (null == rawImg)
+                return;
+
+            if (sprite == null || sprite.texture == null)
+            {
+                rawImg.texture = null;
+                rawImg.uvRect = new Rect(0f, 0f, 1f, 1f);
+                return;
+            }
+
+            var tex = sprite.texture;
+            rawImg.texture = tex;
+            if (sprite.packed && sprite.packingMode == SpritePackingMode.Tight)
+            {
+                rawImg.uvRect = new Rect(0f, 0f, 1f, 1f);
+                return;
+            }
+
+            var r = sprite.textureRect;
+            rawImg.uvRect = new Rect(r.x / tex.width, r.y / tex.height, r.width / tex.width, r.height / tex.height);
+        }
     }
 }

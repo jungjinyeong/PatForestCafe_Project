@@ -45,8 +45,9 @@ public class UIScrollCollection : UIScrollRow<UIScrollCollectionData>
         mTextName.SetTextEx(data.Discovered ? menuRow?.Name ?? data.Tid.ToString() : UNDISCOVERED_NAME);
         mTextStatus.SetTextEx(Localize.Get(data.Discovered ? "Collection_FoundDone" : "Collection_NotFound"));
 
-        if (data.Discovered && menuRow != null)
-            mImageThumb.SetSpriteEx(menuRow.Atlas, menuRow.Icon);
+        // 메뉴 아이콘, 아이콘 없는 음료는 테이블 재료 순서로 그린 컵 그림(DrinkPortrait).
+        if (data.Discovered)
+            DrinkPortrait.Apply(mImageThumb, data.Tid);
         else
             mImageThumb.enabled = false;
     }

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using UniRx;
+using Extension;
 using UnityEngine;
 
 // 레시피 연구소 연출 무대: 컵(UIRecipeCupPainter) + 연구 노트(UIRecipeNote) + 효과음.
@@ -37,17 +38,7 @@ public class UIRecipeLabStage : MonoBehaviour
     [SerializeField] private AudioClip mClipStamp;         // 도장(clink1)
 
     private readonly List<int> mReplaySequence = new();
-    private Texture2D mFinalDrink;
-    private Texture2D mDiscoveredDrink;   // 보관 전 발견 결과 전용(다음 연구가 덮어쓰지 않도록 분리)
-
-    public Texture FinalDrink => mFinalDrink;
-    public Texture DiscoveredDrink => mDiscoveredDrink;
-
-    private void OnDestroy()
-    {
-        if (mFinalDrink != null) Destroy(mFinalDrink);
-        if (mDiscoveredDrink != null) Destroy(mDiscoveredDrink);
-    }
+    private Sprite mResultDrink;   // 마지막 연구 결과 음료 그림(DrinkPortrait: 메뉴 아이콘, 없으면 테이블 기준 컵 그림)
 
     public void Init()
     {
@@ -70,32 +61,12 @@ public class UIRecipeLabStage : MonoBehaviour
         ShowIdle(temp, sequence);
     }
 
-    // 완성 음료(수위 가득) 그림을 만든다. 결과 화면과 노트에서 튀어나오는 음료가 같이 쓴다.
-    public Texture BuildFinalDrink(CTable.eDrinkTempType temp, IReadOnlyList<int> sequence)
+    // 마지막 연구 결과 음료를 RawImage에 그린다. 그릴 것이 없으면 false.
+    public bool ApplyResultDrink(UnityEngine.UI.RawImage target)
     {
-        mFinalDrink = mCup.RenderFinal(temp == CTable.eDrinkTempType.Hot, sequence, mFinalDrink);
-        return mFinalDrink;
-    }
-
-    // 방금 만든 완성 음료 그림을 발견 결과용 텍스처로 복사한다.
-    public Texture SnapshotDiscoveredDrink()
-    {
-        if (mFinalDrink == null) return null;
-
-        if (mDiscoveredDrink == null || mDiscoveredDrink.width != mFinalDrink.width || mDiscoveredDrink.height != mFinalDrink.height)
-        {
-            if (mDiscoveredDrink != null) Destroy(mDiscoveredDrink);
-            mDiscoveredDrink = new Texture2D(mFinalDrink.width, mFinalDrink.height, mFinalDrink.format, false)
-            {
-                filterMode = mFinalDrink.filterMode,
-                wrapMode = mFinalDrink.wrapMode,
-                name = "RecipeLab_DiscoveredDrink",
-            };
-        }
-
-        mDiscoveredDrink.SetPixels32(mFinalDrink.GetPixels32());
-        mDiscoveredDrink.Apply(false);
-        return mDiscoveredDrink;
+        if (mResultDrink == null) return false;
+        target.SetSpriteEx(mResultDrink);
+        return true;
     }
 
     // 언어 변경: 노트 줄 재료 이름을 다시 쓰게 한다.
@@ -171,12 +142,15 @@ public class UIRecipeLabStage : MonoBehaviour
 
     // 1) 노트 중앙 확대 400ms → 2) 동그라미·화살표·컵 스케치(컵 700ms, 나머지 260ms, 휘핑은 선택 시)
     // → 3) 재료가 550ms 동안 모이고 560ms 동안 음료가 튀어나옴 → 4) 도장 후 650ms 대기 → 노트 제자리.
-    // success=false(일치 레시피 없음)이면 음료 없이 연기만 피어오르고 "개발 실패" 도장.
-    public IObservable<Unit> PlayStudy(CTable.eDrinkTempType temp, IReadOnlyList<int> sequence, bool success)
+    // resultDrinkTid <= 0(일치 레시피 없음)이면 음료 없이 연기만 피어오르고 "개발 실패" 도장.
+    // 튀어나오는 음료는 DrinkPortrait(메뉴 아이콘, 없으면 Drink.csv 재료 순서로 그린 컵 — 도감과 같은 그림).
+    public IObservable<Unit> PlayStudy(CTable.eDrinkTempType temp, IReadOnlyList<int> sequence, int resultDrinkTid)
     {
         var snapshot = sequence.ToList();
         bool hot = temp == CTable.eDrinkTempType.Hot;
-        var drink = success ? BuildFinalDrink(temp, snapshot) : null;
+        bool success = resultDrinkTid > 0;
+        var drink = success ? DrinkPortrait.Get(resultDrinkTid) : null;
+        mResultDrink = drink;
 
         var steps = new List<IObservable<Unit>> { PlayZoomIn(temp, snapshot) };
 
