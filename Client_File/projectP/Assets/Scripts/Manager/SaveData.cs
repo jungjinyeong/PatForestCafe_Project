@@ -115,6 +115,8 @@ public class SaveData
     public int BusinessDay;
     public bool BusinessClosed;
     public bool BusinessPreparing;
+    // 마감 중(손님 퇴장 대기)에 저장된 세이브. 로드하면 마감 중으로 복원해 GameModeLobby가 마감을 끝내고 정산까지 진행한다.
+    public bool BusinessClosing;
     public BusinessStats TodayStats = new BusinessStats();
     public BusinessStats NextDayStats = new BusinessStats();
     public int HiredWorkerCount;

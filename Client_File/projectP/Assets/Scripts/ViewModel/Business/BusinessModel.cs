@@ -25,7 +25,7 @@ public class BusinessStats
 // 하루 길이·개점/마감 시각·마감 대기 제한은 GameTime.csv(CTable.GameTimeRow, Tid 1)에서 읽는다.
 // 영업 종료(Closed)·영업 준비(Preparing)는 세이브한다 — 정산만 보고 종료해도 재실행 시 같은 날을 다시 영업하지 않는다.
 // 가구 배치는 영업 정산 후 ~ 영업 시작 전(Closed/Preparing)에만 할 수 있다(CanEditLayout).
-// 마감 중(Closing)은 세이브하지 않는다 — 재실행하면 같은 날 영업 중으로 이어진다(정산 전이라 통계 중복 없음).
+// 마감 중(Closing)도 세이브한다 — 재실행하면 마감 중으로 복원돼 곧바로 마감·정산으로 이어진다(영업 중으로 되돌리면 자동 마감이 다시 걸리지 않음).
 public partial class BusinessModel : IModelBase
 {
     public const int GAME_TIME_TID = 1;

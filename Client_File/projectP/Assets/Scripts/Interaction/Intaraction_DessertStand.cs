@@ -99,17 +99,40 @@ public class Intaraction_DessertStand : MonoBehaviour
     // 수치와 실물이 어긋난다 — GameModeLobby+FSM.InitDessertStands()가 SaveManager.ApplyPendingDessertData() 직후 호출해
     // 저장된 개수만큼 빵 오브젝트를 다시 채워 넣는다. Count 자체는 이미 세이브 값으로 설정돼 있으므로 SpawnDessert()만
     // 반복 호출한다(Add()를 쓰면 Count가 중복 증가함). 품질별 진열 수량대로 높은 품질부터 채운다.
+    // 진열 수량(Count)은 같은 빵 종류의 진열대끼리 공유하는 합계다 — 진열대마다 합계를 통째로 채우면 진열대 수만큼 불어나므로,
+    // 같은 종류의 다른 진열대에 이미 놓인 개수를 빼고 모자란 만큼만 채운다(먼저 복원되는 진열대가 남은 수량을 가져감).
     public void SyncDisplayToSavedCount()
     {
+        if (mTableId == 0) return;
+
         var dessert = GameInstance.Model.Dessert.Get(mTableId);
         if (dessert == null) return;
 
+        var stands = FindObjectsByType<Intaraction_DessertStand>(FindObjectsSortMode.None);
         foreach (var quality in DessertQuality.HIGH_TO_LOW)
         {
-            int count = dessert.GetCount(quality);
+            int displayedTotal = 0;
+            foreach (var stand in stands)
+            {
+                if (stand != null && stand.mTableId == mTableId)
+                    displayedTotal += stand.GetDisplayedCount(quality);
+            }
+
+            int count = dessert.GetCount(quality) - displayedTotal;
             for (int i = 0; i < count; i++)
                 SpawnDessert(quality);
         }
+    }
+
+    private int GetDisplayedCount(eDessertQuality quality)
+    {
+        int count = 0;
+        foreach (var dessert in mActiveDessertQueue)
+        {
+            if (dessert != null && dessert.Quality == quality)
+                count++;
+        }
+        return count;
     }
 
     // 월드 오브젝트 탭(InputManager → UIPopupDessertSelect 확정)에서만 호출된다.

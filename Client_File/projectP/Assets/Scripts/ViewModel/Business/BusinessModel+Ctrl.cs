@@ -93,13 +93,16 @@ public partial class BusinessModel
 
     // 세이브 복원. 구 세이브(0)는 1일차로 보정한다. 영업 종료 상태였으면 종료 상태로 복원한다(로비가 정산 팝업을 다시 연다).
     // 영업 준비 기록이 없는 구 세이브는 영업 중/종료 둘 중 하나로 복원된다.
-    public void Restore(int day, BusinessStats today, bool isClosed, bool isPreparing, BusinessStats nextDay)
+    // 마감 중이었으면 마감 중으로 복원한다 — 로드 직후엔 손님이 없어 GameModeLobby가 곧바로 마감을 끝내고 정산 팝업을 연다
+    // (영업 중으로 되돌리면 마감 시각이 이미 지나 자동 마감이 다시 걸리지 않는다).
+    public void Restore(int day, BusinessStats today, bool isClosed, bool isPreparing, bool isClosing, BusinessStats nextDay)
     {
         mDay.Value = Mathf.Max(1, day);
         SetTodayStats(today);
         mNextDayStats = nextDay ?? new BusinessStats();
         mState.Value = isClosed ? eBusinessState.Closed
             : isPreparing ? eBusinessState.Preparing
+            : isClosing ? eBusinessState.Closing
             : eBusinessState.Open;
     }
 

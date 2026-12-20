@@ -23,6 +23,10 @@ public class InputManager : MonoBehaviour, IManager
         Vector2 screenPos = Pointer.current.position.ReadValue();
         Vector2 worldPos = Camera.main.ScreenToWorldPoint(screenPos);
 
+        // UI(HUD 버튼·팝업)를 누른 탭이 뒤의 월드 오브젝트(손님·진열대)까지 누르지 않게 한다.
+        // Physics2D.OverlapPoint는 UI를 감지하지 못하므로 여기서 먼저 걸러야 한다.
+        if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject()) return;
+
         var col = Physics2D.OverlapPoint(worldPos, mInteractableLayerMask);
         if (col is BoxCollider2D boxCollider2D)
         {
@@ -31,9 +35,7 @@ public class InputManager : MonoBehaviour, IManager
 
             if (npc != null)
             {
-                // UI(HUD 버튼·팝업)를 누른 탭이 뒤의 손님까지 누르지 않게 한다.
-                bool isOverUI = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
-                if (!isOverUI && !GameInstance.Model.Placement.IsEditMode.Value)
+                if (!GameInstance.Model.Placement.IsEditMode.Value)
                     npc.OnClicked();
                 return;
             }

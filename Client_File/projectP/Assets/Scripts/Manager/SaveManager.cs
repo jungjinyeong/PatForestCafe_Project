@@ -153,6 +153,7 @@ public class SaveManager : MonoBehaviour
         data.BusinessDay = business.Day.Value;
         data.BusinessClosed = business.State.Value == eBusinessState.Closed;
         data.BusinessPreparing = business.State.Value == eBusinessState.Preparing;
+        data.BusinessClosing = business.State.Value == eBusinessState.Closing;
         data.TodayStats = business.GetTodayStats();
         data.NextDayStats = business.NextDayStats;
 
@@ -235,7 +236,7 @@ public class SaveManager : MonoBehaviour
         GameInstance.Model.RecipeBook.SetDiscovered(data.DiscoveredRecipeTids);
         GameInstance.Model.Upgrade.SetLevel(data.GoldIncomeUpgradeLevel);
         GameInstance.Model.Cafe.Restore(data.CafeLevel, data.CafeExp);
-        GameInstance.Model.Business.Restore(data.BusinessDay, data.TodayStats, data.BusinessClosed, data.BusinessPreparing, data.NextDayStats);
+        GameInstance.Model.Business.Restore(data.BusinessDay, data.TodayStats, data.BusinessClosed, data.BusinessPreparing, data.BusinessClosing, data.NextDayStats);
 
         GameInstance.Model.Workshop.SetHiredWorkerCount(data.HiredWorkerCount);
         for (int i = 0; i < data.WorkshopSlotIngredientTids.Count; i++)

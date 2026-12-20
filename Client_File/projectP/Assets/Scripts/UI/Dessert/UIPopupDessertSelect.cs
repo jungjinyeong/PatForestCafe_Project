@@ -80,6 +80,13 @@ public class UIPopupDessertSelect : UIWndBase, IUIParam<UIPopupDessertSelect.Par
             return;
         }
 
+        // 생산 재고가 없는 빵을 고르면 빈 진열대가 그 종류로 고정만 되고 아무것도 놓이지 않으므로 여기서 막는다.
+        if (!HasProducedStock(dessertRow.CurrentData.Tid))
+        {
+            Logger.Log($"[UIPopupDessertSelect] 생산된 빵 재고가 없습니다. Tid={dessertRow.CurrentData.Tid}");
+            return;
+        }
+
         if (mDessertStand != null)
         {
             // 빈 진열대(IsAssigned == false)면 지금 고른 빵으로 최초 고정을 시도하고, 이미 종류가 정해져 있으면
@@ -132,6 +139,12 @@ public class UIPopupDessertSelect : UIWndBase, IUIParam<UIPopupDessertSelect.Par
         if (data?.TargetStand == null)
             return;
 
+        if (!HasProducedStock(data.Tid))
+        {
+            Logger.Log($"[UIPopupDessertSelect] 생산된 빵 재고가 없습니다. Tid={data.Tid}");
+            return;
+        }
+
         if (!data.TargetStand.TryAssignDessertType(data.Tid))
         {
             Logger.Log($"[UIPopupDessertSelect] 이 진열대는 이미 다른 종류를 취급 중입니다. Tid={data.Tid}");
@@ -140,5 +153,10 @@ public class UIPopupDessertSelect : UIWndBase, IUIParam<UIPopupDessertSelect.Par
 
         data.TargetStand.AddDessert();
         SelfClose();
+    }
+
+    private static bool HasProducedStock(int dessertTid)
+    {
+        return (GameInstance.Model.Dessert.Get(dessertTid)?.ProducedCount.Value ?? 0) > 0;
     }
 }
