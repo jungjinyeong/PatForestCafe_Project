@@ -1,12 +1,17 @@
 using UnityEngine;
+using UnityEngine.UI;
 
 // 로비 월드를 둘러싸는 액자(UI_Root_Lobby/ViewFrame). 카메라는 화면 전체를 그리고, 액자 UI가 가장자리를 덮는다.
 // 안쪽 영역(mInner)의 화면상 중심을 알려 주면 LobbyFloorCameraController가 월드 중심을 그 자리에 맞춘다.
 // 액자 테두리는 raycastTarget이 켜져 있어 테두리 위 클릭은 월드(가구 배치)로 가지 않는다.
+// 2026-12: 보이는 액자는 층마다 붙는 월드 액자(LobbyWorldFrame)로 옮겼다. 이 UI 액자는 테두리 그림(mInner의 부모 Frame Image)을 끄고
+// 안쪽 영역(카메라 가운데 맞추기·이동 범위 기준)과 오른쪽 SideBg만 쓴다.
 public class LobbyViewFrame : MonoBehaviour
 {
     [Tooltip("액자 안쪽(월드가 보이는 영역). 테두리 안쪽 가장자리에 맞춘 투명 RectTransform.")]
     [SerializeField] private RectTransform mInner;
+    [Tooltip("화면 고정 테두리 그림을 보일지. 층별 월드 액자(LobbyWorldFrame)를 쓰면 끈다.")]
+    [SerializeField] private bool mShowScreenBorder = false;
 
     private readonly Vector3[] mCorners = new Vector3[4];
     private Canvas mRootCanvas;
@@ -14,6 +19,10 @@ public class LobbyViewFrame : MonoBehaviour
     private void Awake()
     {
         CacheCanvas();
+
+        var border = mInner != null && mInner.parent != null ? mInner.parent.GetComponent<Image>() : null;
+        if (border != null)
+            border.enabled = mShowScreenBorder;
     }
 
     // 액자 안쪽 중심의 Viewport 좌표(0~1). 액자가 꺼져 있거나 화면 크기가 0이면 false.

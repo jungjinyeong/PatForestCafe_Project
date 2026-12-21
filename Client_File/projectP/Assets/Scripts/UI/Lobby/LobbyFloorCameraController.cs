@@ -23,8 +23,8 @@ public class LobbyFloorCameraController : MonoBehaviour
     [Header("Zoom")]
     // PixelPerfectCamera(crop 없음)는 화면을 "에셋 1픽셀 = 화면 N픽셀"의 정수 배율로만 확대하므로, 줌도 이 배율(pixel ratio)을
     // 한 단계씩 바꾼다(1080p 기준 1=0.5배, 2=기본, 3=1.5배, 4=2배). 기준 해상도만 바꾸고 에셋 PPU는 그대로라 픽셀 퍼펙트가 유지된다.
-    // 최소 2 = 기본 화면이 가장 넓은 시야(1로 내리면 로비 월드 바깥 빈 공간과 윗층이 보인다).
-    [SerializeField] private int mMinPixelRatio = 2;
+    // 기본 화면은 2. 최소 1 = 휠로 한 단계 더 멀리(시야 2배) 볼 수 있다 — 이때는 로비 월드 바깥 빈 공간과 위·아래층이 같이 보인다.
+    [SerializeField] private int mMinPixelRatio = 1;
     [SerializeField] private int mMaxPixelRatio = 4;
     // PixelPerfectCamera가 없을 때의 대체 줌(orthographicSize 배율) 범위와 한 단계 비율.
     [SerializeField] private float mFallbackMinZoom = 0.5f;
