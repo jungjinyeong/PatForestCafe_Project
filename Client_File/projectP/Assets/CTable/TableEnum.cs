@@ -50,6 +50,7 @@ namespace CTable
         Table, // 테이블 — 테라스 상호작용 가구(Trigger_TerraceUse 웨이포인트). 테라스 손님이 돌아다니며 이용
         VendingMachine, // 자판기 — 테라스 전용 수입 가구. 손님이 이용할 때마다 FurnitureRow.UseIncome 골드
         FoodStall, // 포장마차 — 테라스 전용 수입 가구. 손님이 이용할 때마다 FurnitureRow.UseIncome 골드
+        Oven, // 오븐 — 매장층 필수 시설(층마다 1개 · 옮기기만 가능). 로비에서 누르면 오븐 제작 화면
     }
 
     public enum eFurnitureCategory

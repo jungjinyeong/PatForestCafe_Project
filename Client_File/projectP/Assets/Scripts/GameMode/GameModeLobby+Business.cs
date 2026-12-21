@@ -3,8 +3,8 @@ using UniRx;
 using UnityEngine;
 
 // 하루 영업 흐름(BusinessModel.State)에 맞춰 손님 스폰·자동 마감·정산·시계를 진행한다.
-// 영업 준비 → 시계를 개점 시각에 멈춤(가구 배치 가능) / 영업 중 → 시계 재개 + 배치 모드 종료 + 스폰
-// / 마감 중 → 스폰 중단 + 남은 손님 퇴장 대기 / 영업 종료 → 시계 멈춤 + 저장 + 정산 팝업(가구 배치 가능).
+// 영업 준비 → 시계를 개점 시각에 멈춤 / 영업 중 → 시계 재개 + 스폰
+// / 마감 중 → 스폰 중단 + 남은 손님 퇴장 대기 / 영업 종료 → 시계 멈춤 + 저장 + 정산 팝업. 가구 배치는 어느 상태에서나 할 수 있다.
 // 정산 [확인] → 다음 날 영업 준비, 탑바 [영업 시작] → 영업 중. 영업 중 탑바 [조기 마감] → 마감 중.
 public partial class GameModeLobby
 {
@@ -48,8 +48,6 @@ public partial class GameModeLobby
 
             case eBusinessState.Open:
                 mClosingDisposable.Disposable = null;
-                // 영업 중에는 가구를 배치할 수 없다 — 들고 있던 가구는 취소(원위치/보관함)하고 배치 모드를 닫는다.
-                GameInstance.Model.Placement.SetEditMode(false);
                 GameInstance.Time.Resume();
                 GameInstance.Spawn.StartAutoSpawn();
                 break;

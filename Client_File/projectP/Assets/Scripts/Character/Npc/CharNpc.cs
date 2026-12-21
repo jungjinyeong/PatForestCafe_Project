@@ -44,6 +44,14 @@ public partial class CharNpc : CharBase
     // 웨이포인트가 아닌 지점(결제 대기 줄 칸 등)으로 곧장 걸어갈 때.
     private bool mHasPointTarget;
     private Vector3 mPointTarget;
+    // 지점이 시설 기준 자리(결제 줄 칸·키오스크 옆)면 그 시설 기준 상대 위치로 따라간다(영업 중 가구를 옮겨도 목표가 같이 움직인다).
+    private Transform mPointAnchor;
+    private Vector3 mPointAnchorOffset;
+
+    // 멈춰 서 있는 동안 붙어 있는 기준(도착한 웨이포인트나 시설). 영업 중 가구 배치로 그 가구가 움직이면
+    // (들고 있는 동안·내려놓을 때·취소로 돌아갈 때 모두) 손님도 같은 만큼 따라 움직인다. 기준이 철거되면 그 자리에 남는다.
+    private Transform mStandAnchor;
+    private Vector3 mStandAnchorOffset;
 
     private Queue<eNpcBehaviorStepType> mBehaviorQueue;
     private LobbyCharUI mLobbyCharUI;
@@ -75,6 +83,23 @@ public partial class CharNpc : CharBase
         if (mSubPath == null || mSubPathIndex >= mSubPath.Count) return;
 
         MoveTowardsSubTarget();
+    }
+
+    // 가구 배치(PlacementModel)는 Update 중에 가구를 옮기므로, 따라가기는 그 뒤(LateUpdate)에 맞춘다.
+    private void LateUpdate()
+    {
+        if (mIsMoving || mStandAnchor == null)
+            return;
+
+        // 들고 있는 가구가 놓을 수 없는 곳(커서를 따라 다른 층·영역 밖)에 있는 동안은 따라가지 않는다.
+        // 놓을 수 있는 칸에 맞춰지면 다시 따라가고, 취소하면 원래 자리로 돌아간 가구를 따라 돌아온다.
+        if (IsOnHeldFurniture(mStandAnchor, out bool isValidSpot) && !isValidSpot)
+            return;
+
+        var target = mStandAnchor.position + mStandAnchorOffset;
+        target.z = transform.position.z;
+        if (transform.position != target)
+            transform.position = target;
     }
 
     // entrance: 로비 1층(나타나는 층), spawnPoint: 1층 출입구, targetGroup: 쇼핑할 매장층(1층일 수도 있음).
@@ -126,6 +151,7 @@ public partial class CharNpc : CharBase
         mArriveAction = onArrive;
         mLostAction = onLost;
         mHasPointTarget = false;
+        ClearAnchors();
         mIsMoving = true;
         mBlockedSeconds = 0f;
         PlayAnimation(CharAnimName.WALK);
@@ -133,7 +159,8 @@ public partial class CharNpc : CharBase
     }
 
     // 웨이포인트가 아닌 지점까지 곧장 걸어간다(장애물 회피는 웨이포인트 이동과 같다). 도착하면 onArrive.
-    private void MoveToPoint(Vector3 point, Action onArrive)
+    // anchor: 그 지점이 딸린 시설(결제 웨이포인트·키오스크). 주면 시설이 옮겨져도 같은 상대 위치로 가고, 도착 뒤에도 따라간다.
+    private void MoveToPoint(Vector3 point, Action onArrive, Transform anchor = null)
     {
         StopWait();
 
@@ -143,6 +170,12 @@ public partial class CharNpc : CharBase
         mArriveAction = onArrive;
         mLostAction = null;
         mPointTarget = new Vector3(point.x, point.y, transform.position.z);
+        ClearAnchors();
+        if (anchor != null)
+        {
+            mPointAnchor = anchor;
+            mPointAnchorOffset = point - anchor.position;
+        }
         mHasPointTarget = true;
         mIsMoving = true;
         mBlockedSeconds = 0f;
@@ -151,12 +184,25 @@ public partial class CharNpc : CharBase
 
     private void MoveTowardsPoint()
     {
+        // 목표 시설을 들고 있는 동안에는 커서를 쫓지 않고 내려놓을 때까지 기다린다.
+        if (IsOnHeldFurniture(mPointAnchor, out _))
+            return;
+
+        if (mPointAnchor != null)
+        {
+            var anchored = mPointAnchor.position + mPointAnchorOffset;
+            mPointTarget = new Vector3(anchored.x, anchored.y, transform.position.z);
+        }
+
         Vector3 toTarget = mPointTarget - transform.position;
         if (toTarget.magnitude <= mArrivalThreshold)
         {
             transform.position = mPointTarget;
             mHasPointTarget = false;
             mIsMoving = false;
+            if (mPointAnchor != null)
+                SetStandAnchor(mPointAnchor, mPointAnchorOffset);
+            mPointAnchor = null;
 
             var action = mArriveAction;
             mArriveAction = null;
@@ -182,6 +228,11 @@ public partial class CharNpc : CharBase
         }
 
         Transform target = mSubPath[mSubPathIndex].transform;
+
+        // 가는 길(목표·경유) 웨이포인트가 들고 있는 가구에 딸려 있으면 커서를 쫓지 않고 내려놓을 때까지 기다린다.
+        if (IsOnHeldFurniture(target, out _))
+            return;
+
         Vector3 desiredDirection = (target.position - transform.position).normalized;
         float distanceToTarget = Vector3.Distance(transform.position, target.position);
 
@@ -224,6 +275,7 @@ public partial class CharNpc : CharBase
     private void OnArrived(Waypoint arrived)
     {
         mCurrentWaypoint = arrived;
+        SetStandAnchor(arrived != null ? arrived.transform : null, Vector3.zero);
         mSubPath = null;
         mIsMoving = false;
         mLostAction = null;
@@ -308,9 +360,38 @@ public partial class CharNpc : CharBase
         mLostAction = null;
         mHasPointTarget = false;
         mIsMoving = false;
+        ClearAnchors();
 
         if (point != null)
+        {
             transform.position = point.transform.position;
+            SetStandAnchor(point.transform, Vector3.zero);
+        }
+    }
+
+    // anchor가 지금 배치 모드에서 들고 있는 가구(커서를 따라다님)에 딸려 있는지. isValidSpot = 그 가구가 놓을 수 있는 칸에 맞춰져 있는지.
+    private static bool IsOnHeldFurniture(Transform anchor, out bool isValidSpot)
+    {
+        isValidSpot = false;
+        var placement = GameInstance.Model != null ? GameInstance.Model.Placement : null;
+        var held = placement != null ? placement.HoldingPlaceable : null;
+        if (held == null || anchor == null || !anchor.IsChildOf(held.transform))
+            return false;
+
+        isValidSpot = placement.IsValidPosition.Value;
+        return true;
+    }
+
+    private void SetStandAnchor(Transform anchor, Vector3 offset)
+    {
+        mStandAnchor = anchor;
+        mStandAnchorOffset = offset;
+    }
+
+    private void ClearAnchors()
+    {
+        mStandAnchor = null;
+        mPointAnchor = null;
     }
 
     #endregion
@@ -324,6 +405,7 @@ public partial class CharNpc : CharBase
         mIsMoving = false;
         mSubPath = null;
         mHasPointTarget = false;
+        ClearAnchors();
         mArriveAction = null;
         mLostAction = null;
 

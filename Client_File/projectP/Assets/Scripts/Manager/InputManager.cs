@@ -4,7 +4,13 @@ using UnityEngine.InputSystem;
 
 public class InputManager : MonoBehaviour, IManager
 {
+    // 누른 곳에서 이만큼(화면 픽셀) 넘게 끌었다 떼면 클릭이 아니라 드래그(로비 카메라 이동)로 본다.
+    private const float CLICK_MAX_MOVE_PIXELS = 8f;
+
     private int mInteractableLayerMask;
+    // 월드 클릭은 뗄 때 처리한다(누른 채 끌면 카메라 이동). 누른 위치와, UI가 아닌 곳을 눌렀는지.
+    private bool mHasWorldPress;
+    private Vector2 mPressScreenPos;
 
     public void Init()
     {
@@ -18,14 +24,32 @@ public class InputManager : MonoBehaviour, IManager
     {
         if(Camera.main == null) return;
 
-        if (Pointer.current == null || !Pointer.current.press.wasPressedThisFrame) return;
+        var pointer = Pointer.current;
+        if (pointer == null) return;
 
-        Vector2 screenPos = Pointer.current.position.ReadValue();
-        Vector2 worldPos = Camera.main.ScreenToWorldPoint(screenPos);
+        Vector2 screenPos = pointer.position.ReadValue();
 
         // UI(HUD 버튼·팝업)를 누른 탭이 뒤의 월드 오브젝트(손님·진열대)까지 누르지 않게 한다.
-        // Physics2D.OverlapPoint는 UI를 감지하지 못하므로 여기서 먼저 걸러야 한다.
+        // Physics2D.OverlapPoint는 UI를 감지하지 못하므로 누를 때 먼저 걸러야 한다.
+        if (pointer.press.wasPressedThisFrame)
+        {
+            mHasWorldPress = EventSystem.current == null || !EventSystem.current.IsPointerOverGameObject();
+            mPressScreenPos = screenPos;
+            // 한 프레임 안에 눌렀다 뗀 빠른 클릭은 아래에서 바로 처리한다.
+            if (!pointer.press.wasReleasedThisFrame)
+                return;
+        }
+
+        if (!pointer.press.wasReleasedThisFrame || !mHasWorldPress) return;
+        mHasWorldPress = false;
+
+        // 끌었다 뗀 것(카메라 드래그 이동)은 클릭이 아니다.
+        if ((screenPos - mPressScreenPos).sqrMagnitude > CLICK_MAX_MOVE_PIXELS * CLICK_MAX_MOVE_PIXELS) return;
+
+        // 누른 사이 팝업이 열렸으면(다른 입력) 무시한다.
         if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject()) return;
+
+        Vector2 worldPos = Camera.main.ScreenToWorldPoint(screenPos);
 
         var col = Physics2D.OverlapPoint(worldPos, mInteractableLayerMask);
         if (col is BoxCollider2D boxCollider2D)
@@ -35,7 +59,10 @@ public class InputManager : MonoBehaviour, IManager
 
             if (npc != null)
             {
-                if (!GameInstance.Model.Placement.IsEditMode.Value)
+                // 영업 중에도 배치 모드를 켤 수 있으므로, 배치 모드여도 가구를 들고 있지 않고 철거 모드가 아니면 손님 클릭을 받는다.
+                var placement = GameInstance.Model.Placement;
+                bool isBusyEditing = placement.IsEditMode.Value && (placement.IsPlacing.Value || placement.IsDemolishMode.Value);
+                if (!isBusyEditing)
                     npc.OnClicked();
                 return;
             }
@@ -50,7 +77,13 @@ public class InputManager : MonoBehaviour, IManager
 
                 GameInstance.UI.Open<UIPopupDessertSelect, UIPopupDessertSelect.Param>(eUIType.PopupDessertSelect,
                     new UIPopupDessertSelect.Param() { dessertStand = dessertStand });
+                return;
             }
+
+            // 오븐: 누르면 오븐 제작 화면. 배치 모드에서는 진열대와 같은 이유로 건너뛴다(같은 콜라이더로 가구를 집음).
+            var oven = boxCollider2D.GetComponentInParent<Intaraction_Oven>();
+            if (oven != null && !GameInstance.Model.Placement.IsEditMode.Value)
+                oven.OpenProduction();
         }
     }
 

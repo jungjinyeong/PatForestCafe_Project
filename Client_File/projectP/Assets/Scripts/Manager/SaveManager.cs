@@ -164,6 +164,7 @@ public class SaveManager : MonoBehaviour
         data.UnlockedFloors.AddRange(GameInstance.Model.Floor.UnlockedFloors);
         data.AppliedPresetFloors.AddRange(GameInstance.Model.Placement.GetAppliedPresetFloors());
         data.FloorLayoutVersion = FLOOR_LAYOUT_VERSION;
+        data.FurnitureScaleVersion = FURNITURE_SCALE_VERSION;
 
         foreach (var staff in GameInstance.Model.Staff.HiredStaff)
             data.HiredStaffTids.Add(staff.Tid);
@@ -197,6 +198,7 @@ public class SaveManager : MonoBehaviour
         mPendingDessertSaveEntries = data.Desserts;
 
         MigrateFloorLayout(data);
+        MigrateFurnitureScale(data);
 
         // 바닥타일이 칸 단위 저장(FloorTiles)으로 바뀌기 전의 바닥 배치와, 표에서 빠진 가구(합쳐진 바닥 조각 등)는 복원하지 않는다.
         int droppedPlacements = 0;
@@ -291,6 +293,23 @@ public class SaveManager : MonoBehaviour
 
         data.FloorLayoutVersion = FLOOR_LAYOUT_VERSION;
         Logger.Log($"[SaveManager] 구 층 구성 세이브를 변환했습니다(층 ID +1, 열린 층 {data.UnlockedFloors.Count}개).");
+    }
+
+    // 가구 크기 체계 버전(SaveData.FurnitureScaleVersion). 1 = 가구 그림 PPU 32·칸 2배.
+    private const int FURNITURE_SCALE_VERSION = 1;
+
+    // 구 세이브의 가구 배치는 칸 크기가 절반이던 때의 자리라 그대로 깔면 겹친다 — 배치 기록만 버리고(보유 수는 그대로라 보관 중으로 돌아감)
+    // 로비 진입 시 열린 층에 기본 배치를 다시 깔게 한다(UIRootLobby.ApplyFloorPresets). 칠한 바닥타일은 칸 크기가 그대로라 남긴다.
+    private static void MigrateFurnitureScale(SaveData data)
+    {
+        if (data.FurnitureScaleVersion >= FURNITURE_SCALE_VERSION)
+            return;
+
+        int dropped = data.PlacedFurniture.Count;
+        data.PlacedFurniture.Clear();
+        data.FurnitureScaleVersion = FURNITURE_SCALE_VERSION;
+        GameInstance.Model.Placement.NeedsLayoutRebuild = true;
+        Logger.Log($"[SaveManager] 가구 크기 체계가 바뀐 구 세이브라 배치 {dropped}건을 보관함으로 돌리고 기본 배치를 다시 깝니다.");
     }
 
     /// <summary>

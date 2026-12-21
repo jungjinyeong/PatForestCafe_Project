@@ -3,12 +3,13 @@ using UniRx;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Controls;
 using UnityEngine.Rendering.Universal;
 using TMPro;
 using Extension;
 
 // 로비 카메라(매장 B3~1F + 테라스 T1~T3). 층 이동(MoveToFloor — 로비 층 이동 목록 UILobbyFloorList가 부른다), 마우스 휠 줌,
-// A/D·←/→ 좌우 이동, W/S·↑/↓ 위아래 이동을 담당한다. 이동은 그 층 배치 영역(WaypointGroup.ZoneAreas) 끝까지만 되고, 층을 바꾸면 가운데로 돌아간다.
+// A/D·←/→ 좌우 이동, W/S·↑/↓ 위아래 이동, 마우스 드래그 이동(가운데 버튼은 항상, 왼쪽 버튼은 배치 모드가 아닐 때)을 담당한다. 이동은 그 층 배치 영역(WaypointGroup.ZoneAreas) 끝까지만 되고, 층을 바꾸면 가운데로 돌아간다.
 // 액자 안쪽 중 아래 UI(배치 트레이)에 가린 부분은 보이지 않는 것으로 친다 — 그래서 트레이를 펼친 동안은 가린 줄만큼 더 내려갈 수 있다.
 // 액자(LobbyViewFrame)가 있으면 월드 중심이 액자 안쪽 가운데에 보이도록 카메라를 옮긴다(줌/해상도가 바뀌어도 매 프레임 맞춘다).
 // 층 이동 목표 Y좌표는 GameInstance.WayPoint에 등록된 WaypointGroup(Order=층 ID, Floor.csv Tid)의 위치를 그대로 사용한다.
@@ -36,6 +37,8 @@ public class LobbyFloorCameraController : MonoBehaviour
     [SerializeField] private float mPanSpeed = 0.6f;
     [Tooltip("배치 영역 바깥으로 더 볼 수 있는 여유(월드 단위). 좌우 양끝, 위아래는 트레이에 가린 아래쪽에만 준다.")]
     [SerializeField] private float mPanMargin = 1f;
+    [Tooltip("마우스 드래그 이동을 시작하는 최소 거리(화면 픽셀). 이보다 덜 움직이면 클릭으로 본다.")]
+    [SerializeField] private float mDragThresholdPixels = 8f;
 
     private PixelPerfectCamera mPixelPerfect;
     private float mBaseOrthographicSize;
@@ -47,6 +50,12 @@ public class LobbyFloorCameraController : MonoBehaviour
     private float mFloorY;
     private float mPanX;
     private float mPanY;
+
+    // 마우스 드래그 이동. 누른 버튼을 놓을 때까지 그 버튼만 본다.
+    private ButtonControl mDragButton;
+    private Vector2 mDragLastPos;
+    private Vector2 mDragPressPos;
+    private bool mIsDragging;
 
     // 보고 있는 층의 배치 영역 끝(월드 좌표). 영역이 없으면 이동을 막는다.
     private bool mHasFloorBounds;
@@ -91,7 +100,11 @@ public class LobbyFloorCameraController : MonoBehaviour
         SubscribeZoomInput();
 
         Observable.EveryUpdate()
-            .Subscribe(_ => TickPan())
+            .Subscribe(_ =>
+            {
+                TickPan();
+                TickDragPan();
+            })
             .AddTo(this);
 
         // PixelPerfectCamera가 렌더 직전에 orthographicSize를 정하므로, 보정은 매 프레임 끝에 다시 계산한다(값이 같으면 위치를 건드리지 않는다).
@@ -170,6 +183,61 @@ public class LobbyFloorCameraController : MonoBehaviour
         float speed = mPanSpeed * mCamera.orthographicSize * 2f * mCamera.aspect * Time.unscaledDeltaTime;
         mPanX += dir.x * speed;
         mPanY += dir.y * speed;
+    }
+
+    // 마우스로 화면을 잡아 끌면 그만큼 반대로 카메라가 움직인다(잡은 바닥이 커서를 따라온다).
+    // 가운데 버튼은 언제나, 왼쪽 버튼은 배치 모드가 아닐 때만(배치 모드의 왼쪽 = 설치, 오른쪽 = 취소).
+    // UI 위에서 누른 경우는 시작하지 않는다. 임계 거리 전까지는 움직이지 않아 손님 클릭 등과 섞이지 않는다.
+    private void TickDragPan()
+    {
+        var mouse = Mouse.current;
+        if (mouse == null || mCamera == null)
+            return;
+
+        if (mDragButton == null)
+        {
+            ButtonControl pressed = null;
+            if (mouse.middleButton.wasPressedThisFrame)
+                pressed = mouse.middleButton;
+            else if (mouse.leftButton.wasPressedThisFrame && !GameInstance.Model.Placement.IsEditMode.Value)
+                pressed = mouse.leftButton;
+
+            if (pressed == null || !mCamera.enabled || !CanPan())
+                return;
+            if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
+                return;
+
+            mDragButton = pressed;
+            mDragPressPos = mouse.position.ReadValue();
+            mDragLastPos = mDragPressPos;
+            mIsDragging = false;
+            return;
+        }
+
+        if (!mDragButton.isPressed || !CanPan())
+        {
+            mDragButton = null;
+            mIsDragging = false;
+            return;
+        }
+
+        var pos = mouse.position.ReadValue();
+        if (!mIsDragging)
+        {
+            if ((pos - mDragPressPos).sqrMagnitude < mDragThresholdPixels * mDragThresholdPixels)
+                return;
+            mIsDragging = true;
+        }
+
+        var delta = pos - mDragLastPos;
+        mDragLastPos = pos;
+        if (delta == Vector2.zero || !mCamera.orthographic || Screen.height <= 0)
+            return;
+
+        // 화면 1픽셀 = 월드 (세로 보이는 높이 / 화면 높이).
+        float worldPerPixel = mCamera.orthographicSize * 2f / Screen.height;
+        mPanX -= delta.x * worldPerPixel;
+        mPanY -= delta.y * worldPerPixel;
     }
 
     // 팝업이 떠 있거나 로비 화면이 아닐 때(가공섬 등)는 움직이지 않는다. 가구를 들고 있을 때의 확정/취소 팝업은 예외.

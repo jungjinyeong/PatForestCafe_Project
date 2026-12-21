@@ -173,12 +173,9 @@ public partial class PlacementModel
         SetEditMode(!mIsEditMode.Value);
     }
 
-    // 켜기는 영업 정산 후 ~ 영업 시작 전(BusinessModel.CanEditLayout)에만 된다. 끄기는 언제나 된다.
+    // 영업 중에도 켜고 끌 수 있다(가구를 쓰던 손님은 CharNpc 앵커로 가구를 따라 움직인다).
     public void SetEditMode(bool isEdit)
     {
-        if (isEdit && !GameInstance.Model.Business.CanEditLayout)
-            return;
-
         // 배치 모드를 끄는데 드래그 중이었다면 원래 위치로 되돌리고 정리한다.
         if (!isEdit && mIsPlacing.Value)
             Cancel();
@@ -354,7 +351,7 @@ public partial class PlacementModel
 
     #region Floor Role
 
-    // 매장층에만 놓는 가구: 빵 테이블(진열)·계산대·키오스크. 테라스층에는 배치할 수 없다.
+    // 매장층에만 놓는 가구: 빵 테이블(진열)·계산대·키오스크·오븐. 테라스층에는 배치할 수 없다.
     public static bool IsStoreOnlyFurniture(int tid)
     {
         var row = GameInstance.Table.Get<CTable.FurnitureRow>(tid);
@@ -362,7 +359,8 @@ public partial class PlacementModel
             return false;
 
         var type = row.FurnitureType;
-        return type == CTable.eFurnitureType.DessertTable || type == CTable.eFurnitureType.Counter || type == CTable.eFurnitureType.Kiosk;
+        return type == CTable.eFurnitureType.DessertTable || type == CTable.eFurnitureType.Counter || type == CTable.eFurnitureType.Kiosk
+            || type == CTable.eFurnitureType.Oven;
     }
 
     // 테라스층에만 놓는 가구: 좌석(의자)·휴식 테이블·수입 가구(자판기·포장마차). 매장층에는 배치할 수 없다.
@@ -377,7 +375,7 @@ public partial class PlacementModel
             || type == CTable.eFurnitureType.VendingMachine || type == CTable.eFurnitureType.FoodStall;
     }
 
-    // 층 필수 시설: 계산대·키오스크·통합 계단실·출입구. 층마다 기본 제공되고 옮기기만 된다(철거·회수·상점 없음).
+    // 층 필수 시설: 계산대·키오스크·통합 계단실·출입구·오븐. 층마다 기본 제공되고 옮기기만 된다(철거·회수·상점 없음).
     public static bool IsFacilityFurniture(int tid, bool isSub)
     {
         if (isSub)
@@ -390,12 +388,13 @@ public partial class PlacementModel
     private static bool IsFacilityType(CTable.eFurnitureType type)
     {
         return type == CTable.eFurnitureType.Counter || type == CTable.eFurnitureType.Kiosk
-            || type == CTable.eFurnitureType.Stairwell || type == CTable.eFurnitureType.Door;
+            || type == CTable.eFurnitureType.Stairwell || type == CTable.eFurnitureType.Door || type == CTable.eFurnitureType.Oven;
     }
 
-    // 층 종류별 필수 시설. 매장 = 계산대·키오스크·통합 계단실·출입구, 테라스 = 통합 계단실·출입구(퇴장·층 이동만).
+    // 층 종류별 필수 시설. 매장 = 계산대·키오스크·통합 계단실·출입구·오븐, 테라스 = 통합 계단실·출입구(퇴장·층 이동만).
     private static readonly CTable.eFurnitureType[] STORE_FACILITY_TYPES =
-        { CTable.eFurnitureType.Counter, CTable.eFurnitureType.Kiosk, CTable.eFurnitureType.Stairwell, CTable.eFurnitureType.Door };
+        { CTable.eFurnitureType.Counter, CTable.eFurnitureType.Kiosk, CTable.eFurnitureType.Stairwell, CTable.eFurnitureType.Door,
+          CTable.eFurnitureType.Oven };
     private static readonly CTable.eFurnitureType[] TERRACE_FACILITY_TYPES =
         { CTable.eFurnitureType.Stairwell, CTable.eFurnitureType.Door };
 
@@ -909,8 +908,7 @@ public partial class PlacementModel
     // 배치 화면 트레이 — 보관 중인 그 색 가구(또는 이미 산 바닥타일·벽지)를 꺼내 들고 있기로 전환한다. 가구 구매는 하지 않는다.
     public bool TryPlaceStored(UIScrollFurnitureData data)
     {
-        // 가구 배치는 영업 정산 후 ~ 영업 시작 전에만 할 수 있다.
-        if (data == null || !GameInstance.Model.Business.CanEditLayout)
+        if (data == null)
             return false;
 
         bool isUnlimited = IsUnlimitedFurniture(data.Tid, data.IsSub);
@@ -1098,18 +1096,33 @@ public partial class PlacementModel
         ApplyFloorPreset(preset, floor, grant: true, allAreas);
     }
 
+    // 구 세이브 재배치(NeedsLayoutRebuild): 배치 기록은 이미 비어 있으므로, 이미 깐 층이면 기본 배치를 보관 재고로 다시 깐다.
+    // 고정 가구는 보유 수와 무관해서 그대로 놓고, 무료 지급은 하지 않는다(처음 깔 때 이미 지급했다). 아직 안 깐 층은 첫 배치(지급 포함)를 그대로 한다.
+    public void RebuildPresetLayout(int floor)
+    {
+        if (!mAppliedPresetFloors.Contains(floor))
+        {
+            ApplyPresetIfFirstTime(floor);
+            return;
+        }
+
+        ApplyFloorPreset(floor, grant: false, placeFixed: true);
+    }
+
     // 층 기본 배치(FloorPresetData)를 그 층에 놓는다. 이미 놓인 가구와 겹치거나 놓을 수 없는 항목은 건너뛰고 경고를 남긴다.
     // grant=true면 고정이 아닌 가구를 보유 +1로 무료 지급하고(무제한 설치 가구는 보유 1로), false면(리셋) 보관 재고가 있는 것만 놓는다.
     // 고정 가구는 보유 수와 무관해서 grant일 때만 놓는다(리셋에서는 이미 남아 있다).
+    // placeFixed(기본 = grant)면 고정 가구도 놓는다 — 배치 기록을 통째로 버린 구 세이브 재배치(grant=false, placeFixed=true)용.
     // 반환값 = 놓은 가구 수 + 칠한 바닥 칸 수. 기본 배치가 없는 층이면 0.
-    public int ApplyFloorPreset(int floor, bool grant, TilePlacementArea[] allAreas = null, bool notify = true)
+    public int ApplyFloorPreset(int floor, bool grant, TilePlacementArea[] allAreas = null, bool notify = true, bool? placeFixed = null)
     {
         var preset = LoadFloorPreset(floor);
-        return preset != null ? ApplyFloorPreset(preset, floor, grant, allAreas, notify) : 0;
+        return preset != null ? ApplyFloorPreset(preset, floor, grant, allAreas, notify, placeFixed) : 0;
     }
 
     // 에셋을 직접 넘기는 버전(층 기본 배치 제작 창에서 Addressables 등록 전 에셋도 불러올 수 있게).
-    public int ApplyFloorPreset(FloorPresetData preset, int floor, bool grant, TilePlacementArea[] allAreas = null, bool notify = true)
+    public int ApplyFloorPreset(FloorPresetData preset, int floor, bool grant, TilePlacementArea[] allAreas = null, bool notify = true,
+        bool? placeFixed = null)
     {
         if (preset == null)
             return 0;
@@ -1129,7 +1142,7 @@ public partial class PlacementModel
         area.IsFreePlacement = true;
         try
         {
-            applied = ApplyPresetFurniture(preset, floor, grant, area, allAreas);
+            applied = ApplyPresetFurniture(preset, floor, grant, placeFixed ?? grant, area, allAreas);
         }
         finally
         {
@@ -1147,7 +1160,8 @@ public partial class PlacementModel
     }
 
     // 기본 배치의 가구 항목을 놓는다(ApplyFloorPreset 전용). 반환값 = 놓은 가구 수.
-    private int ApplyPresetFurniture(FloorPresetData preset, int floor, bool grant, TilePlacementArea area, TilePlacementArea[] allAreas)
+    private int ApplyPresetFurniture(FloorPresetData preset, int floor, bool grant, bool placeFixed, TilePlacementArea area,
+        TilePlacementArea[] allAreas)
     {
         int applied = 0;
 
@@ -1167,7 +1181,7 @@ public partial class PlacementModel
                 continue;
             }
 
-            if (entry.Fixed && !grant)
+            if (entry.Fixed && !placeFixed)
                 continue;
 
             bool isUnlimited = IsUnlimitedFurniture(entry.Tid, entry.IsSub);
@@ -1262,7 +1276,7 @@ public partial class PlacementModel
         return painted;
     }
 
-    // 그 층에 빠진 필수 시설 종류(매장 = 계산대·키오스크·통합 계단실·출입구, 테라스 = 통합 계단실·출입구). 다 있으면 빈 목록.
+    // 그 층에 빠진 필수 시설 종류(매장 = 계산대·키오스크·통합 계단실·출입구·오븐, 테라스 = 통합 계단실·출입구). 다 있으면 빈 목록.
     // 가구 테스트 창의 '층 기본 배치'가 빠진 시설 경고를 띄울 때도 쓴다.
     public List<CTable.eFurnitureType> GetMissingRequiredFacilities(int floor, bool isTerrace)
     {
@@ -1287,12 +1301,13 @@ public partial class PlacementModel
             case CTable.eFurnitureType.Counter: return "계산대";
             case CTable.eFurnitureType.Kiosk: return "키오스크";
             case CTable.eFurnitureType.Stairwell: return "통합 계단실";
+            case CTable.eFurnitureType.Oven: return "오븐";
             case CTable.eFurnitureType.Door: return "출입구";
             default: return type.ToString();
         }
     }
 
-    // 층 필수 시설(계산대·키오스크·통합 계단실·출입구)이 그 층에 없으면 놓는다. 기존 세이브·이미 기본 배치를 깐 층·리셋 후에도 손님 동선이 끊기지 않게 한다.
+    // 층 필수 시설(계산대·키오스크·통합 계단실·출입구·오븐)이 그 층에 없으면 놓는다. 기존 세이브·이미 기본 배치를 깐 층·리셋 후에도 손님 동선이 끊기지 않게 한다.
     // 자리는 층 기본 배치(FP_{floor})에 있는 같은 종류 시설의 칸을 먼저 쓰고, 막혀 있으면 그 칸에서 가까운 빈 칸을 찾는다.
     // 보관 재고가 있으면 그것을 쓰고 없으면 보유 +1로 지급한다. 반환값 = 놓은 시설 수.
     public int EnsureRequiredFacilities(int floor, TilePlacementArea[] allAreas = null, bool notify = true)
@@ -1789,7 +1804,7 @@ public partial class PlacementModel
         if (target == null || target.IsFixed)
             return false;
 
-        // 층 필수 시설(계산대·키오스크·계단실·출입구)은 옮기기만 된다. 들고 있던 시설은 위 Cancel로 원위치에 돌아가 있다.
+        // 층 필수 시설(계산대·키오스크·계단실·출입구·오븐)은 옮기기만 된다. 들고 있던 시설은 위 Cancel로 원위치에 돌아가 있다.
         if (IsFacilityFurniture(target.FurnitureTid, target.IsSubFurniture))
             return false;
 

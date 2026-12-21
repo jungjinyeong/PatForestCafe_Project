@@ -48,9 +48,9 @@ public class UITopbarInfo : UIHUDBase
                 OnOk = () => GameInstance.Model.Business.RequestClose(),
             });
         }
-        else if (business.CanEditLayout)
+        else if (business.IsOffHours)
         {
-            // 영업 종료(정산 후)·영업 준비. 배치 중이던 가구는 취소되고 배치 모드가 닫힌다(GameModeLobby).
+            // 영업 종료(정산 후)·영업 준비.
             GameInstance.UI.Open<UIPopupConfirm, UIPopupConfirm.Param>(eUIType.PopupConfirm, new UIPopupConfirm.Param
             {
                 Title = Localize.Get("Lobby_OpenConfirmTitle"),

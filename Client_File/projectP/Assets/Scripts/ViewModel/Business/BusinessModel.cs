@@ -24,7 +24,7 @@ public class BusinessStats
 // 하루 영업 상태 + 일차 + 오늘 통계(정산 팝업용).
 // 하루 길이·개점/마감 시각·마감 대기 제한은 GameTime.csv(CTable.GameTimeRow, Tid 1)에서 읽는다.
 // 영업 종료(Closed)·영업 준비(Preparing)는 세이브한다 — 정산만 보고 종료해도 재실행 시 같은 날을 다시 영업하지 않는다.
-// 가구 배치는 영업 정산 후 ~ 영업 시작 전(Closed/Preparing)에만 할 수 있다(CanEditLayout).
+// 가구 배치는 영업 상태와 상관없이 언제나 할 수 있다(2026-12 — 영업 중 배치 허용, 이용 중인 손님은 가구를 따라 이동).
 // 마감 중(Closing)도 세이브한다 — 재실행하면 마감 중으로 복원돼 곧바로 마감·정산으로 이어진다(영업 중으로 되돌리면 자동 마감이 다시 걸리지 않음).
 public partial class BusinessModel : IModelBase
 {
@@ -48,8 +48,8 @@ public partial class BusinessModel : IModelBase
     public IReadOnlyReactiveProperty<eBusinessState> State => mState;
     private readonly ReactiveProperty<eBusinessState> mState = new ReactiveProperty<eBusinessState>(eBusinessState.Preparing);
 
-    // 가구 배치를 할 수 있는지 — 영업 정산 후(Closed) ~ 영업 시작 전(Preparing).
-    public bool CanEditLayout => mState.Value == eBusinessState.Closed || mState.Value == eBusinessState.Preparing;
+    // 영업 외 시간인지 — 영업 정산 후(Closed) ~ 영업 시작 전(Preparing). 탑바 [영업 시작] 버튼·언어 변경 가능 여부에 쓴다.
+    public bool IsOffHours => mState.Value == eBusinessState.Closed || mState.Value == eBusinessState.Preparing;
 
     public IReadOnlyReactiveProperty<int> Day => mDay;
     private readonly ReactiveProperty<int> mDay = new ReactiveProperty<int>(1);

@@ -114,6 +114,9 @@ public partial class PlacementModel : IModelBase
     // 층 기본 배치(FloorPresetData)를 이미 깐 층. 첫 실행/해금 때 한 번만 깔도록 세이브에 함께 저장한다.
     private readonly HashSet<int> mAppliedPresetFloors = new();
 
+    // 가구 크기 체계가 바뀐 구 세이브(SaveManager가 배치 기록을 버림)면 true — 로비 진입 시 열린 층에 기본 배치를 다시 깐다(보유 수는 그대로).
+    public bool NeedsLayoutRebuild { get; set; }
+
     // 들고 있기(IsPlacing)를 거치지 않고 배치가 바뀌었을 때(철거/리셋) 발행. 손님 동선 재수집(WaypointGroup)용.
     public System.IObservable<Unit> PlacedLayoutChanged => mPlacedLayoutChanged;
     private readonly Subject<Unit> mPlacedLayoutChanged = new Subject<Unit>();
@@ -158,6 +161,7 @@ public partial class PlacementModel : IModelBase
         mFloorTiles.Clear();
         mOwnedFurniture.Clear();
         mAppliedPresetFloors.Clear();
+        NeedsLayoutRebuild = false;
         mDicVisual.Clear();
     }
 }

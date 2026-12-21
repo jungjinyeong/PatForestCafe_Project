@@ -132,7 +132,7 @@ public class UILobbySidePanel : MonoBehaviour
         }
     }
 
-    // 가구 배치는 영업 정산 후 ~ 영업 시작 전에만 켤 수 있다. 영업 중에 누르면 안내만 한다.
+    // 가구 배치는 영업 중에도 켤 수 있다.
     // 이미 가구 배치 화면이면 다시 눌러 끝낸다(OnEditModeChanged가 직전 탭으로 돌려 준다).
     private void OnClickPlacement()
     {
@@ -143,12 +143,6 @@ public class UILobbySidePanel : MonoBehaviour
                 placement.SetEditMode(false);
             else
                 ShowContent(eSideTab.Placement);
-            return;
-        }
-
-        if (!GameInstance.Model.Business.CanEditLayout)
-        {
-            GameInstance.Model.Notice.Push(eNoticeType.Business, Localize.Get("Lobby_NoticeNoPlacementOpen"));
             return;
         }
 

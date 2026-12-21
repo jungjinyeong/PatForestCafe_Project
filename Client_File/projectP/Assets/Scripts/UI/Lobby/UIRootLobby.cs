@@ -69,6 +69,14 @@ public class UIRootLobby : UIWndBase
         var placement = GameInstance.Model.Placement;
         var floor = GameInstance.Model.Floor;
 
+        // 가구 크기 체계가 바뀐 구 세이브는 배치 기록이 비워져 왔으므로, 열린 층마다 기본 배치를 보관 재고로 다시 깐다(1회).
+        if (placement.NeedsLayoutRebuild)
+        {
+            foreach (int unlocked in System.Linq.Enumerable.ToList(floor.UnlockedFloors))
+                placement.RebuildPresetLayout(unlocked);
+            placement.NeedsLayoutRebuild = false;
+        }
+
         foreach (int unlocked in System.Linq.Enumerable.ToList(floor.UnlockedFloors))
             ApplyFloorDefaults(unlocked);
 

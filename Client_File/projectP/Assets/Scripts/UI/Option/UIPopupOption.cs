@@ -66,7 +66,7 @@ public class UIPopupOption : UIWndBase, IUIParam<Param>
     }
 
     // 재시작하면 하루 중 시계·마감 중 상태가 저장되지 않아 영업이 꼬이므로, 가구 배치와 같이 영업 준비 중·영업 종료일 때만 바꾼다.
-    private static bool CanChangeLanguage => GameInstance.Model.Business.CanEditLayout;
+    private static bool CanChangeLanguage => GameInstance.Model.Business.IsOffHours;
 
     private void OnChangeBgmVolume(float value)
     {

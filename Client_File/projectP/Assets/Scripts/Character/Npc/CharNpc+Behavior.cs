@@ -280,7 +280,7 @@ public partial class CharNpc
             LobbyUI?.SetSweatIconActive(true);
             LobbyUI?.SetKioskBubbleActive(true);
             Wait(KIOSK_EVENT_SECONDS, () => EndKioskEvent(false));
-        });
+        }, kiosk.transform);
     }
 
     private void EndKioskEvent(bool isClicked)
@@ -475,7 +475,8 @@ public partial class CharNpc
             return;
         }
 
-        MoveToPoint(mPaymentLine.GetSlotPosition(slot), () => PlayAnimation(CharAnimName.IDLE));
+        MoveToPoint(mPaymentLine.GetSlotPosition(slot), () => PlayAnimation(CharAnimName.IDLE),
+            mPaymentFront != null ? mPaymentFront.transform : null);
     }
 
     // 시설 앞(0번 칸)에서 결제 게이지를 기다린다. 시설이 사라지는 등으로 SERVICE_TIMEOUT_SECONDS 안에 끝나지 않으면 결제를 포기한다.
@@ -521,7 +522,7 @@ public partial class CharNpc
         if (!mHasPointTarget && !mIsWaitingForLine)
         {
             mIsWaitingForLine = true;
-            MoveToPoint(line.GetOverflowPosition(), () => PlayAnimation(CharAnimName.IDLE));
+            MoveToPoint(line.GetOverflowPosition(), () => PlayAnimation(CharAnimName.IDLE), front.transform);
         }
 
         // MoveToPoint가 대기 타이머를 지우므로 이동을 시작한 뒤에 타이머를 건다.
