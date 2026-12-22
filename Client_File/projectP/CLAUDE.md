@@ -17,16 +17,22 @@ Assets/
 ├── Datas/Texture/                    # 텍스처 이미지
 ├── Datas/Characters/                 # 캐릭터 프리팹
 ├── Datas/Characters/Animations/      # 애니메이션 클립 및 컨트롤러
-├── Datas/FurnitureArt/               # 가구 아트 원본 (png, 타일 에셋, 타일 팔레트)
+├── Datas/Graphic/Furniture/FurnitureArt/     # 가구 아트 원본 (png, 타일 에셋, 타일 팔레트)
 │   ├── Tiles/                        # 바닥·벽 타일 및 타일 팔레트
 │   ├── Display/                      # 빵·상품 진열용 가구 = 매장용
-│   └── Dining/                       # 손님이 사용하는 테이블·의자 = 테라스용
-├── Datas/FurniturePrefabs/           # 배치용 가구 프리팹만 (FurnitureArt와 같은 하위 분류)
+│   ├── Dining/                       # 손님이 사용하는 테이블·의자 = 테라스용
+│   └── Counter/ Kiosk/ Exit/ Oven/ … # 그 밖의 분류 (필수 시설도 그림 분류 폴더에 둔다)
+├── Datas/Graphic/Furniture/FurniturePrefabs/ # 배치용 가구 프리팹만
 │                                     #  Addressables 그룹 FurniturePrefabs, 주소 FurniturePrefabs/{프리팹명}
 │                                     #  (FurnitureVisualData의 Prefab 참조로 연결)
-├── Datas/FurnitureVisual/            # 가구 아트 설정 SO(FurnitureVisualData: 프리팹·방향별 그림·회전 방식)
+├── Datas/Graphic/Furniture/FurnitureVisual/  # 가구 아트 설정 SO(FurnitureVisualData: 프리팹·방향별 그림·회전 방식)
 │                                     #  주소 FurnitureVisual/{에셋명}(생성/이름 변경 시 자동 등록)
 │                                     #  = Furniture.csv / SubFurniture.csv의 VisualPath
+│                                     # ★ 가구 폴더 규칙: 프리팹·아트 설정은 그 가구 그림이 있는 FurnitureArt 하위 폴더와
+│                                     #   같은 이름의 폴더에 둔다 (예: FurnitureArt/Oven/oven_v02.png →
+│                                     #   FurniturePrefabs/Oven/fac_oven.prefab, FurnitureVisual/Oven/FV_facility_oven.asset).
+│                                     #   역할별 폴더(예: 예전 Facility/)를 따로 만들지 않는다.
+│                                     #   폴더 이동은 주소(GUID 기준)에 영향 없음. 파일명 변경은 주소가 바뀌므로 CSV VisualPath도 함께 수정
 ├── Datas/Graphic/UI/Prefabs/{도메인}/ # UI 프리팹 (스크립트와 같은 도메인 폴더명)
 └── Localization/                     # 언어별 로컬라이징 파일 Localize_{ko,en,ja}.csv (Tools/Localization/로컬라이징 추출로 생성)
     └── Source/LocalizeCommon.csv     #  공용키 원문(Common_·Shop_ 등). 테이블 키는 CSV 타입 행 <string> 컬럼 → {파일명}/{컬럼}/{Tid}
