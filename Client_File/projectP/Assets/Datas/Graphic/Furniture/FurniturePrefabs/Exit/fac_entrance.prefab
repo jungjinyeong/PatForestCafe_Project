@@ -26,7 +26,7 @@ Transform:
   m_GameObject: {fileID: 2053721911976717541}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -1, y: -1.5, z: 0}
+  m_LocalPosition: {x: -0.5, y: -1, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -59,6 +59,7 @@ GameObject:
   - component: {fileID: 8488143104286244277}
   - component: {fileID: 3186896763532902867}
   - component: {fileID: 2040223796358289041}
+  - component: {fileID: 9030512503256788073}
   m_Layer: 7
   m_Name: fac_entrance
   m_TagString: Untagged
@@ -128,7 +129,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 10, y: 2}
+  m_Size: {x: 2, y: 1}
   m_EdgeRadius: 0
 --- !u!114 &2040223796358289041
 MonoBehaviour:
@@ -147,6 +148,20 @@ MonoBehaviour:
   mValidColor: {r: 1, g: 1, b: 1, a: 1}
   mInvalidColor: {r: 1, g: 0.4, b: 0.4, a: 0.6}
   mClearanceOffsets: []
+--- !u!114 &9030512503256788073
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2814146075885483473}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 414661268a2106c4bb477d89ad6ffe71, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FurnitureBusinessSprite
+  mOpenSprite: {fileID: 21300000, guid: 0b9a5e6652531fd438ac7602a731cfd2, type: 3}
+  mClosedSprite: {fileID: 21300000, guid: a0c69cbf617307e4c82aaa8da30feb07, type: 3}
 --- !u!1 &4647321893298218361
 GameObject:
   m_ObjectHideFlags: 0
@@ -173,7 +188,7 @@ Transform:
   m_GameObject: {fileID: 4647321893298218361}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 1, y: -1.5, z: 0}
+  m_LocalPosition: {x: 0.5, y: -1, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -221,7 +236,7 @@ Transform:
   m_GameObject: {fileID: 5329682844831903931}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: -1, z: 0}
+  m_LocalPosition: {x: 0, y: -0.5, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -276,7 +291,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 1
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 06349eede82bc1d49bc6717d4b23665d, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 0b9a5e6652531fd438ac7602a731cfd2, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0

@@ -51,6 +51,8 @@ namespace CTable
         VendingMachine, // 자판기 — 테라스 전용 수입 가구. 손님이 이용할 때마다 FurnitureRow.UseIncome 골드
         FoodStall, // 포장마차 — 테라스 전용 수입 가구. 손님이 이용할 때마다 FurnitureRow.UseIncome 골드
         Oven, // 오븐 — 매장층 필수 시설(층마다 1개 · 옮기기만 가능). 로비에서 누르면 오븐 제작 화면
+        Desk, // 책상 — 1F 필수 시설(옮기기만 가능). 로비에서 누르면 레시피 연구실
+        Mailbox, // 우편함 — 1F 필수 시설(옮기기만 가능). 배달 주문이 오면 알림,누르면 배달 화면
     }
 
     public enum eFurnitureCategory

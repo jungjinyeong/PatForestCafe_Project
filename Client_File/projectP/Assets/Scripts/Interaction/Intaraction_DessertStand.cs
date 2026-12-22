@@ -8,19 +8,18 @@ using Extension;
 [RequireComponent(typeof(BoxCollider2D))]
 public class Intaraction_DessertStand : MonoBehaviour
 {
-    // 진열된 빵을 mActiveDessertQueue 순번 기준으로 테이블 1칸 안에 격자 배치한다(러프 버전 — 픽업으로 앞쪽이 비면 뒤쪽이 당겨지진 않음).
-    // 빵 1개 폭이 약 0.5라 3열 × 0.25 간격이면 칸 폭(1)에 들어간다. 3줄을 넘으면 다시 첫 줄부터 위에 겹쳐 쌓는다.
-    private const float DessertSpawnSpacingX = 0.25f;
-    private const float DessertSpawnSpacingY = 0.15f;
-    private const int DessertSpawnPerRow = 3;
-    private const int DessertSpawnRows = 3;
-
+    // 진열된 빵을 mActiveDessertQueue 순번 기준으로 진열대 위(mRootTransform 중심)에 격자 배치한다(러프 버전 — 픽업으로 앞쪽이 비면 뒤쪽이 당겨지진 않음).
+    // 격자 크기는 진열대 그림 폭에 맞춰 프리팹에서 정한다(3칸 진열대 = 5열 × 0.5 간격). 줄 수를 넘으면 다시 첫 줄부터 위에 겹쳐 쌓는다.
     [Header("ID")]
     [SerializeField] private int mTableId;
 
     [Header("Dessert")]
     [SerializeField] private Transform mRootTransform;
     [SerializeField, FormerlySerializedAs("mBreadPrefab")] private GameObject mDessertPrefab;
+    [SerializeField] private float mSpawnSpacingX = 0.25f;
+    [SerializeField] private float mSpawnSpacingY = 0.15f;
+    [SerializeField, Min(1)] private int mSpawnPerRow = 3;
+    [SerializeField, Min(1)] private int mSpawnRows = 3;
 
     private readonly Queue<Intaraction_Dessert> mActiveDessertQueue = new Queue<Intaraction_Dessert>();
     private PlaceableObject mPlaceable;
@@ -223,9 +222,9 @@ public class Intaraction_DessertStand : MonoBehaviour
         if (GameInstance.Pool == null || mRootTransform == null) return;
 
         int index = mActiveDessertQueue.Count;
-        int col = index % DessertSpawnPerRow;
-        int row = index / DessertSpawnPerRow % DessertSpawnRows;
-        Vector3 offset = new Vector3((col - (DessertSpawnPerRow - 1) * 0.5f) * DessertSpawnSpacingX, (row - (DessertSpawnRows - 1) * 0.5f) * DessertSpawnSpacingY, 0f);
+        int col = index % mSpawnPerRow;
+        int row = index / mSpawnPerRow % mSpawnRows;
+        Vector3 offset = new Vector3((col - (mSpawnPerRow - 1) * 0.5f) * mSpawnSpacingX, (row - (mSpawnRows - 1) * 0.5f) * mSpawnSpacingY, 0f);
 
         var go = GameInstance.Pool.Spawn(Intaraction_Dessert.PoolName, mRootTransform.position + offset, Quaternion.identity);
         if (go == null) return;

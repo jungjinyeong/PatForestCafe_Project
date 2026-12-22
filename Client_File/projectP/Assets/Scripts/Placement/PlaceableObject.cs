@@ -52,6 +52,7 @@ public class PlaceableObject : MonoBehaviour
     // PlacementModel.mDicPlacedFurniture의 키. 최초 배치 확정 전까지는 -1(미발급).
     private int mPlacementId = -1;
     // 이 가구가 차지하는 (가로,세로) 셀 수. FurnitureRow/SubFurnitureRow의 Width/Height, 없으면 1x1.
+    private FurnitureBusinessSprite mBusinessSprite;
     private Vector2Int mFootprint = Vector2Int.one;
     // true면 sub가구(다른 가구 그룹 위에만 배치 가능), false면 일반(베이스) 가구.
     private bool mIsSubFurniture;
@@ -348,6 +349,10 @@ public class PlaceableObject : MonoBehaviour
         if (sprite == null && mVisual != null)
             sprite = mVisual.GetFront(mColorIndex);
 
+        // 영업 상태 그림(키오스크·출입구)이 있으면 그걸 우선한다.
+        if (mBusinessSprite != null && mBusinessSprite.CurrentSprite != null)
+            sprite = mBusinessSprite.CurrentSprite;
+
         mSpriteRenderer.sprite = sprite != null ? sprite : mBaseSprite;
         mSpriteRenderer.flipX = flipX;
     }
@@ -416,6 +421,7 @@ public class PlaceableObject : MonoBehaviour
     {
         mCollider = GetComponent<BoxCollider2D>();
         mDessertStand = TryGetComponent(out Intaraction_DessertStand dessertStand) ? dessertStand : null;
+        mBusinessSprite = TryGetComponent(out FurnitureBusinessSprite businessSprite) ? businessSprite : null;
         if (mCollider != null)
             mPlaceablesByCollider[mCollider] = this;
         CacheBaseLayout();

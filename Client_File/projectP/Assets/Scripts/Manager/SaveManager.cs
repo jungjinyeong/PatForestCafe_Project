@@ -304,7 +304,8 @@ public class SaveManager : MonoBehaviour
     }
 
     // 가구 크기 체계 버전(SaveData.FurnitureScaleVersion). 1 = 가구 그림 PPU 32·칸 2배.
-    private const int FURNITURE_SCALE_VERSION = 1;
+    // 2 = 새 도트 그림으로 시설·진열대·테이블 칸 크기 변경(2026-12-23, 계산대 4×2·키오스크 1×1·출입구 2×1·진열대 3×1·테이블 2×1 + 1F 책상·우편함).
+    private const int FURNITURE_SCALE_VERSION = 2;
 
     // 구 세이브의 가구 배치는 칸 크기가 절반이던 때의 자리라 그대로 깔면 겹친다 — 배치 기록만 버리고(보유 수는 그대로라 보관 중으로 돌아감)
     // 로비 진입 시 열린 층에 기본 배치를 다시 깔게 한다(UIRootLobby.ApplyFloorPresets). 칠한 바닥타일은 칸 크기가 그대로라 남긴다.

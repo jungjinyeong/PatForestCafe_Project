@@ -76,9 +76,11 @@ public class UIRootIngredientIsland : UIWndBase
 
     private void OnClickWorldFacility(IslandFacilityObject facility)
     {
+        // 레시피 연구소는 로비 1F 책상(Intaraction_Desk)으로 옮겨 가 섬의 건물은 그림만 남긴다(누르는 기능 꺼짐).
         if (facility.IsRecipeLab)
-            OnClickOpenRecipeLab();
-        else if (facility.FacilityTid != 0)
+            return;
+
+        if (facility.FacilityTid != 0)
             OnClickFacility(facility.FacilityTid);
     }
 
@@ -108,11 +110,6 @@ public class UIRootIngredientIsland : UIWndBase
     }
 
     // 레시피 연구소는 섬의 RecipeLab 건물로 연다(화면 버튼은 2026-12-15 제거).
-    private void OnClickOpenRecipeLab()
-    {
-        GameInstance.UI.Open<UIPopupRecipeLab, UIPopupRecipeLab.Param>(eUIType.PopupRecipeLab, new UIPopupRecipeLab.Param());
-    }
-
     private void ShowGatherResult(string message)
     {
         if (mTextGatherResult == null)

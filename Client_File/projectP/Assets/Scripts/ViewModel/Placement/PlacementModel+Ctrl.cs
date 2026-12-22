@@ -388,15 +388,26 @@ public partial class PlacementModel
     private static bool IsFacilityType(CTable.eFurnitureType type)
     {
         return type == CTable.eFurnitureType.Counter || type == CTable.eFurnitureType.Kiosk
-            || type == CTable.eFurnitureType.Stairwell || type == CTable.eFurnitureType.Door || type == CTable.eFurnitureType.Oven;
+            || type == CTable.eFurnitureType.Stairwell || type == CTable.eFurnitureType.Door || type == CTable.eFurnitureType.Oven
+            || type == CTable.eFurnitureType.Desk || type == CTable.eFurnitureType.Mailbox;
     }
 
     // 층 종류별 필수 시설. 매장 = 계산대·키오스크·통합 계단실·출입구·오븐, 테라스 = 통합 계단실·출입구(퇴장·층 이동만).
+    // 1F(기본 개방 매장층)에는 책상(레시피 연구실)·우편함(배달)이 더 붙는다(MAIN_FLOOR_FACILITY_TYPES).
     private static readonly CTable.eFurnitureType[] STORE_FACILITY_TYPES =
         { CTable.eFurnitureType.Counter, CTable.eFurnitureType.Kiosk, CTable.eFurnitureType.Stairwell, CTable.eFurnitureType.Door,
           CTable.eFurnitureType.Oven };
     private static readonly CTable.eFurnitureType[] TERRACE_FACILITY_TYPES =
         { CTable.eFurnitureType.Stairwell, CTable.eFurnitureType.Door };
+    private static readonly CTable.eFurnitureType[] MAIN_FLOOR_FACILITY_TYPES =
+        { CTable.eFurnitureType.Desk, CTable.eFurnitureType.Mailbox };
+
+    // 1F = 매장층 중 해금 순서 0(처음부터 열린 층). 층 ID를 박지 않고 Floor.csv로 판정한다.
+    private static bool IsMainStoreFloor(int floor)
+    {
+        var row = GameInstance.Table.Get<CTable.FloorRow>(floor);
+        return row != null && row.FloorType == CTable.eFloorType.Store && row.UnlockOrder == 0;
+    }
 
     #endregion
 
@@ -958,6 +969,7 @@ public partial class PlacementModel
         // Table.prefab처럼 가구에 Intaraction_DessertStand가 같이 붙어 있으면(다른 가구는 없음) 여기서 Init() —
         // 새로 놓는 가구는 mTableId==0(미지정)으로 시작해, 이후 UIPopupDessertSelect에서 처음 넣는 빵으로 종류가 정해진다.
         instance.GetComponent<Intaraction_DessertStand>()?.Init();
+        InitFacilityBehaviours(instance);
         return true;
     }
 
@@ -1276,7 +1288,7 @@ public partial class PlacementModel
         return painted;
     }
 
-    // 그 층에 빠진 필수 시설 종류(매장 = 계산대·키오스크·통합 계단실·출입구·오븐, 테라스 = 통합 계단실·출입구). 다 있으면 빈 목록.
+    // 그 층에 빠진 필수 시설 종류(매장 = 계산대·키오스크·통합 계단실·출입구·오븐(+1F 책상·우편함), 테라스 = 통합 계단실·출입구). 다 있으면 빈 목록.
     // 가구 테스트 창의 '층 기본 배치'가 빠진 시설 경고를 띄울 때도 쓴다.
     public List<CTable.eFurnitureType> GetMissingRequiredFacilities(int floor, bool isTerrace)
     {
@@ -1290,7 +1302,9 @@ public partial class PlacementModel
                 placedTypes.Add(row.FurnitureType);
         }
 
-        var requiredTypes = isTerrace ? TERRACE_FACILITY_TYPES : STORE_FACILITY_TYPES;
+        IEnumerable<CTable.eFurnitureType> requiredTypes = isTerrace ? TERRACE_FACILITY_TYPES : STORE_FACILITY_TYPES;
+        if (!isTerrace && IsMainStoreFloor(floor))
+            requiredTypes = requiredTypes.Concat(MAIN_FLOOR_FACILITY_TYPES);
         return requiredTypes.Where(type => !placedTypes.Contains(type)).ToList();
     }
 
@@ -1303,11 +1317,13 @@ public partial class PlacementModel
             case CTable.eFurnitureType.Stairwell: return "통합 계단실";
             case CTable.eFurnitureType.Oven: return "오븐";
             case CTable.eFurnitureType.Door: return "출입구";
+            case CTable.eFurnitureType.Desk: return "책상";
+            case CTable.eFurnitureType.Mailbox: return "우편함";
             default: return type.ToString();
         }
     }
 
-    // 층 필수 시설(계산대·키오스크·통합 계단실·출입구·오븐)이 그 층에 없으면 놓는다. 기존 세이브·이미 기본 배치를 깐 층·리셋 후에도 손님 동선이 끊기지 않게 한다.
+    // 층 필수 시설(계산대·키오스크·통합 계단실·출입구·오븐, 1F는 책상·우편함 포함)이 그 층에 없으면 놓는다. 기존 세이브·이미 기본 배치를 깐 층·리셋 후에도 손님 동선이 끊기지 않게 한다.
     // 자리는 층 기본 배치(FP_{floor})에 있는 같은 종류 시설의 칸을 먼저 쓰고, 막혀 있으면 그 칸에서 가까운 빈 칸을 찾는다.
     // 보관 재고가 있으면 그것을 쓰고 없으면 보유 +1로 지급한다. 반환값 = 놓은 시설 수.
     public int EnsureRequiredFacilities(int floor, TilePlacementArea[] allAreas = null, bool notify = true)
@@ -1417,6 +1433,13 @@ public partial class PlacementModel
     }
 
     // 층 기본 배치 에셋(Addressables 주소 FloorPreset/FP_{floor}). 기본 배치를 만들지 않은 층이 대부분이라 주소가 없으면 조용히 null.
+    // 영업 상태 그림(키오스크·출입구)·우편함 알림처럼 GameInstance 모델을 구독하는 가구 부품을 초기화한다. 가구 생성 경로마다 부른다.
+    public static void InitFacilityBehaviours(GameObject instance)
+    {
+        instance.GetComponent<FurnitureBusinessSprite>()?.Init();
+        instance.GetComponent<Intaraction_Mailbox>()?.Init();
+    }
+
     private static FloorPresetData LoadFloorPreset(int floor)
     {
         string address = FloorPresetData.GetAddress(floor);
@@ -1512,6 +1535,7 @@ public partial class PlacementModel
         // 계산대 시설에 딸린 직원. GameModeLobby+FSM.InitCharStaffs()는 가구 복원보다 먼저 돌아 이 직원을 모르므로 여기서 초기화한다.
         foreach (var staff in instance.GetComponentsInChildren<CharStaff>(true))
             staff.Init();
+        InitFacilityBehaviours(instance);
 
         // GameModeLobby+FSM.InitDessertStands()는 이 시점보다 먼저 끝나 있어 DessertModel 재고 복원(ApplyPendingDessertData)이
         // 이미 끝난 뒤다 — 종류 재지정만 반영하고, 진열 수량(SyncDisplayToSavedCount)도 여기서 직접 채워준다.

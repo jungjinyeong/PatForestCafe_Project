@@ -83,7 +83,25 @@ public class InputManager : MonoBehaviour, IManager
             // 오븐: 누르면 오븐 제작 화면. 배치 모드에서는 진열대와 같은 이유로 건너뛴다(같은 콜라이더로 가구를 집음).
             var oven = boxCollider2D.GetComponentInParent<Intaraction_Oven>();
             if (oven != null && !GameInstance.Model.Placement.IsEditMode.Value)
+            {
                 oven.OpenProduction();
+                return;
+            }
+
+            // 책상(레시피 연구실)·우편함(배달 화면): 오븐과 같은 규칙(배치 모드에서는 건너뜀).
+            if (GameInstance.Model.Placement.IsEditMode.Value)
+                return;
+
+            var desk = boxCollider2D.GetComponentInParent<Intaraction_Desk>();
+            if (desk != null)
+            {
+                desk.OpenRecipeLab();
+                return;
+            }
+
+            var mailbox = boxCollider2D.GetComponentInParent<Intaraction_Mailbox>();
+            if (mailbox != null)
+                mailbox.OpenDelivery();
         }
     }
 
