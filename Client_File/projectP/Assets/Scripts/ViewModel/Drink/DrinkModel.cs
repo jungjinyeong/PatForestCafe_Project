@@ -91,7 +91,7 @@ public class DrinkModel : IModelBase
         return mIceCounts.TryGetValue(drinkTid, out int count) ? count : 0;
     }
 
-    // 손님 주문용: 무한 재료(DrinkIngredientRow.IsInfinite — 물·얼음·원두)를 뺀 재료가 창고에 모두 있으면 제작 가능.
+    // 손님 주문용: 무한 재료(IngredientRow.IsInfinite — 물·얼음·원두)를 뺀 재료가 창고에 모두 있으면 제작 가능.
     public bool CanMake(int drinkTid)
     {
         if (Get(drinkTid) == null)
@@ -122,7 +122,7 @@ public class DrinkModel : IModelBase
         var result = new Dictionary<int, int>();
         foreach (var pair in counts)
         {
-            var row = GameInstance.Table.Get<CTable.DrinkIngredientRow>(pair.Key);
+            var row = GameInstance.Table.Get<CTable.IngredientRow>(pair.Key);
             if (row != null && row.IsInfinite)
                 continue;
             result[pair.Key] = pair.Value;

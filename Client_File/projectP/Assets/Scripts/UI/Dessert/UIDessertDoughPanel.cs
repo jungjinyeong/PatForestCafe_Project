@@ -160,7 +160,7 @@ public class UIDessertDoughPanel : UIBase
         if (slot == null)
             return;
 
-        var table = GameInstance.Table.GetTable<CTable.DessertIngredientRow>();
+        var table = GameInstance.Table.GetTable<CTable.IngredientRow>();
         if (table == null)
             return;
 
@@ -171,12 +171,12 @@ public class UIDessertDoughPanel : UIBase
             if (current == null)
                 return;
 
-            var tids = table.All.Values.Where(r => r.Category == current.Category).OrderBy(r => r.Grade).Select(r => r.Tid);
+            var tids = table.All.Values.Where(r => r.IsDessert() && r.Category == current.Category).OrderBy(r => r.Grade).Select(r => r.Tid);
             mPicker.Open(Localize.Get("Oven_SelectIngredient"), Localize.Format("Oven_ReplaceSameCategory", LocalizeTag.GetCategoryName(current.Category)), tids, slot.IngredientTid, false);
         }
         else
         {
-            var tids = table.All.Values.OrderBy(r => r.Category).ThenBy(r => r.Grade).Select(r => r.Tid);
+            var tids = table.All.Values.Where(r => r.IsDessert()).OrderBy(r => r.Category).ThenBy(r => r.Grade).Select(r => r.Tid);
             mPicker.Open(Localize.Get("Oven_SelectIngredient"), Localize.Get("Oven_PickExtra"), tids, slot.IngredientTid, slot.IsFilled);
         }
     }
@@ -244,7 +244,7 @@ public class UIDessertDoughPanel : UIBase
         mTextExpectedQuality.SetTextEx(Localize.Format("Oven_ExpectedQuality", $"<color={DessertQuality.GetColorHex(quality)}>{DessertQuality.GetName(quality)}</color>"));
         mTextRecipeTags.SetTextEx(dessertRow != null ? LocalizeTag.JoinTags(dessertRow.GetTags()) : string.Empty);
 
-        var ingredientTable = GameInstance.Table.GetTable<CTable.DessertIngredientRow>();
+        var ingredientTable = GameInstance.Table.GetTable<CTable.IngredientRow>();
         var extraTags = extraTids.SelectMany(tid => ingredientTable?.Get(tid).GetTags() ?? Enumerable.Empty<string>()).Distinct().ToList();
         mTextExtraTags.SetTextEx(extraTags.Count > 0 ? LocalizeTag.JoinTags(extraTags) : Localize.Get("Oven_NoExtra"));
 

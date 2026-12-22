@@ -27,7 +27,7 @@ public class UIDrinkIngredientSlot : UIBase
     {
         IngredientTid = ingredientTid;
 
-        var row = ingredientTid != 0 ? GameInstance.Table.Get<CTable.DrinkIngredientRow>(ingredientTid) : null;
+        var row = ingredientTid != 0 ? GameInstance.Table.Get<CTable.IngredientRow>(ingredientTid) : null;
 
         mTextName.SetTextEx(row != null ? row.Name : Localize.Get("Drink_SelectIngredient"));
         mImgIcon.SetSpriteEx(row?.Atlas, row?.Icon);

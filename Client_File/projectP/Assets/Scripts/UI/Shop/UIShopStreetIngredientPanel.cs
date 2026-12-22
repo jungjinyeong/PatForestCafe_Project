@@ -63,21 +63,19 @@ public class UIShopStreetIngredientPanel : MonoBehaviour
     {
         var dataList = new List<UIScrollIngredientShopData>();
 
-        var drinkIngredientGroup = GameInstance.Table.GetTable<CTable.DrinkIngredientRow>();
-        if (drinkIngredientGroup != null)
+        var ingredientGroup = GameInstance.Table.GetTable<CTable.IngredientRow>();
+        if (ingredientGroup != null)
         {
-            foreach (var row in drinkIngredientGroup.All.Values)
-                dataList.Add(new UIScrollIngredientShopData { Tid = row.Tid, Name = row.Name, Price = row.Price, OwnedCount = GetIngredientCount(row.Tid), EntryType = eShopEntryType.Ingredient });
-        }
-
-        var dessertIngredientGroup = GameInstance.Table.GetTable<CTable.DessertIngredientRow>();
-        if (dessertIngredientGroup != null)
-        {
-            // 빵 재료는 등급(하/중/고급)별로 모두 판매한다 — 오븐 반죽 설정에서 같은 분류 안에서 등급을 교체해 품질을 올린다.
-            foreach (var row in dessertIngredientGroup.All.Values)
+            // 음료 재료 → 빵 재료 순(Tid 순)으로 판매한다. 빵 재료(공용 포함)는 등급(하/중/고급)을 이름 앞에 붙인다
+            // — 오븐 반죽 설정에서 같은 분류 안에서 등급을 교체해 품질을 올린다.
+            foreach (var row in ingredientGroup.All.Values)
             {
-                var quality = DessertQuality.FromGrade(row.Grade);
-                string name = $"<color={DessertQuality.GetColorHex(quality)}>[{DessertQuality.GetName(quality)}]</color> {row.Name}";
+                string name = row.Name;
+                if (row.IsDessert())
+                {
+                    var quality = DessertQuality.FromGrade(row.Grade);
+                    name = $"<color={DessertQuality.GetColorHex(quality)}>[{DessertQuality.GetName(quality)}]</color> {row.Name}";
+                }
                 dataList.Add(new UIScrollIngredientShopData { Tid = row.Tid, Name = name, Price = row.Price, OwnedCount = GetIngredientCount(row.Tid), EntryType = eShopEntryType.Ingredient });
             }
         }

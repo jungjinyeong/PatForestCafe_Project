@@ -203,23 +203,25 @@ public class UIPopupWarehouse : UIWndBase, IUIParam<UIPopupWarehouse.Param>
         }
         else
         {
-            var dessertIngredient = GameInstance.Table.GetTable<CTable.DessertIngredientRow>()?.Get(entry.Tid);
-            if (dessertIngredient != null)
+            var ingredient = GameInstance.Table.Get<CTable.IngredientRow>(entry.Tid);
+            if (ingredient.IsDessert())
             {
-                var quality = DessertQuality.FromGrade(dessertIngredient.Grade);
-                category = Localize.Get("Warehouse_DessertIngredient");
-                desc = dessertIngredient.Desc;
-                tags = dessertIngredient.GetTags();
-                infos.Add((Localize.Get("Warehouse_InfoCategory"), $"{category} · {LocalizeTag.GetCategoryName(dessertIngredient.Category)}"));
+                var quality = DessertQuality.FromGrade(ingredient.Grade);
+                // 공용 재료(Both)는 "음료 재료 · 빵 재료"로 표시한다.
+                category = ingredient.IsDrink()
+                    ? $"{Localize.Get("Warehouse_DrinkIngredient")} · {Localize.Get("Warehouse_DessertIngredient")}"
+                    : Localize.Get("Warehouse_DessertIngredient");
+                desc = ingredient.Desc;
+                tags = ingredient.GetTags();
+                infos.Add((Localize.Get("Warehouse_InfoCategory"), $"{category} · {LocalizeTag.GetCategoryName(ingredient.Category)}"));
                 infos.Add((Localize.Get("Warehouse_InfoCount"), Localize.Format("Common_CountPiece", entry.Count)));
                 infos.Add((Localize.Get("Warehouse_InfoGrade"), $"<color={DessertQuality.GetColorHex(quality)}>{DessertQuality.GetName(quality)}</color>"));
             }
             else
             {
-                var drinkIngredient = GameInstance.Table.GetTable<CTable.DrinkIngredientRow>()?.Get(entry.Tid);
                 category = Localize.Get("Warehouse_DrinkIngredient");
-                desc = drinkIngredient?.Desc ?? string.Empty;
-                tags = drinkIngredient.GetTags();
+                desc = ingredient?.Desc ?? string.Empty;
+                tags = ingredient.GetTags();
                 infos.Add((Localize.Get("Warehouse_InfoCategory"), category));
                 infos.Add((Localize.Get("Warehouse_InfoCount"), Localize.Format("Common_CountPiece", entry.Count)));
             }

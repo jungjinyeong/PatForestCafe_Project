@@ -6,18 +6,11 @@ public class IngredientModel : IModelBase
 
     public void Init()
     {
-        var drinkIngredientGroup = GameInstance.Table.GetTable<CTable.DrinkIngredientRow>();
-        if (drinkIngredientGroup == null)
-            Logger.Warning("[IngredientModel] DrinkIngredientGroup을 찾을 수 없습니다.");
+        var ingredientGroup = GameInstance.Table.GetTable<CTable.IngredientRow>();
+        if (ingredientGroup == null)
+            Logger.Warning("[IngredientModel] IngredientGroup을 찾을 수 없습니다.");
         else
-            foreach (var row in drinkIngredientGroup.All.Values)
-                mDicIngredients[row.Tid] = IngredientData.Create(row.Tid, row.Name);
-
-        var dessertIngredientGroup = GameInstance.Table.GetTable<CTable.DessertIngredientRow>();
-        if (dessertIngredientGroup == null)
-            Logger.Warning("[IngredientModel] DessertIngredientGroup을 찾을 수 없습니다.");
-        else
-            foreach (var row in dessertIngredientGroup.All.Values)
+            foreach (var row in ingredientGroup.All.Values)
                 mDicIngredients[row.Tid] = IngredientData.Create(row.Tid, row.Name);
     }
 

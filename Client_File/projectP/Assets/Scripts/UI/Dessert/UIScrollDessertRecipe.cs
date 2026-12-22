@@ -33,7 +33,7 @@ public class UIScrollDessertRecipe : UIScrollRow<UIScrollDessertRecipeData>
 
         mTextName.SetTextEx(GameInstance.Table.Get<CTable.MenuItemRow>(data.DessertTid)?.Name ?? data.DessertTid.ToString());
 
-        var ingredientTable = GameInstance.Table.GetTable<CTable.DessertIngredientRow>();
+        var ingredientTable = GameInstance.Table.GetTable<CTable.IngredientRow>();
         var names = GameInstance.Table.Get<CTable.DessertRow>(data.DessertTid).GetIngredientTids()
             .Select(tid => ingredientTable?.Get(tid)?.Name ?? tid.ToString());
         mTextIngredients.SetTextEx(string.Join(" + ", names));

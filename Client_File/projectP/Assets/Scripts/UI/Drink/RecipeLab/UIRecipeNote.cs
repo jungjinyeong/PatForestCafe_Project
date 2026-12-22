@@ -262,7 +262,7 @@ public class UIRecipeNote : MonoBehaviour
 
             if (!item.gameObject.activeSelf)
             {
-                var row = GameInstance.Table.Get<CTable.DrinkIngredientRow>(sequence[i]);
+                var row = GameInstance.Table.Get<CTable.IngredientRow>(sequence[i]);
                 item.SetSpriteEx(row?.Atlas, row?.Icon);
                 item.gameObject.SetActive(item.sprite != null);
             }

@@ -21,14 +21,14 @@ public class UIRecipeLabIngredientButton : MonoBehaviour
         Tid = ingredientTid;
         mButton.OnSubscribeOnClick(() => onClick?.Invoke(Tid)).AddTo(this);
 
-        var row = GameInstance.Table.Get<CTable.DrinkIngredientRow>(ingredientTid);
+        var row = GameInstance.Table.Get<CTable.IngredientRow>(ingredientTid);
         mIcon.SetSpriteEx(row?.Atlas, row?.Icon);
         RefreshName();
     }
 
     public void RefreshName()
     {
-        mTextName.SetTextEx(GameInstance.Table.Get<CTable.DrinkIngredientRow>(Tid)?.Name ?? Tid.ToString());
+        mTextName.SetTextEx(GameInstance.Table.Get<CTable.IngredientRow>(Tid)?.Name ?? Tid.ToString());
     }
 
     public void Refresh(int selectedCount, bool interactable)

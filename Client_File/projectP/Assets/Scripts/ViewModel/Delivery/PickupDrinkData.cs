@@ -33,7 +33,7 @@ public class PickupDrinkData
     public static HashSet<string> CollectTags(IEnumerable<int> ingredientTids)
     {
         var tags = new HashSet<string>();
-        var table = GameInstance.Table.GetTable<CTable.DrinkIngredientRow>();
+        var table = GameInstance.Table.GetTable<CTable.IngredientRow>();
         if (table == null) return tags;
 
         foreach (int tid in ingredientTids)

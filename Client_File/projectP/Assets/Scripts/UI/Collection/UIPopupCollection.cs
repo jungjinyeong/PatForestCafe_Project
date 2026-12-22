@@ -199,7 +199,7 @@ public class UIPopupCollection : UIWndBase, IUIParam<UIPopupCollection.Param>
         if (drinkRow == null)
             return string.Empty;
 
-        var ingredientTable = GameInstance.Table.GetTable<CTable.DrinkIngredientRow>();
+        var ingredientTable = GameInstance.Table.GetTable<CTable.IngredientRow>();
         var drinkTags = GetDrinkIngredientTids(drinkRow)
             .SelectMany(tid => ingredientTable?.Get(tid).GetTags() ?? Enumerable.Empty<string>())
             .Distinct()
@@ -249,12 +249,12 @@ public class UIPopupCollection : UIWndBase, IUIParam<UIPopupCollection.Param>
             if (drinkRow == null) return result;
 
             foreach (int tid in GetDrinkIngredientTids(drinkRow))
-                result.Add((GameInstance.Table.Get<CTable.DrinkIngredientRow>(tid)?.Name ?? tid.ToString(), GetOwned(tid)));
+                result.Add((GameInstance.Table.Get<CTable.IngredientRow>(tid)?.Name ?? tid.ToString(), GetOwned(tid)));
         }
         else
         {
             foreach (int tid in GameInstance.Table.Get<CTable.DessertRow>(entry.Tid).GetIngredientTids())
-                result.Add((GameInstance.Table.Get<CTable.DessertIngredientRow>(tid)?.Name ?? tid.ToString(), GetOwned(tid)));
+                result.Add((GameInstance.Table.Get<CTable.IngredientRow>(tid)?.Name ?? tid.ToString(), GetOwned(tid)));
         }
 
         return result;

@@ -31,7 +31,7 @@ public class UIDessertIngredientSlot : UIBase
     {
         IngredientTid = ingredientTid;
 
-        var row = ingredientTid != 0 ? GameInstance.Table.Get<CTable.DessertIngredientRow>(ingredientTid) : null;
+        var row = ingredientTid != 0 ? GameInstance.Table.Get<CTable.IngredientRow>(ingredientTid) : null;
         mTextName.SetTextEx(row != null ? row.Name : Localize.Get("Oven_SelectIngredient"));
 
         if (row != null)

@@ -37,7 +37,7 @@ public class UIScrollDrinkRecipe : UIScrollRow<UIScrollDrinkRecipeData>
         mImgIcon.SetSpriteEx(menuRow?.Atlas, menuRow?.Icon);
         mTextName.SetTextEx(GameInstance.Model.Drink.GetName(data.DrinkTid));
 
-        var ingredientTable = GameInstance.Table.GetTable<CTable.DrinkIngredientRow>();
+        var ingredientTable = GameInstance.Table.GetTable<CTable.IngredientRow>();
         var names = GameInstance.Model.Drink.GetBaseIngredientTids(data.DrinkTid)
             .Select(tid => ingredientTable?.Get(tid)?.Name ?? tid.ToString());
         mTextIngredients.SetTextEx("= " + string.Join(" + ", names));

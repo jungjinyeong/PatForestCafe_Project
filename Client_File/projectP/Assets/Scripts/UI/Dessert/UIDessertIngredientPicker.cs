@@ -82,7 +82,7 @@ public class UIDessertIngredientPicker : UIBase
 
     private static UIWarehouseCellData ToCellData(int tid)
     {
-        var row = GameInstance.Table.Get<CTable.DessertIngredientRow>(tid);
+        var row = GameInstance.Table.Get<CTable.IngredientRow>(tid);
         if (row == null)
             return null;
 
@@ -126,7 +126,7 @@ public class UIDessertIngredientPicker : UIBase
         if (data == null)
             return;
 
-        var row = GameInstance.Table.Get<CTable.DessertIngredientRow>(data.Tid);
+        var row = GameInstance.Table.Get<CTable.IngredientRow>(data.Tid);
         string grade = DessertQuality.GetGradeText(row.Grade);
 
         mTextGlyph.SetTextEx(string.IsNullOrEmpty(data.Name) ? "?" : data.Name.Substring(0, 1));

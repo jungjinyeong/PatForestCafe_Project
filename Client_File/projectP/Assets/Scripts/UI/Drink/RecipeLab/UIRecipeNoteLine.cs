@@ -29,7 +29,7 @@ public class UIRecipeNoteLine : MonoBehaviour
 
     public void SetIngredient(int ingredientTid)
     {
-        var row = GameInstance.Table.Get<CTable.DrinkIngredientRow>(ingredientTid);
+        var row = GameInstance.Table.Get<CTable.IngredientRow>(ingredientTid);
         mIcon.SetSpriteEx(row?.Atlas, row?.Icon);
         mName.SetTextEx(row?.Name ?? ingredientTid.ToString());
         mNameWidth = mName.GetPreferredValues(mName.text).x;

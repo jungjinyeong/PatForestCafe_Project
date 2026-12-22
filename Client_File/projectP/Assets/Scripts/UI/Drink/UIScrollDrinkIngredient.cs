@@ -10,7 +10,7 @@ public class UIScrollDrinkIngredientData
     public string Name;
     // 보유 수량 - 이미 슬롯에 넣어 예약된 수량.
     public int RemainCount;
-    // 무한 재료(DrinkIngredientRow.IsInfinite — 물·원두 등)는 보유 수량과 무관하게 고를 수 있고 소모되지 않는다.
+    // 무한 재료(IngredientRow.IsInfinite — 물·원두 등)는 보유 수량과 무관하게 고를 수 있고 소모되지 않는다.
     public bool IsInfinite;
 
     public bool CanPick => IsInfinite || RemainCount > 0;
@@ -38,7 +38,7 @@ public class UIScrollDrinkIngredient : UIScrollRow<UIScrollDrinkIngredientData>
         CurrentData = data;
         if (data == null) return;
 
-        var row = GameInstance.Table.Get<CTable.DrinkIngredientRow>(data.Tid);
+        var row = GameInstance.Table.Get<CTable.IngredientRow>(data.Tid);
 
         mButton.interactable = data.CanPick;
         mImgIcon.SetSpriteEx(row?.Atlas, row?.Icon);

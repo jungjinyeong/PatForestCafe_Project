@@ -144,10 +144,10 @@ public partial class DeliveryModel
         var baseIngredientTids = GameInstance.Model.Drink.GetBaseIngredientTids(drinkTid);
         var baseTags = PickupDrinkData.CollectTags(baseIngredientTids);
 
-        var ingredientTable = GameInstance.Table.GetTable<CTable.DrinkIngredientRow>();
+        var ingredientTable = GameInstance.Table.GetTable<CTable.IngredientRow>();
         var ingredientRows = ingredientTable?.All.Values
-            .Where(m => m.Tid != DrinkModel.ICE_INGREDIENT_TID)
-            .ToList() ?? new List<CTable.DrinkIngredientRow>();
+            .Where(m => m.IsDrink() && m.Tid != DrinkModel.ICE_INGREDIENT_TID)
+            .ToList() ?? new List<CTable.IngredientRow>();
 
         int toppingTid = 0;
         if (UnityEngine.Random.value < TOPPING_REQUEST_CHANCE)

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// 빵(및 빵 재료) 품질. 값은 DessertIngredient.csv의 Grade와 같다(1=하급 2=중급 3=고급).
+// 빵(및 빵 재료) 품질. 값은 Ingredient.csv의 Grade와 같다(1=하급 2=중급 3=고급).
 public enum eDessertQuality
 {
     Low = 1,

@@ -193,18 +193,18 @@ public class UIPopupRecipeLab : UIWndBase, IUIParam<UIPopupRecipeLab.Param>
         }
     }
 
-    // 재료 버튼은 테이블(DrinkIngredient.csv, 얼음 제외) 순서대로 만든다. 테이블이 필요해 첫 Open에서 1회만.
+    // 재료 버튼은 테이블(Ingredient.csv의 음료 재료, 얼음 제외) 순서대로 만든다. 테이블이 필요해 첫 Open에서 1회만.
     private void BuildIngredientButtonsOnce()
     {
         if (mIngredientButtons.Count > 0) return;
 
         mIngredientTemplate.gameObject.SetActive(false);
-        var table = GameInstance.Table.GetTable<CTable.DrinkIngredientRow>();
+        var table = GameInstance.Table.GetTable<CTable.IngredientRow>();
         if (table == null) return;
 
         foreach (var row in table.All.Values.OrderBy(r => r.Tid))
         {
-            if (row.Tid == DrinkModel.ICE_INGREDIENT_TID)
+            if (!row.IsDrink() || row.Tid == DrinkModel.ICE_INGREDIENT_TID)
                 continue;
 
             var button = Instantiate(mIngredientTemplate, mIngredientRoot);
@@ -282,7 +282,7 @@ public class UIPopupRecipeLab : UIWndBase, IUIParam<UIPopupRecipeLab.Param>
     // 무한 재료는 항상 투입 가능, 그 외는 보유 수량 - 이미 투입한 수량.
     private int GetRemain(int ingredientTid)
     {
-        var row = GameInstance.Table.Get<CTable.DrinkIngredientRow>(ingredientTid);
+        var row = GameInstance.Table.Get<CTable.IngredientRow>(ingredientTid);
         if (row != null && row.IsInfinite)
             return int.MaxValue;
 

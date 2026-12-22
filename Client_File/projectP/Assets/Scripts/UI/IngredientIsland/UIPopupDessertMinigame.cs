@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using TMPro;
 using UniRx;
@@ -59,23 +60,24 @@ public class UIPopupDessertMinigame : UIWndBase, IUIParam<UIPopupDessertMinigame
 
     private void OnClickPlay()
     {
-        var group = GameInstance.Table.GetTable<CTable.DessertIngredientRow>();
+        var group = GameInstance.Table.GetTable<CTable.IngredientRow>();
         if (group == null || group.All.Count == 0)
         {
-            Logger.Warning("[UIPopupDessertMinigame] DessertIngredientGroup을 찾을 수 없습니다.");
+            Logger.Warning("[UIPopupDessertMinigame] IngredientGroup을 찾을 수 없습니다.");
             return;
         }
 
         int grade = RollGrade();
-        var rows = new List<CTable.DessertIngredientRow>();
-        foreach (var row in group.All.Values)
+        var rows = new List<CTable.IngredientRow>();
+        var dessertRows = group.All.Values.Where(r => r.IsDessert()).ToList();
+        foreach (var row in dessertRows)
         {
             if (row.Grade == grade)
                 rows.Add(row);
         }
 
         if (rows.Count == 0)
-            rows.AddRange(group.All.Values);
+            rows.AddRange(dessertRows);
 
         var reward = rows[Random.Range(0, rows.Count)];
         var quality = DessertQuality.FromGrade(reward.Grade);

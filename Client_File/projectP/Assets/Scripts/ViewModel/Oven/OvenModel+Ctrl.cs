@@ -95,7 +95,7 @@ public partial class OvenModel
     // 기본 재료 등급(DessertIngredient.Grade) 평균을 반올림한 완성 품질.
     public static eDessertQuality CalcQuality(IEnumerable<int> baseIngredientTids)
     {
-        var table = GameInstance.Table.GetTable<CTable.DessertIngredientRow>();
+        var table = GameInstance.Table.GetTable<CTable.IngredientRow>();
         var grades = baseIngredientTids.Select(tid => table?.Get(tid)?.Grade ?? 1);
         return DessertQuality.FromIngredientGrades(grades);
     }
@@ -134,7 +134,7 @@ public partial class OvenModel
         {
             if (!GameInstance.Model.Ingredient.HasEnough(pair.Key, pair.Value))
             {
-                shortageName = GameInstance.Table.Get<CTable.DessertIngredientRow>(pair.Key)?.Name ?? pair.Key.ToString();
+                shortageName = GameInstance.Table.Get<CTable.IngredientRow>(pair.Key)?.Name ?? pair.Key.ToString();
                 return false;
             }
         }

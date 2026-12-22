@@ -51,14 +51,9 @@ public class UIPopupWorkshop : UIWndBase, IUIParam<UIPopupWorkshop.Param>
     {
         mCandidateIngredientTids.Clear();
 
-        var drinkIngredientGroup = GameInstance.Table.GetTable<CTable.DrinkIngredientRow>();
-        if (drinkIngredientGroup != null)
-            foreach (var row in drinkIngredientGroup.All.Values)
-                mCandidateIngredientTids.Add(row.Tid);
-
-        var dessertIngredientGroup = GameInstance.Table.GetTable<CTable.DessertIngredientRow>();
-        if (dessertIngredientGroup != null)
-            foreach (var row in dessertIngredientGroup.All.Values)
+        var ingredientGroup = GameInstance.Table.GetTable<CTable.IngredientRow>();
+        if (ingredientGroup != null)
+            foreach (var row in ingredientGroup.All.Values)
                 mCandidateIngredientTids.Add(row.Tid);
     }
 
@@ -138,11 +133,6 @@ public class UIPopupWorkshop : UIWndBase, IUIParam<UIPopupWorkshop.Param>
 
     private string GetIngredientName(int tid)
     {
-        var drinkRow = GameInstance.Table.GetTable<CTable.DrinkIngredientRow>()?.Get(tid);
-        if (drinkRow != null)
-            return drinkRow.Name;
-
-        var dessertRow = GameInstance.Table.GetTable<CTable.DessertIngredientRow>()?.Get(tid);
-        return dessertRow?.Name ?? tid.ToString();
+        return GameInstance.Table.Get<CTable.IngredientRow>(tid)?.Name ?? tid.ToString();
     }
 }

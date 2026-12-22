@@ -192,8 +192,16 @@ public class SaveManager : MonoBehaviour
         foreach (var entry in data.Items)
             GameInstance.Model.Item.SetByTid(entry.Tid, entry.Count);
 
+        // 옛 Tid가 새 Tid와 같은 재료로 합쳐졌을 수 있으므로 수량을 더한 뒤 넣는다(MigrateIngredientTid).
+        var ingredientCounts = new Dictionary<int, int>();
         foreach (var entry in data.Ingredients)
-            GameInstance.Model.Ingredient.SetByTid(entry.Tid, entry.Count);
+        {
+            int tid = MigrateIngredientTid(entry.Tid);
+            ingredientCounts.TryGetValue(tid, out int count);
+            ingredientCounts[tid] = count + entry.Count;
+        }
+        foreach (var pair in ingredientCounts)
+            GameInstance.Model.Ingredient.SetByTid(pair.Key, pair.Value);
 
         mPendingDessertSaveEntries = data.Desserts;
 
@@ -242,7 +250,7 @@ public class SaveManager : MonoBehaviour
 
         GameInstance.Model.Workshop.SetHiredWorkerCount(data.HiredWorkerCount);
         for (int i = 0; i < data.WorkshopSlotIngredientTids.Count; i++)
-            GameInstance.Model.Workshop.SetSlotIngredient(i, data.WorkshopSlotIngredientTids[i]);
+            GameInstance.Model.Workshop.SetSlotIngredient(i, MigrateIngredientTid(data.WorkshopSlotIngredientTids[i]));
 
         GameInstance.Model.Floor.RestoreUnlockedFloors(data.UnlockedFloors);
         GameInstance.Model.Placement.RestoreAppliedPresetFloors(data.AppliedPresetFloors);
@@ -352,6 +360,17 @@ public class SaveManager : MonoBehaviour
         ("ToppingMaterialTid", "ToppingIngredientTid"),
         ("WorkshopSlotMaterialTids", "WorkshopSlotIngredientTids"),
     };
+
+    // 2026-12 음료/빵 재료 테이블을 Ingredient.csv로 합치며 빵 재료 우유(200006)를 공용 우유(100002)로 통합했다.
+    private static readonly Dictionary<int, int> LEGACY_INGREDIENT_TIDS = new()
+    {
+        { 200006, 100002 },
+    };
+
+    private static int MigrateIngredientTid(int tid)
+    {
+        return LEGACY_INGREDIENT_TIDS.TryGetValue(tid, out int current) ? current : tid;
+    }
 
     private static string MigrateLegacyKeys(string json)
     {
@@ -467,8 +486,8 @@ public class SaveManager : MonoBehaviour
                     State = entry.State,
                     RecipeTid = entry.RecipeTid,
                     Quantity = entry.Quantity,
-                    BaseIngredientTids = entry.BaseIngredientTids ?? new List<int>(),
-                    ExtraIngredientTids = entry.ExtraIngredientTids ?? new List<int>(),
+                    BaseIngredientTids = entry.BaseIngredientTids?.Select(MigrateIngredientTid).ToList() ?? new List<int>(),
+                    ExtraIngredientTids = entry.ExtraIngredientTids?.Select(MigrateIngredientTid).ToList() ?? new List<int>(),
                     Quality = entry.Quality == 0 ? eDessertQuality.Low : entry.Quality,
                     BakeEndUnixSeconds = entry.BakeEndUnixSeconds,
                     BakeDurationSeconds = entry.BakeDurationSeconds,

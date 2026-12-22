@@ -51,7 +51,7 @@ public class UIDeliveryOrderSlot : UIBase
         var sb = new StringBuilder();
         if (order.HasTopping)
         {
-            string toppingName = GameInstance.Table.Get<CTable.DrinkIngredientRow>(order.ToppingIngredientTid)?.Name;
+            string toppingName = GameInstance.Table.Get<CTable.IngredientRow>(order.ToppingIngredientTid)?.Name;
             sb.AppendLine(Localize.Format("Delivery_Topping", toppingName));
         }
         if (order.HasIncludeTag)

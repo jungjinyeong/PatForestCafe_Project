@@ -1,3 +1,4 @@
+using Extension;
 #if UNITY_EDITOR
 using System;
 using System.Collections.Generic;
@@ -208,18 +209,18 @@ public class ItemCheatTool : EditorWindow
                 break;
 
             case eTab.DrinkIngredient:
-                AddIngredientEntries(entries, GameInstance.Table.GetTable<CTable.DrinkIngredientRow>()?.All.Keys);
+                AddIngredientEntries(entries, GameInstance.Table.GetTable<CTable.IngredientRow>()?.All.Values.Where(r => r.IsDrink()).Select(r => r.Tid));
                 break;
 
             case eTab.DessertIngredient:
-                AddIngredientEntries(entries, GameInstance.Table.GetTable<CTable.DessertIngredientRow>()?.All.Keys);
+                AddIngredientEntries(entries, GameInstance.Table.GetTable<CTable.IngredientRow>()?.All.Values.Where(r => r.IsDessert()).Select(r => r.Tid));
                 break;
         }
 
         return entries.OrderBy(e => e.Tid).ToList();
     }
 
-    // 음료/빵 재료는 IngredientModel 하나에 섞여 있어 테이블 Tid 목록으로 구분한다.
+    // 음료/빵 재료는 IngredientModel 하나에 섞여 있어 Ingredient.csv의 Type으로 구분한다(Both는 양쪽 탭에 모두 나온다).
     private static void AddIngredientEntries(List<Entry> entries, IEnumerable<int> tids)
     {
         if (tids == null) return;

@@ -69,4 +69,11 @@ namespace CTable
         Store, // 매장층(B3~1F) — 손님이 빵을 사고 결제하는 층
         Terrace, // 테라스층(T1~T3) — 손님이 마지막에 들러 머무는 층
     }
+
+    public enum eIngredientType
+    {
+        Drink, // 음료 재료 — 커피머신·레시피 연구소에서 사용
+        Dessert, // 빵 재료 — 오븐 반죽에서 사용
+        Both, // 공용 재료 — 음료와 빵 양쪽에서 사용(예: 우유)
+    }
 }

@@ -1,3 +1,4 @@
+using Extension;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -32,7 +33,7 @@ public static class DrinkCraftHelper
     public static List<UIScrollDrinkIngredientData> BuildPickerList(IEnumerable<UIDrinkIngredientSlot> allSlots, UIDrinkIngredientSlot editingSlot)
     {
         var list = new List<UIScrollDrinkIngredientData>();
-        var ingredientTable = GameInstance.Table.GetTable<CTable.DrinkIngredientRow>();
+        var ingredientTable = GameInstance.Table.GetTable<CTable.IngredientRow>();
         if (ingredientTable == null)
             return list;
 
@@ -40,7 +41,7 @@ public static class DrinkCraftHelper
 
         foreach (var row in ingredientTable.All.Values.OrderBy(r => r.Tid))
         {
-            if (row.Tid == DrinkModel.ICE_INGREDIENT_TID)
+            if (!row.IsDrink() || row.Tid == DrinkModel.ICE_INGREDIENT_TID)
                 continue;
 
             int owned = GameInstance.Model.Ingredient.Get(row.Tid)?.Count.Value ?? 0;
@@ -61,7 +62,7 @@ public static class DrinkCraftHelper
     }
 
     // 슬롯 재료 + 레시피 얼음 자동 소모분을 합친 필요 재료.
-    // 무한 재료(물·얼음·원두, DrinkIngredientRow.IsInfinite)는 손님 주문(DrinkModel.ConsumeIngredients)과 같이 보유·소모 대상에서 뺀다.
+    // 무한 재료(물·얼음·원두, IngredientRow.IsInfinite)는 손님 주문(DrinkModel.ConsumeIngredients)과 같이 보유·소모 대상에서 뺀다.
     public static Dictionary<int, int> BuildRequiredIngredients(IEnumerable<int> ingredientTids, int iceCount)
     {
         var counts = CountIngredients(ingredientTids);
@@ -74,7 +75,7 @@ public static class DrinkCraftHelper
         var required = new Dictionary<int, int>();
         foreach (var pair in counts)
         {
-            var row = GameInstance.Table.Get<CTable.DrinkIngredientRow>(pair.Key);
+            var row = GameInstance.Table.Get<CTable.IngredientRow>(pair.Key);
             if (row != null && row.IsInfinite)
                 continue;
             required[pair.Key] = pair.Value;
@@ -89,7 +90,7 @@ public static class DrinkCraftHelper
         {
             if (!GameInstance.Model.Ingredient.HasEnough(pair.Key, pair.Value))
             {
-                ingredientName = GameInstance.Table.Get<CTable.DrinkIngredientRow>(pair.Key)?.Name ?? pair.Key.ToString();
+                ingredientName = GameInstance.Table.Get<CTable.IngredientRow>(pair.Key)?.Name ?? pair.Key.ToString();
                 return true;
             }
         }

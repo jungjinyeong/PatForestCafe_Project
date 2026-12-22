@@ -17,9 +17,16 @@ namespace Extension
         }
 
         // 테이블의 Tags 컬럼은 CSV 구분자(,)와 겹치지 않도록 '|'로 구분해 저장한다.
-        public static IEnumerable<string> GetTags(this DrinkIngredientRow ingredientRow) => ParseTags(ingredientRow?.Tags);
-        public static IEnumerable<string> GetTags(this DessertIngredientRow ingredientRow) => ParseTags(ingredientRow?.Tags);
+        public static IEnumerable<string> GetTags(this IngredientRow ingredientRow) => ParseTags(ingredientRow?.Tags);
         public static IEnumerable<string> GetTags(this DessertRow dessertRow) => ParseTags(dessertRow?.Tags);
+
+        // 음료 제작(커피머신·레시피 연구소·배달)에 쓰는 재료인지. Both(우유 등 공용)도 포함.
+        public static bool IsDrink(this IngredientRow ingredientRow) =>
+            ingredientRow != null && (ingredientRow.Type == eIngredientType.Drink || ingredientRow.Type == eIngredientType.Both);
+
+        // 빵 제작(오븐 반죽·미니게임)에 쓰는 재료인지. Both(우유 등 공용)도 포함.
+        public static bool IsDessert(this IngredientRow ingredientRow) =>
+            ingredientRow != null && (ingredientRow.Type == eIngredientType.Dessert || ingredientRow.Type == eIngredientType.Both);
 
         // DessertIngredient1~5 중 0이 아닌 재료 Tid(중복 포함, 순서 유지).
         public static List<int> GetIngredientTids(this DessertRow dessertRow)
