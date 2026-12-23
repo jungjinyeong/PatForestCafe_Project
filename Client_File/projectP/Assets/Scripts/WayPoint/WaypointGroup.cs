@@ -5,7 +5,7 @@ using UnityEngine;
 
 public class WaypointGroup : MonoBehaviour
 {
-    // 층 ID = Floor.csv Tid(아래→위 1~7: B3 B2 B1 1F T1 T2 T3). 해금·세이브·카메라 층 이동이 이 값으로 층을 찾는다.
+    // 층 ID = Floor.csv Tid(아래→위 1~7: 특별 공방 B2 B1 1F T1 T2 T3). 해금·세이브·카메라 층 이동이 이 값으로 층을 찾는다.
     [SerializeField] private int mOrder;
     [Header("Static Waypoints (SpwanPoint / Exit)")]
     [SerializeField] private Waypoint[] mStaticWaypoints;

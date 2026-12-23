@@ -1,0 +1,371 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 068fea32f96bcc245a747b3483e469cf, type: 3}
+  m_Name: LobbyMapLayout
+  m_EditorClassIdentifier: Assembly-CSharp::LobbyMapLayoutData
+  Materials:
+  - Key: oak
+    Tile: {fileID: 11400000, guid: 2849d9baac423ae4db719cf97ae37935, type: 2}
+    AltTile: {fileID: 0}
+  - Key: wood
+    Tile: {fileID: 11400000, guid: 8d53ae5df23d3174abf36420e0a6e2a7, type: 2}
+    AltTile: {fileID: 0}
+  - Key: cream
+    Tile: {fileID: 11400000, guid: de073796693cd4241b9f9256142b25e8, type: 2}
+    AltTile: {fileID: 11400000, guid: c625fa70de3369a4bbe611eb50cfac2c, type: 2}
+  - Key: deck
+    Tile: {fileID: 11400000, guid: 465eeda7b963bd44da744697323efb06, type: 2}
+    AltTile: {fileID: 0}
+  - Key: garden
+    Tile: {fileID: 11400000, guid: ec7d52a94026bd545a0bde63bf3531d3, type: 2}
+    AltTile: {fileID: 0}
+  - Key: stone
+    Tile: {fileID: 11400000, guid: 3aec67e8dd72c0f42a938f2eebf7b46b, type: 2}
+    AltTile: {fileID: 0}
+  - Key: brick
+    Tile: {fileID: 11400000, guid: 72f3fc2252db6154bbbfc3ebe9c10758, type: 2}
+    AltTile: {fileID: 0}
+  Floors:
+  - Source: "\uD2B9\uBCC4\uCE35 \uC0DD\uC0B0 \uACF5\uBC29"
+    WorldPrefab: {fileID: 8044322508745779155, guid: 31feabd939a06f2418292a44cb1b66c4, type: 3}
+    Rooms:
+    - X: 8
+      Y: 4
+      W: 10
+      H: 7
+      Material: stone
+    - X: 18
+      Y: 5
+      W: 6
+      H: 12
+      Material: stone
+    - X: 24
+      Y: 3
+      W: 8
+      H: 8
+      Material: brick
+    - X: 5
+      Y: 11
+      W: 13
+      H: 6
+      Material: wood
+    - X: 24
+      Y: 11
+      W: 9
+      H: 6
+      Material: stone
+    - X: 15
+      Y: 17
+      W: 12
+      H: 2
+      Material: stone
+    Partitions:
+    - X: 18
+      Y: 5
+      H: 3
+    - X: 18
+      Y: 12
+      H: 2
+    - X: 24
+      Y: 5
+      H: 2
+    - X: 24
+      Y: 12
+      H: 2
+    Wall:
+      Top: {fileID: 11400000, guid: 8244ebdf9c581ed47aaede478bfc0ab1, type: 2}
+      Middle: {fileID: 11400000, guid: 7a15a23239ed3794a9f7e760922d2376, type: 2}
+      Bottom: {fileID: 11400000, guid: bdf9ae0d381eee4408cca72f6b79df5c, type: 2}
+    Outline: {fileID: 11400000, guid: 8a850546ab4d5a24a8f3475c4ce7ac5e, type: 2}
+  - Source: "B3 \uD2B9\uC0B0\uD488 \uB9E4\uC7A5"
+    WorldPrefab: {fileID: 8044322508745779155, guid: 654435f7bb7cfc148bd1061358c47f16, type: 3}
+    Rooms:
+    - X: 8
+      Y: 4
+      W: 10
+      H: 7
+      Material: wood
+    - X: 18
+      Y: 5
+      W: 6
+      H: 12
+      Material: cream
+    - X: 24
+      Y: 3
+      W: 8
+      H: 8
+      Material: brick
+    - X: 5
+      Y: 11
+      W: 13
+      H: 6
+      Material: oak
+    - X: 24
+      Y: 11
+      W: 9
+      H: 6
+      Material: wood
+    - X: 15
+      Y: 17
+      W: 12
+      H: 2
+      Material: oak
+    Partitions:
+    - X: 18
+      Y: 5
+      H: 3
+    - X: 18
+      Y: 12
+      H: 2
+    - X: 24
+      Y: 5
+      H: 2
+    - X: 24
+      Y: 12
+      H: 2
+    Wall:
+      Top: {fileID: 11400000, guid: 8244ebdf9c581ed47aaede478bfc0ab1, type: 2}
+      Middle: {fileID: 11400000, guid: 7a15a23239ed3794a9f7e760922d2376, type: 2}
+      Bottom: {fileID: 11400000, guid: bdf9ae0d381eee4408cca72f6b79df5c, type: 2}
+    Outline: {fileID: 11400000, guid: 8a850546ab4d5a24a8f3475c4ce7ac5e, type: 2}
+  - Source: "B1 \uC6D0\uB450 \uB9E4\uC7A5"
+    WorldPrefab: {fileID: 2803376467030252828, guid: 65b58ac8f262f2a458738ca5800d7da7, type: 3}
+    Rooms:
+    - X: 5
+      Y: 4
+      W: 11
+      H: 8
+      Material: oak
+    - X: 16
+      Y: 6
+      W: 8
+      H: 8
+      Material: cream
+    - X: 24
+      Y: 4
+      W: 9
+      H: 9
+      Material: wood
+    - X: 8
+      Y: 12
+      W: 8
+      H: 5
+      Material: oak
+    - X: 16
+      Y: 14
+      W: 9
+      H: 4
+      Material: oak
+    - X: 25
+      Y: 13
+      W: 6
+      H: 4
+      Material: wood
+    Partitions:
+    - X: 16
+      Y: 6
+      H: 2
+    - X: 16
+      Y: 10
+      H: 2
+    - X: 24
+      Y: 6
+      H: 2
+    - X: 24
+      Y: 11
+      H: 2
+    Wall:
+      Top: {fileID: 11400000, guid: 8244ebdf9c581ed47aaede478bfc0ab1, type: 2}
+      Middle: {fileID: 11400000, guid: 7a15a23239ed3794a9f7e760922d2376, type: 2}
+      Bottom: {fileID: 11400000, guid: bdf9ae0d381eee4408cca72f6b79df5c, type: 2}
+    Outline: {fileID: 11400000, guid: 8a850546ab4d5a24a8f3475c4ce7ac5e, type: 2}
+  - Source: "1F \uBA54\uC778 \uB9E4\uC7A5"
+    WorldPrefab: {fileID: 2566154089133646909, guid: 16e3f6f4e925cac4da4443595553a446, type: 3}
+    Rooms:
+    - X: 4
+      Y: 4
+      W: 10
+      H: 8
+      Material: oak
+    - X: 14
+      Y: 3
+      W: 13
+      H: 11
+      Material: cream
+    - X: 27
+      Y: 5
+      W: 7
+      H: 9
+      Material: oak
+    - X: 6
+      Y: 12
+      W: 8
+      H: 5
+      Material: oak
+    - X: 14
+      Y: 14
+      W: 13
+      H: 4
+      Material: oak
+    - X: 27
+      Y: 14
+      W: 5
+      H: 3
+      Material: oak
+    - X: 17
+      Y: 18
+      W: 7
+      H: 2
+      Material: oak
+    Partitions:
+    - X: 14
+      Y: 4
+      H: 4
+    - X: 14
+      Y: 11
+      H: 2
+    - X: 27
+      Y: 5
+      H: 3
+    - X: 27
+      Y: 11
+      H: 2
+    Wall:
+      Top: {fileID: 11400000, guid: 8244ebdf9c581ed47aaede478bfc0ab1, type: 2}
+      Middle: {fileID: 11400000, guid: 7a15a23239ed3794a9f7e760922d2376, type: 2}
+      Bottom: {fileID: 11400000, guid: bdf9ae0d381eee4408cca72f6b79df5c, type: 2}
+    Outline: {fileID: 11400000, guid: 8a850546ab4d5a24a8f3475c4ce7ac5e, type: 2}
+  - Source: "3F \uB514\uC800\uD2B8 \uD14C\uB77C\uC2A4"
+    WorldPrefab: {fileID: 8856019435940233225, guid: 1a90ebd7b585d18428895c70281e6f2f, type: 3}
+    Rooms:
+    - X: 4
+      Y: 5
+      W: 11
+      H: 10
+      Material: cream
+    - X: 15
+      Y: 3
+      W: 9
+      H: 13
+      Material: garden
+    - X: 24
+      Y: 6
+      W: 9
+      H: 10
+      Material: deck
+    - X: 12
+      Y: 15
+      W: 10
+      H: 3
+      Material: cream
+    Partitions:
+    - X: 15
+      Y: 6
+      H: 3
+    - X: 15
+      Y: 12
+      H: 3
+    - X: 24
+      Y: 6
+      H: 2
+    - X: 24
+      Y: 12
+      H: 3
+    Wall:
+      Top: {fileID: 11400000, guid: a742979cb66288a45a4a8807d39e92a7, type: 2}
+      Middle: {fileID: 11400000, guid: 38e355c683d235e439287e90c5dc6a25, type: 2}
+      Bottom: {fileID: 11400000, guid: d2301a89b4d679b4c8721ba5af4442d9, type: 2}
+    Outline: {fileID: 11400000, guid: 8a850546ab4d5a24a8f3475c4ce7ac5e, type: 2}
+  - Source: "4F \uC804\uB9DD \uD14C\uB77C\uC2A4"
+    WorldPrefab: {fileID: 8888890916982312756, guid: 54949ced149aa9141a9c6a870211ae71, type: 3}
+    Rooms:
+    - X: 9
+      Y: 4
+      W: 10
+      H: 5
+      Material: oak
+    - X: 4
+      Y: 7
+      W: 11
+      H: 9
+      Material: oak
+    - X: 15
+      Y: 7
+      W: 9
+      H: 7
+      Material: garden
+    - X: 24
+      Y: 8
+      W: 7
+      H: 6
+      Material: deck
+    - X: 11
+      Y: 16
+      W: 6
+      H: 2
+      Material: oak
+    Partitions:
+    - X: 15
+      Y: 7
+      H: 2
+    - X: 24
+      Y: 10
+      H: 2
+    Wall:
+      Top: {fileID: 11400000, guid: a742979cb66288a45a4a8807d39e92a7, type: 2}
+      Middle: {fileID: 11400000, guid: 38e355c683d235e439287e90c5dc6a25, type: 2}
+      Bottom: {fileID: 11400000, guid: d2301a89b4d679b4c8721ba5af4442d9, type: 2}
+    Outline: {fileID: 11400000, guid: 8a850546ab4d5a24a8f3475c4ce7ac5e, type: 2}
+  - Source: "5F \uBCC4\uBE5B \uD14C\uB77C\uC2A4"
+    WorldPrefab: {fileID: 8856697772084758370, guid: eceddf8cbce721246851194c03a4ef06, type: 3}
+    Rooms:
+    - X: 13
+      Y: 3
+      W: 12
+      H: 6
+      Material: deck
+    - X: 8
+      Y: 9
+      W: 22
+      H: 5
+      Material: deck
+    - X: 4
+      Y: 10
+      W: 4
+      H: 5
+      Material: garden
+    - X: 30
+      Y: 10
+      W: 4
+      H: 5
+      Material: garden
+    - X: 10
+      Y: 14
+      W: 6
+      H: 3
+      Material: garden
+    - X: 22
+      Y: 14
+      W: 6
+      H: 3
+      Material: garden
+    - X: 16
+      Y: 14
+      W: 6
+      H: 4
+      Material: deck
+    Partitions: []
+    Wall:
+      Top: {fileID: 11400000, guid: a742979cb66288a45a4a8807d39e92a7, type: 2}
+      Middle: {fileID: 11400000, guid: 38e355c683d235e439287e90c5dc6a25, type: 2}
+      Bottom: {fileID: 11400000, guid: d2301a89b4d679b4c8721ba5af4442d9, type: 2}
+    Outline: {fileID: 11400000, guid: 8a850546ab4d5a24a8f3475c4ce7ac5e, type: 2}

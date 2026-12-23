@@ -46,7 +46,7 @@ public class SpawnManager : MonoBehaviour
         }
     }
 
-    // 손님은 모두 로비 1층 출입구(SpawnPoint)에서 나타나고, 목표 매장층(열린 B3~1F 중 무작위)으로는 CharNpc가 계단실로 옮겨 간다.
+    // 손님은 모두 로비 1층 출입구(SpawnPoint)에서 나타나고, 목표 매장층(열린 매장층 중 무작위)으로는 CharNpc가 계단실로 옮겨 간다.
     public void SpawnAll()
     {
         if (mNpcPrefabs == null || mNpcPrefabs.Length == 0)

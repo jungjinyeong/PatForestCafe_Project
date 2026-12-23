@@ -54,6 +54,7 @@ namespace CTable
         RecipeLab, // 레시피 연구대 — 1F 필수 시설(옮기기만 가능). 로비에서 누르면 레시피 연구실
         Mailbox, // 우편함 — 1F 필수 시설(옮기기만 가능). 배달 주문이 오면 알림,누르면 배달 화면
         Light, // 조명 — 켜기/끄기 상태가 있는 꾸미기 가구(랜턴·촛대 등)
+        ProcessingMachine, // 가공 기계 — 특별층 필수 시설(옮기기만 가능). 누르면 가공섬 시설 팝업(유제품 공방·양봉장)
     }
 
     public enum eFurnitureCategory
@@ -69,8 +70,9 @@ namespace CTable
 
     public enum eFloorType
     {
-        Store, // 매장층(B3~1F) — 손님이 빵을 사고 결제하는 층
+        Store, // 매장층(B2~1F) — 손님이 디저트를 사고 결제하는 층
         Terrace, // 테라스층(T1~T3) — 손님이 마지막에 들러 머무는 층
+        Special, // 특별층(생산 공방) — 손님이 오지 않는 레시피 연구·가공 전용 층. 처음부터 열림
     }
 
     public enum eIngredientType

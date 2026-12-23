@@ -517,7 +517,7 @@ public class FurnitureTestWindow : OdinEditorWindow
     {
         if (!HasStage)
             return new List<CTable.eFurnitureType>();
-        return GameInstance.Model.Placement.GetMissingRequiredFacilities(StageFloor, GameModeFurnitureTest.Current.IsStageTerrace);
+        return GameInstance.Model.Placement.GetMissingRequiredFacilities(StageFloor);
     }
 
     private bool HasMissingFacilities => GetMissingFacilities().Count > 0;

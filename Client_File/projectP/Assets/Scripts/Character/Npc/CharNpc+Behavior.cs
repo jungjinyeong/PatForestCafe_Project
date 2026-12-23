@@ -134,7 +134,7 @@ public partial class CharNpc
         var candidates = new List<(Waypoint stand, WaypointGroup group)>();
         foreach (var floor in waypointManager.WaypointGroups)
         {
-            if (floor == null || floor.IsTerraceZone || !GameInstance.Model.Floor.IsUnlocked(floor.Order))
+            if (floor == null || !GameInstance.Model.Floor.IsStoreFloor(floor.Order) || !GameInstance.Model.Floor.IsUnlocked(floor.Order))
                 continue;
 
             mWaypointBuffer.Clear();

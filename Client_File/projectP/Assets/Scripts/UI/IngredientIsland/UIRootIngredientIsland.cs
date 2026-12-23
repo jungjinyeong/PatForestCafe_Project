@@ -76,8 +76,12 @@ public class UIRootIngredientIsland : UIWndBase
 
     private void OnClickWorldFacility(IslandFacilityObject facility)
     {
-        // 레시피 연구소는 로비 1F 레시피 연구대(Intaraction_RecipeLab)으로 옮겨 가 섬의 건물은 그림만 남긴다(누르는 기능 꺼짐).
+        // 레시피 연구소는 로비 특별층 레시피 연구대(Intaraction_RecipeLab)로 옮겨 가 섬의 건물은 그림만 남긴다(누르는 기능 꺼짐).
         if (facility.IsRecipeLab)
+            return;
+
+        // 가공형 시설(IngredientFacility.csv MachineTids가 있는 것)은 로비 특별층 가공 기계로 옮겨 가 섬 건물은 그림만 남긴다.
+        if (Intaraction_ProcessingMachine.IsMovedToSpecialFloor(facility.FacilityTid))
             return;
 
         if (facility.FacilityTid != 0)

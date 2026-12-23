@@ -280,15 +280,33 @@ public class SaveManager : MonoBehaviour
     }
 
     // 층 ID 체계 버전(SaveData.FloorLayoutVersion). 2 = 아래→위 1~7(B3 B2 B1 1F T1 T2 T3).
-    private const int FLOOR_LAYOUT_VERSION = 2;
+    // 3 = 웹시안 맵(2026-12-24): 1 특별 공방, 2 B2, 3 B1, 4 1F, 5~7 T1~T3. 층 모양이 바뀌어 배치·바닥타일 칸이 맞지 않는다.
+    private const int FLOOR_LAYOUT_VERSION = 3;
 
-    // 구 세이브는 B2가 Order 1인 6층 구성(B2 B1 1F T1 T2 T3)이라 층 ID가 지금보다 1 작다 — 가구 층과 열린 층을 +1로 옮긴다.
-    // 열린 층은 "Order 1~HighestUnlockedFloor"였으므로 그 범위를 +1 한 층들로 바꾼다(기본 개방 층은 FloorModel이 항상 더함).
     private static void MigrateFloorLayout(SaveData data)
     {
         if (data.FloorLayoutVersion >= FLOOR_LAYOUT_VERSION)
             return;
 
+        if (data.FloorLayoutVersion < 2)
+            MigrateFloorLayoutToV2(data);
+
+        // v2 → v3: 층 모양(칸)이 통째로 바뀌었다 — 배치·칠한 바닥타일만 버리고(보유 수는 그대로라 보관 중으로 돌아감)
+        // 로비 진입 시 열린 층에 새 기본 배치를 다시 깐다(UIRootLobby → RebuildPresetLayout). 기본 배치 적용 기록은 남겨야
+        // 이미 깐 층을 보관 재고로 다시 깔고 무료 지급을 또 하지 않는다. 빠진 시설만 EnsureRequiredFacilities가 지급해 놓는다.
+        // 열린 층 ID는 그대로 둔다(옛 1 = B3 → 새 1 = 처음부터 열린 특별 공방).
+        int dropped = data.PlacedFurniture.Count;
+        data.PlacedFurniture.Clear();
+        data.FloorTiles?.Clear();
+        GameInstance.Model.Placement.NeedsLayoutRebuild = true;
+        data.FloorLayoutVersion = FLOOR_LAYOUT_VERSION;
+        Logger.Log($"[SaveManager] 층 모양이 바뀐 구 세이브라 배치 {dropped}건을 보관함으로 돌리고 기본 배치를 다시 깝니다.");
+    }
+
+    // 구 세이브는 B2가 Order 1인 6층 구성(B2 B1 1F T1 T2 T3)이라 층 ID가 지금보다 1 작다 — 가구 층과 열린 층을 +1로 옮긴다.
+    // 열린 층은 "Order 1~HighestUnlockedFloor"였으므로 그 범위를 +1 한 층들로 바꾼다(기본 개방 층은 FloorModel이 항상 더함).
+    private static void MigrateFloorLayoutToV2(SaveData data)
+    {
         foreach (var entry in data.PlacedFurniture)
         {
             if (entry.Floor > 0)
@@ -299,7 +317,7 @@ public class SaveManager : MonoBehaviour
         for (int floor = 1; floor <= data.HighestUnlockedFloor; floor++)
             data.UnlockedFloors.Add(floor + 1);
 
-        data.FloorLayoutVersion = FLOOR_LAYOUT_VERSION;
+        data.FloorLayoutVersion = 2;
         Logger.Log($"[SaveManager] 구 층 구성 세이브를 변환했습니다(층 ID +1, 열린 층 {data.UnlockedFloors.Count}개).");
     }
 

@@ -27,13 +27,13 @@ public class WayPointManager : MonoBehaviour
         MessageBroker.Default.Publish(new CEvent.WaypointGroupRegist(mWaypointGroups.ToArray()));
     }
 
-    // 손님 스폰 층(로비 1층 출입구): 매장층 중 가장 위층(1F). 층 Order는 아래→위로 커진다.
+    // 손님 스폰 층(로비 1층 출입구): 매장층 중 가장 위층(1F). 층 Order는 아래→위로 커진다. 특별층(손님 없음)은 매장층이 아니다.
     public WaypointGroup GetLobbyEntranceGroup()
     {
         WaypointGroup entrance = null;
         foreach (var group in mWaypointGroups)
         {
-            if (group == null || group.IsTerraceZone)
+            if (group == null || !GameInstance.Model.Floor.IsStoreFloor(group.Order))
                 continue;
 
             if (entrance == null || group.Order > entrance.Order)
@@ -42,13 +42,13 @@ public class WayPointManager : MonoBehaviour
         return entrance;
     }
 
-    // 손님 목표 층 선택용: 테라스가 아니고 언락된 매장층(B3~1F) 중 무작위 하나.
+    // 손님 목표 층 선택용: 언락된 매장층(B2~1F) 중 무작위 하나. 테라스·특별층은 빠진다.
     public WaypointGroup GetRandomUnlockedStoreGroup()
     {
         var candidates = new List<WaypointGroup>();
         foreach (var group in mWaypointGroups)
         {
-            if (group == null || group.IsTerraceZone)
+            if (group == null || !GameInstance.Model.Floor.IsStoreFloor(group.Order))
                 continue;
 
             if (GameInstance.Model.Floor.IsUnlocked(group.Order))

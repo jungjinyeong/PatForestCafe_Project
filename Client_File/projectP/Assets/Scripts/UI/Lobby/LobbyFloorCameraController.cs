@@ -8,7 +8,7 @@ using UnityEngine.Rendering.Universal;
 using TMPro;
 using Extension;
 
-// 로비 카메라(매장 B3~1F + 테라스 T1~T3). 층 이동(MoveToFloor — 로비 층 이동 목록 UILobbyFloorList가 부른다), 마우스 휠 줌,
+// 로비 카메라(특별 공방 + 매장 B2~1F + 테라스 T1~T3). 보고 있는 층 종류에 따라 카메라 배경색을 바꾼다(테라스 = 하늘, 특별층 = 어두운 돌). 층 이동(MoveToFloor — 로비 층 이동 목록 UILobbyFloorList가 부른다), 마우스 휠 줌,
 // A/D·←/→ 좌우 이동, W/S·↑/↓ 위아래 이동, 마우스 드래그 이동(가운데 버튼은 항상, 왼쪽 버튼은 배치 모드가 아닐 때)을 담당한다. 이동은 그 층 배치 영역(WaypointGroup.ZoneAreas) 끝까지만 되고, 층을 바꾸면 가운데로 돌아간다.
 // 액자 안쪽 중 아래 UI(배치 트레이)에 가린 부분은 보이지 않는 것으로 친다 — 그래서 트레이를 펼친 동안은 가린 줄만큼 더 내려갈 수 있다.
 // 액자(LobbyViewFrame)가 있으면 월드 중심이 액자 안쪽 가운데에 보이도록 카메라를 옮긴다(줌/해상도가 바뀌어도 매 프레임 맞춘다).
@@ -19,6 +19,10 @@ using Extension;
 public class LobbyFloorCameraController : MonoBehaviour
 {
     [SerializeField] private Camera mCamera;
+    // 층 종류별 카메라 배경색(층 바깥·층 사이 빈 공간). 테라스는 야외 느낌이 나도록 하늘색.
+    [SerializeField] private Color mStoreBgColor = new Color(0.24f, 0.15f, 0.09f, 0f);
+    [SerializeField] private Color mTerraceSkyColor = new Color(0.55f, 0.78f, 0.93f, 0f);
+    [SerializeField] private Color mSpecialBgColor = new Color(0.13f, 0.12f, 0.13f, 0f);
     [SerializeField] private float mScrollThrottleSeconds = 0.2f; // 휠 한 번(노치)당 줌 한 단계만 바뀌도록 하는 디바운스 간격
 
     [Header("Zoom")]
@@ -283,12 +287,27 @@ public class LobbyFloorCameraController : MonoBehaviour
     private void SnapToFloor(WaypointGroup group)
     {
         GameInstance.Model.Floor.SetViewingFloor(group.Order);
+        ApplyBackgroundColor(group.Order);
 
         mFloorY = group.transform.position.y;
         mPanX = 0f;
         mPanY = 0f;
         CacheFloorBounds(group);
         ApplyCameraPosition();
+    }
+
+    // 층 이동은 전환 연출이 화면을 가린 동안 일어나므로 배경색도 바로 바꾼다.
+    private void ApplyBackgroundColor(int floor)
+    {
+        if (mCamera == null)
+            return;
+
+        switch (GameInstance.Model.Floor.GetFloorType(floor))
+        {
+            case CTable.eFloorType.Terrace: mCamera.backgroundColor = mTerraceSkyColor; break;
+            case CTable.eFloorType.Special: mCamera.backgroundColor = mSpecialBgColor; break;
+            default: mCamera.backgroundColor = mStoreBgColor; break;
+        }
     }
 
     // 층의 배치 영역들을 합친 끝(좌우·위아래).

@@ -32,6 +32,7 @@ eFurnitureType,Oven,,오븐 — 매장층 필수 시설(층마다 1개 · 옮기
 eFurnitureType,RecipeLab,,레시피 연구대 — 1F 필수 시설(옮기기만 가능). 로비에서 누르면 레시피 연구실
 eFurnitureType,Mailbox,,우편함 — 1F 필수 시설(옮기기만 가능). 배달 주문이 오면 알림, 누르면 배달 화면
 eFurnitureType,Light,,조명 — 켜기/끄기 상태가 있는 꾸미기 가구(랜턴·촛대 등)
+eFurnitureType,ProcessingMachine,,가공 기계 — 특별층 필수 시설(옮기기만 가능). 누르면 가공섬 시설 팝업(유제품 공방·양봉장)
 eFurnitureCategory,All,,전체 — 표에 쓰지 않는 "전체" 탭 전용 값
 eFurnitureCategory,Facility,,시설 — 계산대·키오스크·계단실·출입구·오븐·레시피 연구대·우편함
 eFurnitureCategory,Display,,진열대
@@ -39,8 +40,9 @@ eFurnitureCategory,Table,,테이블·의자
 eFurnitureCategory,Light,,조명
 eFurnitureCategory,Deco,,장식 — 화분·카펫·자판기 등
 eFurnitureCategory,FloorWall,,바닥·벽지 — 바닥타일과 벽지
-eFloorType,Store,,매장층(B3~1F) — 손님이 빵을 사고 결제하는 층
+eFloorType,Store,,매장층(B2~1F) — 손님이 디저트를 사고 결제하는 층
 eFloorType,Terrace,,테라스층(T1~T3) — 손님이 마지막에 들러 머무는 층
+eFloorType,Special,,특별층(생산 공방) — 손님이 오지 않는 레시피 연구·가공 전용 층. 처음부터 열림
 eIngredientType,Drink,,음료 재료 — 커피머신·레시피 연구소에서 사용
 eIngredientType,Dessert,,빵 재료 — 오븐 반죽에서 사용
 eIngredientType,Both,,공용 재료 — 음료와 빵 양쪽에서 사용(예: 우유)

@@ -22,6 +22,7 @@ Assets/
 │   │                                 #   가구타입 = eFurnitureType의 snake_case (dessert_table, dining_table, recipe_lab, stool, exit, light …)
 │   │                                 #   상태·방향은 타입 뒤에 붙인다 (_empty, _notag, _on/_off, _open, _back/_front …). 버전 번호로 그림 교체
 │   └── {테마}/Tiles/{Floor|Wall|WallOutline|Background}/  # 그 테마의 바닥·벽 타일 + 타일 팔레트
+│                                     #  WallOutline/rt_wall_band_{테마} = 47칸 외곽선 RuleTile(wall_band_47_{테마}_v01.png에서 Tools/Lobby/47칸 외곽선 RuleTile 만들기)
 ├── Datas/Graphic/Furniture/FurniturePrefabs/{eFurnitureType}/ # 배치용 가구 프리팹만 — 가구 종류(enum 이름)별 폴더
 │                                     #  Addressables 그룹 FurniturePrefabs, 주소 FurniturePrefabs/{프리팹명}
 │                                     #  (FurnitureVisualData의 Prefab 참조로 연결)
@@ -37,6 +38,8 @@ Assets/
 │                                     #   06 Diner 07 Greenhouse 08 Pirate 09 Sea 10 Space 11 Witch, 90 = 공용 Deco 폴더(뒤 4자리 순번)),
 │                                     #   Atlas = Furniture{테마}Atlas, Icon = 그림 이름. 바닥타일·벽지 예전 5자리(30002~) 유지 + 테마별 wall_face_floor 조각으로 3TT300 바닥·3TT310 벽지(1×3 Tiled)·3TT205 창문(벽 장식 2×1)
 │                                     #   폴더 이동은 주소(GUID 기준)에 영향 없음. 파일명 변경은 주소가 바뀌므로 CSV VisualPath도 함께 수정
+├── Datas/Graphic/World/              # 로비 층 프리팹 World_{SP|B2|B1|1F|T1|T2|T3}(WaypointGroup.Order = Floor.csv Tid)
+│                                     #  층 모양 = LobbyMapLayout.asset(웹시안 방 사각형·칸막이) → Tools/Lobby/로비 맵 생성이 타일맵을 다시 칠함(타일맵 손으로 고치지 말 것)
 ├── Datas/Graphic/UI/Prefabs/{도메인}/ # UI 프리팹 (스크립트와 같은 도메인 폴더명)
 └── Localization/                     # 언어별 로컬라이징 파일 Localize_{ko,en,ja}.csv (Tools/Localization/로컬라이징 추출로 생성)
     └── Source/LocalizeCommon.csv     #  공용키 원문(Common_·Shop_ 등). 테이블 키는 CSV 타입 행 <string> 컬럼 → {파일명}/{컬럼}/{Tid}

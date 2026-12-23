@@ -15,5 +15,6 @@ namespace CTable
         public string DescKey;
         public string DescSource;
         public string Desc => Localize.Get(DescKey, DescSource);
+        public List<int> MachineTids;
     }
 }

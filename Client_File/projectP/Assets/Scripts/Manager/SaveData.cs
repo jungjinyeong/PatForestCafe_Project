@@ -127,7 +127,7 @@ public class SaveData
     public List<int> UnlockedFloors = new List<int>();
     // 층 기본 배치(FloorPresetData)를 이미 깐 층 ID 목록. 여기 없는 열린 층은 로비 진입 시 기본 배치가 깔린다.
     public List<int> AppliedPresetFloors = new List<int>();
-    // 층 ID 체계 버전. 2 = 아래→위 1~7(B3 B2 B1 1F T1 T2 T3). 0/1 = 그 이전(B2가 Order 1이던 6층 구성).
+    // 층 ID 체계 버전. 3 = 아래→위 1~7(특별 공방 B2 B1 1F T1 T2 T3, 웹시안 층 모양). 2 = 같은 ID의 B3~T3 직사각형 층. 0/1 = 그 이전(B2가 Order 1이던 6층 구성).
     public int FloorLayoutVersion;
     // 가구 크기 체계 버전. 1 = 가구 그림 PPU 32·칸 2배(2026-12-22). 0 = 그 이전(PPU 64) — 불러올 때 배치를 다시 깐다.
     public int FurnitureScaleVersion;

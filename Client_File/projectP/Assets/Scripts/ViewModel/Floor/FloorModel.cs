@@ -3,8 +3,9 @@ using System.Linq;
 using UnityEngine;
 using UniRx;
 
-// 층 잠금 진행도. 층 ID는 Floor.csv(CTable.FloorRow)의 Tid이고 씬의 WaypointGroup.Order와 같다(아래→위 1~7: B3 B2 B1 1F T1 T2 T3).
-// 매장층(FloorType=Store)과 테라스층(FloorType=Terrace)은 각자 UnlockOrder 순서로 따로 해금한다. UnlockOrder 0 = 처음부터 열림(1F, T1).
+// 층 잠금 진행도. 층 ID는 Floor.csv(CTable.FloorRow)의 Tid이고 씬의 WaypointGroup.Order와 같다(아래→위 1~7: 특별 공방 B2 B1 1F T1 T2 T3).
+// 매장층(FloorType=Store)과 테라스층(FloorType=Terrace)은 각자 UnlockOrder 순서로 따로 해금한다. UnlockOrder 0 = 처음부터 열림(1F, T1, 특별 공방).
+// 특별층(FloorType=Special)은 손님이 오지 않는 생산 공방(레시피 연구대·가공 기계)이고 해금 트랙이 없다.
 // 테이블이 없으면 아래 기본값(Floor.csv와 같은 내용)을 쓴다.
 public class FloorModel : IModelBase
 {
@@ -22,8 +23,8 @@ public class FloorModel : IModelBase
     // Floor.csv가 없을 때만 사용하는 기본 층 구성.
     private static readonly FloorInfo[] mDefaultFloors =
     {
-        new FloorInfo { Id = 1, Name = "B3", Desc = "깊은 지하 매장", Type = CTable.eFloorType.Store, UnlockOrder = 3, UnlockCost = 2000 },
-        new FloorInfo { Id = 2, Name = "B2", Desc = "지하 창고 매장", Type = CTable.eFloorType.Store, UnlockOrder = 2, UnlockCost = 1000 },
+        new FloorInfo { Id = 1, Name = "특별 공방", Desc = "생산 공방", Type = CTable.eFloorType.Special, UnlockOrder = 0, UnlockCost = 0 },
+        new FloorInfo { Id = 2, Name = "B2", Desc = "깊은 지하 매장", Type = CTable.eFloorType.Store, UnlockOrder = 2, UnlockCost = 2000 },
         new FloorInfo { Id = 3, Name = "B1", Desc = "지하 매장", Type = CTable.eFloorType.Store, UnlockOrder = 1, UnlockCost = 500 },
         new FloorInfo { Id = 4, Name = "1F", Desc = "메인 로비", Type = CTable.eFloorType.Store, UnlockOrder = 0, UnlockCost = 0 },
         new FloorInfo { Id = 5, Name = "T1", Desc = "테라스", Type = CTable.eFloorType.Terrace, UnlockOrder = 0, UnlockCost = 0 },
@@ -103,6 +104,9 @@ public class FloorModel : IModelBase
     public string GetName(int floor) => GetFloor(floor)?.Name ?? floor.ToString();
 
     public bool IsUnlocked(int floor) => mUnlockedFloors.Contains(floor);
+    // 손님이 디저트를 사러 가는 매장층인지(테라스·특별층이 아님). 테이블에 없는 층은 false.
+    public bool IsStoreFloor(int floor) => GetFloor(floor)?.Type == CTable.eFloorType.Store;
+    public CTable.eFloorType GetFloorType(int floor) => GetFloor(floor)?.Type ?? CTable.eFloorType.Store;
 
     public void SetViewingFloor(int floor)
     {

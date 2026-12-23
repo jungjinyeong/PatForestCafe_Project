@@ -99,6 +99,13 @@ public class InputManager : MonoBehaviour, IManager
                 return;
             }
 
+            var machine = boxCollider2D.GetComponentInParent<Intaraction_ProcessingMachine>();
+            if (machine != null)
+            {
+                machine.Operate();
+                return;
+            }
+
             var mailbox = boxCollider2D.GetComponentInParent<Intaraction_Mailbox>();
             if (mailbox != null)
                 mailbox.OpenDelivery();
