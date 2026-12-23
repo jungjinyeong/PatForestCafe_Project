@@ -1,0 +1,60 @@
+시안 PNG 파일명 규칙
+
+적용 범위
+사용자가 지정한 폴더 바로 아래 PNG 파일에 적용한다.
+파일명만 변경하고 이미지 내용과 폴더 구조는 유지한다.
+테마 폴더는 폴더명을 테마명으로 사용한다. 사용자가 별도로 지정한 테마명이 있으면 우선한다.
+
+공통 규칙
+영문 소문자와 숫자를 사용하고 단어는 밑줄로 구분한다.
+32x64, 48x32, 128x64처럼 가로x세로를 나타내는 항목은 제거한다.
+단독 숫자 32, 48, 64 등도 크기를 뜻하면 제거한다.
+종류를 구분하는 번호와 설명은 순서대로 유지한다. wall_band_47의 47도 유지한다.
+empty, off, on, open, closed, night, nocup, nocushion, notop 등 기존 상태 표기를 그대로 둔다.
+상태가 없는 기본형에는 상태를 추가하지 않는다.
+버전이 없으면 v01을 사용한다. 이미 붙은 버전은 유지한다.
+
+deco 폴더
+기본형은 deco_이름_v01.png
+상태형은 deco_이름_상태_v01.png
+모든 이름 앞에 deco_를 한 번만 붙인다.
+테마 폴더의 이름 치환 규칙은 적용하지 않는다.
+
+테마 폴더 (dessert, diner, forest 등)
+기본형은 이름_테마명_v01.png
+상태형은 이름_상태_테마명_v01.png
+버전 바로 앞에 테마명을 한 번만 붙인다.
+아래 목록에서 원래 이름의 첫 단어에 해당하는 규칙 하나만 적용한다.
+plant → deco_plant
+lamp → light
+stairwell → stairwall
+기존 계단 이름 floor도 stairwall로 변경한다. floor_lamp와 wall_face_floor는 유지한다.
+table → dining_table
+stand → dining_table
+entrance → exit
+desk → recipe_lab
+나머지 단어와 번호는 유지한다. 목록에 없는 이름은 공통 규칙과 폴더 형식만 적용한다.
+
+변경 예시
+deco 폴더
+coat_rack_32x64_empty.png → deco_coat_rack_empty_v01.png
+floor_lamp_32x64_off.png → deco_floor_lamp_off_v01.png
+plant_1_tree.png → deco_plant_1_tree_v01.png
+
+dessert 폴더
+counter_128x64_empty.png → counter_empty_dessert_v01.png
+plant_1_tree.png → deco_plant_1_tree_dessert_v01.png
+lamp_1_lantern_on.png → light_1_lantern_on_dessert_v01.png
+stairwell_128x128.png → stairwall_dessert_v01.png
+table_64_empty.png → dining_table_empty_dessert_v01.png
+stand_2_table.png → dining_table_2_table_dessert_v01.png
+entrance_64x80_open.png → exit_open_dessert_v01.png
+
+forest 폴더 예시
+desk_64_empty.png → recipe_lab_empty_forest_v01.png
+
+실행 및 검증
+변경 전 전체 대상의 새 이름을 계산한다. 이미 규칙에 맞는 파일은 건너뛴다.
+접두사, 테마명, 버전을 중복해서 붙이지 않는다.
+이름이 충돌하면 덮어쓰지 않고 해당 파일을 사용자에게 알린다.
+변경 후 실제 파일명과 개수를 확인하고 변경 건수와 예외를 보고한다.

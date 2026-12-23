@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>숲속 카페(가제) 통합 기획서 v4 (구현 대조 검토판)</title>
+  <style>
+    :root {
+      --bg: #f6f4ef;
+      --surface: #ffffff;
+      --surface-alt: #f0ece3;
+      --text: #2c2825;
+      --text-muted: #6b635b;
+      --primary: #4a6b53;
+      --primary-light: #e6efe8;
+      --accent: #c47d42;
+      --warn-bg: #fff6e6;
+      --warn-border: #d99b26;
+      --warn-text: #7a5200;
+      --chg-bg: #fff1f2;
+      --chg-text: #b91c1c;
+      --chg-border: #f87171;
+      --new-bg: #eef5ff;
+      --new-text: #1d4ed8;
+      --opt-bg: #f4f7f4;
+      --opt-border: #86a38d;
+      --impl-bg: #f5f0ff;
+      --impl-text: #6d28d9;
+      --impl-border: #a78bfa;
+      --add-bg: #ecfdf8;
+      --add-text: #0f766e;
+      --add-border: #5eead4;
+      --border: #dfd9cd;
+      --radius: 10px;
+      --shadow: 0 2px 10px rgba(44, 40, 37, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+
+    /* 편집 툴바 */
+    .editor-toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: #2c2825;
+      color: #f6f4ef;
+      padding: 10px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.18);
+    }
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .toolbar-title {
+      font-weight: 700;
+      font-size: 0.9rem;
+      margin-right: 6px;
+      color: #d9e6dc;
+    }
+    .tb-btn {
+      border: 1px solid rgba(255,255,255,0.22);
+      background: rgba(255,255,255,0.1);
+      color: #ffffff;
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+    }
+    .tb-btn:hover { background: rgba(255,255,255,0.22); }
+    .tb-btn:active { transform: translateY(1px); }
+    .tb-btn.active {
+      background: #4a6b53;
+      border-color: #86a38d;
+    }
+    .tb-btn.red { background: #b91c1c; border-color: #f87171; }
+    .tb-btn.blue { background: #1d4ed8; border-color: #93c5fd; }
+    .tb-btn.green { background: #2f6f44; border-color: #86efac; }
+    .tb-btn.amber { background: #b45309; border-color: #fcd34d; }
+    .tb-btn.purple { background: #6d28d9; border-color: #c4b5fd; }
+    .tb-btn.teal { background: #0f766e; border-color: #5eead4; }
+    .tb-btn.save { background: #e6efe8; color: #2c2825; border-color: #e6efe8; }
+    .tb-status {
+      font-size: 0.78rem;
+      color: #c7dfd0;
+      margin-left: 6px;
+    }
+
+    body.edit-mode main [contenteditable="true"] {
+      outline: 1px dashed rgba(74, 107, 83, 0.35);
+      outline-offset: 2px;
+      border-radius: 4px;
+    }
+    body.edit-mode main [contenteditable="true"]:focus {
+      outline: 2px solid #4a6b53;
+      background: rgba(230, 239, 232, 0.32);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 264px 1fr;
+      min-height: calc(100vh - 52px);
+    }
+
+    nav {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 24px 18px;
+      position: sticky;
+      top: 52px;
+      height: calc(100vh - 52px);
+      overflow-y: auto;
+    }
+
+    .brand {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+    .brand-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+    }
+
+    .nav-group {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin: 18px 0 8px 8px;
+      font-weight: 700;
+    }
+
+    nav a {
+      display: block;
+      padding: 7px 10px;
+      border-radius: 6px;
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.9rem;
+      margin-bottom: 2px;
+      transition: background 0.15s, color 0.15s;
+    }
+    nav a:hover {
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    main {
+      padding: 36px 48px 80px;
+      max-width: 1080px;
+    }
+
+    header.doc-header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px 32px;
+      margin-bottom: 28px;
+      box-shadow: var(--shadow);
+    }
+    header.doc-header h1 {
+      margin: 0 0 8px;
+      font-size: 1.8rem;
+      color: var(--primary);
+    }
+    header.doc-header p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+    .badge.warn {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border: 1px solid #f0d090;
+    }
+    .badge.chg {
+      background: var(--chg-bg);
+      color: var(--chg-text);
+      border: 1px solid #fca5a5;
+    }
+    .badge.impl {
+      background: var(--impl-bg);
+      color: var(--impl-text);
+      border: 1px solid var(--impl-border);
+    }
+    .badge.add {
+      background: var(--add-bg);
+      color: var(--add-text);
+      border: 1px solid var(--add-border);
+    }
+
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px 30px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow);
+      scroll-margin-top: 72px;
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 1.32rem;
+      color: var(--primary);
+      border-bottom: 2px solid var(--primary-light);
+      padding-bottom: 8px;
+    }
+    h3 {
+      margin: 20px 0 8px;
+      font-size: 1.05rem;
+      color: var(--text);
+    }
+    h4 {
+      margin: 14px 0 6px;
+      font-size: 0.95rem;
+      color: var(--text-muted);
+    }
+
+    ul, ol {
+      margin: 6px 0 12px;
+      padding-left: 22px;
+    }
+    li { margin-bottom: 6px; }
+
+    .red-note {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 1px 7px;
+      border-radius: 5px;
+      background: var(--chg-bg);
+      border: 1px solid var(--chg-border);
+      color: var(--chg-text);
+      font-weight: 700;
+      font-size: 0.84em;
+    }
+
+    /* 구현 대조 태그 */
+    .impl-note, .add-note {
+      display: inline;
+      margin-left: 6px;
+      padding: 1px 7px;
+      border-radius: 5px;
+      font-weight: 600;
+      font-size: 0.84em;
+      line-height: 1.8;
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+    }
+    .impl-note {
+      background: var(--impl-bg);
+      border: 1px solid var(--impl-border);
+      color: var(--impl-text);
+    }
+    .add-note {
+      background: var(--add-bg);
+      border: 1px solid var(--add-border);
+      color: var(--add-text);
+    }
+    .impl-note b, .add-note b {
+      font-weight: 800;
+      margin-right: 4px;
+    }
+
+    .new-tag {
+      display: inline-block;
+      margin-right: 6px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--new-bg);
+      color: var(--new-text);
+      font-size: 0.78em;
+      font-weight: 700;
+    }
+
+    .rec-tag {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 0.75em;
+      font-weight: 700;
+    }
+
+    .hold-tag {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      font-size: 0.75em;
+      font-weight: 700;
+    }
+
+    .info-box {
+      background: var(--surface-alt);
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin: 12px 0;
+      font-size: 0.92rem;
+    }
+
+    .log-sample {
+      background: #2b2926;
+      color: #f3ede2;
+      padding: 14px 18px;
+      border-radius: 8px;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 0.88rem;
+      white-space: pre-wrap;
+      margin: 10px 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0 16px;
+      font-size: 0.9rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 9px 12px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: var(--surface-alt);
+      font-weight: 700;
+      color: var(--text);
+    }
+    tr:nth-child(even) td {
+      background: #faf9f6;
+    }
+
+    code {
+      background: var(--surface-alt);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 0.88em;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 14px;
+      margin: 12px 0;
+    }
+
+    .mini-card {
+      background: #faf8f4;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+    }
+    .mini-card h4 {
+      margin: 0 0 6px;
+      color: var(--primary);
+      font-size: 0.96rem;
+    }
+
+    .option-card {
+      background: var(--opt-bg);
+      border: 1px solid var(--opt-border);
+      border-radius: 8px;
+      padding: 14px 16px;
+    }
+    .option-card h4 {
+      margin: 0 0 8px;
+      color: var(--primary);
+      font-size: 0.98rem;
+    }
+    .option-card ul {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 0.89rem;
+    }
+
+    @media (max-width: 860px) {
+      .layout { grid-template-columns: 1fr; }
+      nav { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--border); }
+      main { padding: 20px 18px 60px; }
+    }
+  </style>
+</head>
+<body class="edit-mode">
+
+  <div class="editor-toolbar" contenteditable="false">
+    <div class="toolbar-group">
+      <span class="toolbar-title">✏️ 문서 편집기</span>
+      <button type="button" class="tb-btn active" id="toggleEditBtn" onclick="toggleEdit()">편집 모드 ON</button>
+      <button type="button" class="tb-btn red" onclick="insertTag('red')">+ 빨간 메모</button>
+      <button type="button" class="tb-btn blue" onclick="insertTag('new')">+ 추가 태그</button>
+      <button type="button" class="tb-btn green" onclick="insertTag('rec')">+ 확정/추천</button>
+      <button type="button" class="tb-btn amber" onclick="insertTag('hold')">+ 보류 태그</button>
+      <button type="button" class="tb-btn purple" onclick="insertTag('impl')">+ 구현이 다름</button>
+      <button type="button" class="tb-btn teal" onclick="insertTag('add')">+ 덧붙임</button>
+    </div>
+    <div class="toolbar-group">
+      <button type="button" class="tb-btn save" onclick="downloadHTML()">HTML로 저장</button>
+      <button type="button" class="tb-btn" onclick="resetStorage()">초기화</button>
+      <span class="tb-status" id="saveStatus">자동 저장 활성화</span>
+    </div>
+  </div>
+
+<div class="layout">
+  <nav contenteditable="false">
+    <div class="brand">Forest Cafe GDD</div>
+    <div class="brand-sub">통합 기획서 v4 (구현 대조 검토판)</div>
+
+    <div class="nav-group">공간 · UI</div>
+    <a href="#lobby">1. 로비 및 층 구성</a>
+    <a href="#ui">2. UI 구성 (상단/우측/하단)</a>
+
+    <div class="nav-group">영업 루프</div>
+    <a href="#operation">3. 영업 상태 및 시간 흐름</a>
+    <a href="#season">4. 낮과 밤 · 사계절</a>
+    <a href="#ai">5. 손님 AI · 결제 · 테라스</a>
+
+    <div class="nav-group">제작 · 배달 · 연구</div>
+    <a href="#oven">6. 오븐 &amp; 콤보/캡슐/캔디</a>
+    <a href="#coffee">7. 커피머신 &amp; 둘기 딜리버리</a>
+    <a href="#lab">8. 레시피 연구소 &amp; 도감</a>
+
+    <div class="nav-group">확장 · 검토</div>
+    <a href="#island">9. 가공섬 폐지 &amp; 자동 수급 시안</a>
+    <a href="#town">10. 마을 · 이벤트 · 연출</a>
+    <a href="#issues">11. 변경 검토 요약표</a>
+  </nav>
+
+  <main id="editableRoot">
+    <header class="doc-header">
+      <h1 contenteditable="true">숲속 카페(가제) 통합 기획서 v4</h1>
+      <p contenteditable="true">본문을 직접 클릭해 수정할 수 있습니다. 상단 버튼으로 <strong>빨간 메모 / 추가 / 확정 / 보류 / 구현이 다름 / 덧붙임</strong> 태그를 커서 위치에 삽입하고, 수정 내용은 브라우저에 자동 저장되며 <strong>HTML로 저장</strong> 버튼으로 파일로 내려받을 수 있습니다.</p>
+      <p contenteditable="true" style="margin-top:8px;">2026-12-22 기준 Unity 프로젝트(develop 브랜치, 미커밋 작업 포함) 코드·테이블과 대조했습니다. <strong style="color:var(--impl-text);">구현이 다름</strong> = 기획서 서술과 현재 구현이 다른 부분(현재 동작 기준으로 적음), <strong style="color:var(--add-text);">덧붙임</strong> = 시스템 관점의 보충 의견입니다.</p>
+      <div class="badges" contenteditable="true">
+        <span class="badge">총 7층 구성 (T1~T3 / 1F / B1~B3)</span>
+        <span class="badge">음료 37종 · 빵 11종</span>
+        <span class="badge chg">빨간색 = 변경/검토 필요</span>
+        <span class="badge impl">보라색 = 구현이 다름</span>
+        <span class="badge add">청록색 = 덧붙임</span>
+        <span class="badge warn">직접 편집 및 태그 삽입 지원</span>
+      </div>
+    </header>
+
+    <section class="card" id="lobby" contenteditable="true">
+      <h2>1. 로비 및 층 구성</h2>
+      <table>
+        <thead>
+          <tr><th>구역</th><th>층</th><th>역할 및 기본 제공 시설</th><th>공간 연출 / 외곽 제약</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>테라스</strong></td>
+            <td>T1 ~ T3 (2F~4F)</td>
+            <td>자판기, <strong>포장마차</strong> 등 전용 가구로 부가 수입. <code>[통합 계단실, 출입구]</code> 기본 제공. <span class="red-note">변경: 자판기·캡슐커피와 매출/진열 슬롯 경쟁 방지 필요</span>
+              <span class="impl-note"><b>구현이 다름</b>자판기(30052)·포장마차(30053)는 임시 가구로 있음. 수입은 상품 판매가 아니라 <code>Furniture.csv UseIncome</code>(1회 이용 수입 30G / 60G × 결제 수익 업그레이드 배율)이며, 손님이 가구를 "이용"할 때 들어옴. 재고·진열 슬롯 개념이 없어서 지금은 매출 경쟁이 생기지 않음.</span>
+              <span class="add-note"><b>덧붙임</b>손님은 테라스 좌석(의자)을 예약해야 테라스에 감. 의자가 0개인 층에는 손님이 오지 않으니, 첫 테라스(T1) 기본 배치에 의자를 넣을지 정해야 함.</span></td>
+            <td>배경 &lt; 바닥지형 &lt; 벽 &lt; 가구. 외곽 2칸 수정 불가.</td>
+          </tr>
+          <tr>
+            <td><strong>메인 로비</strong></td>
+            <td>1F</td>
+            <td>초기 오픈. <code>[계산대, 키오스크, 통합계단실, 출입구]</code> 기본 제공.
+              <span class="impl-note"><b>구현이 다름</b>매장층(B3~1F)에는 <code>오븐(30065)</code>도 기본 시설로 놓임. 기본 시설은 모두 <strong>이동만 가능</strong>(철거·보관·판매 불가)하고, 층 배치 한도(층당 40개)에서도 빠짐.</span></td>
+            <td>숲속 실외 컨셉. 외곽 2칸 나무·풀. <span class="red-note">변경: 카메라 뷰가 너무 가까움 → 줌아웃/시야 개선 필요</span>
+              <span class="impl-note"><b>구현이 다름</b>마우스 휠 줌(픽셀 퍼펙트 배율 4단계, 기본에서 한 단계 멀리 = 시야 2배)과 카메라 이동(A/D·W/S·방향키·마우스 드래그, 층 범위 안으로 제한)이 이미 구현됨. 남은 건 기본 줌 단계를 정하는 것(가장 멀리 보면 위·아래층과 월드 바깥 빈 공간도 같이 보임).</span></td>
+          </tr>
+          <tr>
+            <td><strong>지하 매장</strong></td>
+            <td>B1 ~ B3</td>
+            <td>목수 똘이 확장. <code>[계산대, 키오스크, 통합계단실, 출입구]</code> 기본 제공.
+              <span class="impl-note"><b>구현이 다름</b>해금은 층 해금 팝업에서 골드로 함(B1 500 / B2 1,000 / B3 2,000G, T2 4,000 / T3 8,000G — <code>Floor.csv</code>). 시작 시 1F·T1이 열려 있고 매장층/테라스층은 따로 해금함. 잠긴 층은 자물쇠로 표시되고 이동할 수 없음.</span></td>
+            <td>실내 구성. 상단 벽지 딱 맞춤, 외곽 1칸 벽지. <span class="red-note">검토: 초기 출시 3층(1F·B1·T1) 축소 권장</span>
+              <span class="add-note"><b>덧붙임</b>층 수 축소는 코드 수정 없이 <code>Floor.csv</code> 행 제거로 할 수 있음. 다만 씬의 층 오브젝트(World_*)와 층 기본 배치(FP_n)가 층 ID에 묶여 있어서, 중간 층을 뺄 때는 ID를 다시 매기지 말고 행만 지우는 쪽이 안전함.</span></td>
+          </tr>
+        </tbody>
+      </table>
+      <ul>
+        <li><strong>구현 원칙</strong>: 석탑식 적층 + 카메라 전환. <span class="red-note">변경: 비활성 층 동시 AI·좌석 예약 부하 및 마감 엣지케이스 점검</span>
+          <span class="impl-note"><b>구현이 다름</b>손님은 항상 1F 출입구로 들어와 통합 계단실을 통해 다른 층으로 이동하므로, 화면에 안 보이는 층의 손님도 계속 움직임(층별 정지 없음). 계산대에 직원이 없는 층의 손님은 1F에서 결제함.</span>
+          <span class="add-note"><b>덧붙임</b>엣지케이스 방어는 일부 들어가 있음: 결제 줄은 대기 3명 + 결제 1명이 최대이고, 줄이 차면 8초 기다린 뒤 디저트를 진열대에 돌려놓고 떠남. 결제가 20초 안에 안 끝나도 포기함. 마감 60초가 지나면 남은 손님을 일괄 정리함. 부하 측정은 아직 안 함.</span></li>
+        <li><strong>특수 가구 상호작용</strong>: <span class="new-tag">추가</span> 눌러보는 재미(위스퍼 오브 더 하우스 스타일). 탁자 위 노트(연구), 오븐, 탕/조리 기구 등 클릭 상호작용 강화.
+          <span class="impl-note"><b>구현이 다름</b>지금 클릭 상호작용이 있는 가구는 <strong>오븐</strong>(클릭 → 오븐 제작 화면)뿐. 연구 노트는 가구가 아니라 가공섬 [레시피 연구소] 건물 안에 있음.</span>
+          <span class="add-note"><b>덧붙임</b>오븐 클릭이 상호작용 가구의 첫 사례라서, 가구 프리팹에 "클릭 시 열 화면"을 지정하는 공용 컴포넌트로 일반화해 두면 노트·조리 기구를 추가하기 쉬움.</span></li>
+      </ul>
+    </section>
+
+    <section class="card" id="ui" contenteditable="true">
+      <h2>2. UI 구성</h2>
+      <div class="grid-2">
+        <div class="mini-card">
+          <h4>상단 UI</h4>
+          <ul>
+            <li>레벨·경험치바, 날짜/시간, 영업 상태 버튼, 골드(<code>G</code>).
+              <span class="impl-note"><b>구현이 다름</b>영업 시작/조기 마감은 별도 버튼이 아니라 <strong>영업 상태 표시를 누르는 방식</strong>(확인 팝업)으로 합쳐짐. 레벨을 누르면 경험치 안내가 나옴.</span></li>
+            <li>날짜 표기: 1~30일 공통. <span class="red-note">변경: 사계절 1~28일과 통일 필요</span>
+              <span class="impl-note"><b>구현이 다름</b>이미 <strong>계절당 28일</strong>(<code>GameTime.csv SeasonDays</code>)로 통일됨. 표기는 「n일 · 계절」이고 월 표기는 없음.</span></li>
+          </ul>
+        </div>
+        <div class="mini-card">
+          <h4>우측 UI</h4>
+          <ul>
+            <li>소식로그(기본 5줄, 스크롤, 아래→위 연출), 층 이동 버튼.
+              <span class="impl-note"><b>구현이 다름</b>최신 알림을 텍스트 5줄로 보여 주고 최대 20건까지 보관함. 스크롤·아이콘·안 읽음 표시·눌러서 이동·등장 연출은 <span class="hold-tag">보류</span>. 층 이동은 우측 탭의 [층 이동] → 층 목록 팝업(층 설명 포함).</span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="log-sample">🔥 오븐 제작 완료 / 🛵 배달 주문 [n건] 접수 / 📦 생산 완료 / ⚠️ 창고 공간 부족 (수급 일시정지)</div>
+      <p><span class="impl-note"><b>구현이 다름</b>현재 알림 종류: 오븐 굽기 완료, 배달 주문 접수(주문마다 1건), 카페 레벨업, 영업 상태 변경(준비/시작/마감/종료+매출), 새 계절 시작(+ICE/HOT 인기 안내), 진열 디저트 품절, 가구 구매, 층 배치 한도 초과. <strong>「생산 완료」「창고 공간 부족」은 없음</strong> — 창고 용량 제한 자체가 아직 없음.</span></p>
+      <h3>하단 메뉴</h3>
+      <p><code>창고 → 가공섬 → 상점 → 배치 → 직원 → 도감</code> <span class="red-note">검토: 가공섬 별도 화면 폐기 시 버튼 삭제/변경, 환경설정 아이콘 우측 상단/층 컨트롤 분리 여부</span></p>
+      <p><span class="impl-note"><b>구현이 다름</b>하단 메뉴는 없어지고 <strong>우측 세로 탭 + 고정 패널</strong>로 바뀜. 위에서부터 <code>창고 / 상점가 / 의뢰(준비 중) / 직원 / 가구 배치 / 도감 / 가공섬 / 층 이동 / 업그레이드 / 설정</code>. 창고·직원·가구 배치·도감·업그레이드는 패널 안 내용이 바뀌고, 상점가·가공섬·층 이동·설정은 별도 화면이나 팝업을 엶. 환경설정도 이 탭 줄에 들어 있음.</span>
+        <span class="add-note"><b>덧붙임</b>가공섬 화면을 없애면 탭 하나만 빼면 됨. 다만 레시피 연구소와 디저트 미니게임이 지금 가공섬 안에만 있어서 둘을 옮길 곳을 먼저 정해야 함(8·9장 참고).</span></p>
+    </section>
+
+    <section class="card" id="operation" contenteditable="true">
+      <h2>3. 영업 상태 및 시간 흐름</h2>
+      <ul>
+        <li><strong>영업 준비</strong>: 시간 정지, 진열·배치 가능.
+          <span class="impl-note"><b>구현이 다름</b>가구 배치는 <strong>모든 상태에서 가능</strong>(12-22부터 영업 중 배치 허용). 가구를 옮기면 그 가구를 쓰던 손님도 같이 이동함. 준비 상태 시계는 개점 시각(09:00)에 멈춰 있음.</span></li>
+        <li><strong>영업 중 (09:00~21:00)</strong>: 720초(12분). <span class="red-note">변경: 상단 "1시간=24시간" 문구 및 다음 날 AM 8:00 복귀 기준 단일화</span>
+          <span class="impl-note"><b>구현이 다름</b><code>GameTime.csv DayDurationSeconds=720</code>은 <strong>24게임시간 전체</strong>의 길이로 쓰임(실제 1초 = 2게임분). 그래서 09:00~21:00 영업은 실제로 <strong>360초(6분)</strong>임. 다음 날은 08:00이 아니라 <strong>09:00(개점 시각) 영업 준비</strong>로 시작함. 21:00이 되면 자동 마감, 영업 중에는 조기 마감 가능.</span>
+          <span class="add-note"><b>덧붙임</b>기획대로 12분 영업을 원하면 값을 1440으로 바꾸거나, 컬럼 의미를 "영업 시간 길이"로 바꾸는 것(코드 수정) 중에서 정해야 함. 오븐·배달·공방은 게임 시계와 상관없이 실시간으로 진행되니, 영업 길이를 바꾸면 하루 생산량 밸런스도 같이 움직임.</span></li>
+        <li><strong>마감</strong>: 신규 유입 차단, 시간 정지, 가공섬 입장 제한. <span class="red-note">변경: 60초 강제 퇴장 대신 일괄 정산/회수 옵션 검토</span>
+          <span class="impl-note"><b>구현이 다름</b>① 마감 중에도 <strong>시계는 계속 흐르고</strong>, 「영업 종료」가 되어야 멈춤. ② <strong>가공섬 입장 제한 없음</strong>. ③ 남은 손님이 모두 나가거나 60초(<code>ClosingTimeoutSeconds</code>)가 지나면 남은 손님을 <strong>바로 정리(사라짐)</strong>하고 → 영업 종료(저장) → 정산 팝업 → [확인]하면 다음 날 영업 준비. 정리될 때 결제하지 않은 손님의 매출은 들어오지 않음.</span>
+          <span class="add-note"><b>덧붙임</b>「일괄 정산」으로 바꿀 때는 결제 대기 줄에 있던 손님만 매출로 넣고, 아직 진열대 앞에 있는 손님은 디저트를 돌려놓는 규칙(지금 결제 포기 처리와 같음)을 재사용하면 재고 손실이 없음.</span></li>
+        <li><span class="add-note"><b>덧붙임</b>오프라인 수익이 따로 있음: 앱을 끈 동안 <strong>1G/초, 최대 8시간</strong>(임시값, <code>SaveManager</code> 인스펙터)을 다음 접속 때 알림과 함께 지급함. 기획서에 이 항목이 없으니 「카운터 직원 능력치 기반 누적」 기획과 묶어서 수치를 확정해야 함.</span></li>
+      </ul>
+    </section>
+
+    <section class="card" id="season" contenteditable="true">
+      <h2>4. 낮과 밤 · 사계절</h2>
+      <table>
+        <thead>
+          <tr><th>계절</th><th>매장 판매가 배율</th><th>ICE 인기</th><th>HOT 인기</th><th>비고</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>봄</td><td>×1.0</td><td>×1.0</td><td>×1.0</td><td rowspan="4"><span class="red-note">변경: 상단(3~5/6~8/9~11/12~2) vs 사계절(2~4/5~7/8~10/11~1) 월 표기 통일</span>
+            <span class="impl-note"><b>구현이 다름</b>구현에는 <strong>월 개념이 없음</strong>. 1일차가 봄 1일이고, 28일마다 봄→여름→가을→겨울→봄으로 돌아감(<code>Season.csv</code> Tid 순서). 표의 배율은 <code>Season.csv</code> 값과 같음.</span></td></tr>
+          <tr><td>여름</td><td>×1.1</td><td>×1.5</td><td>×0.6</td></tr>
+          <tr><td>가을</td><td>×1.0</td><td>×1.0</td><td>×1.2</td></tr>
+          <tr><td>겨울</td><td>×1.1</td><td>×0.6</td><td>×1.5</td></tr>
+        </tbody>
+      </table>
+      <p><span class="add-note"><b>덧붙임</b>판매가 배율은 손님이 매장에서 낸 <strong>디저트·음료 결제</strong>에만 붙음. 둘기딜리버리 보상과 테라스 가구 이용 수입에는 붙지 않으니, 어디까지 적용할지 정해야 함. ICE/HOT 인기 배율은 손님이 고르는 음료 가중치에 곱해짐. 계절이 바뀌면 가공섬 지도도 계절 섬으로 바뀜(<code>Season.csv IslandPrefab</code>).</span></p>
+      <p><span class="add-note"><b>덧붙임</b>낮/밤 배경은 게임 시계에 따라 바뀌는데(전환 곡선은 <code>DayNightManager</code> 인스펙터 값), 영업이 09~21시에서 끝나고 준비 상태는 09:00에 멈춰 있어서 밤 장면이 보이는 시간은 마감 무렵뿐임. 밤 연출을 살리려면 마감 시각이나 전환 곡선을 같이 맞춰야 함.</span></p>
+    </section>
+
+    <section class="card" id="ai" contenteditable="true">
+      <h2>5. 손님 AI · 결제 · 테라스</h2>
+      <ul>
+        <li><strong>키오스크</strong>: 자동 음료 판매 연계. <span class="red-note">변경: 기존 "디저트만 결제" 규칙과 충돌 정리</span>
+          <span class="impl-note"><b>구현이 다름</b>키오스크는 <strong>「디저트만」 손님의 셀프 결제 전용</strong>이고 음료는 팔지 않음(한 번에 1명, 5초 게이지). 손님 행동은 3종류: 디저트+음료 → 계산대 / 음료만 → 계산대 / 디저트만 → 키오스크. 음료는 손님이 무작위로 고르고, 재료가 있어야 팔리며 재료를 씀(물·얼음·원두는 무한). 모두 못 만들면 아메리카노로 대체함. 키오스크 속도 업그레이드(5→4→3초)는 <span class="hold-tag">보류</span>.</span></li>
+        <li><strong>우물쭈물 손님</strong>: <span class="new-tag">추가</span> 계산대 대기 중 힌트("딸기 과육…") → 블렌더 세기/탬핑 추측. <span class="red-note">검토: 코지 페이스 저해 시 스페셜/이벤트 손님 한정</span>
+          <span class="impl-note"><b>구현이 다름</b>미구현. 비슷한 것으로 <strong>키오스크 이벤트</strong>가 있음: 「디저트만」 손님이 살 디저트가 없으면 50% 확률로 키오스크 옆에서 "?" 말풍선을 띄우고, 손님을 누르면 기뻐함(보상 없음). 나머지 50%는 진열대를 둘러보다 나감.</span>
+          <span class="add-note"><b>덧붙임</b>우물쭈물 손님을 만들면 키오스크 이벤트의 "말풍선 → 손님 클릭" 흐름을 그대로 쓰고 클릭 뒤에 미니게임을 붙이는 방식이 가장 적게 듦.</span></li>
+        <li><strong>단골 손님</strong>: <span class="new-tag">추가</span> 도감 기반 기존 주문 대응. <span class="impl-note"><b>구현이 다름</b>미구현. 손님은 모두 같은 규칙으로 생성되고 저장되지 않음(개체 구분 없음).</span></li>
+        <li><strong>테라스</strong>: 좌석 예약, 자판기·포장마차 추가. <span class="red-note">변경: 동일 가구 재이용 확률 감소 및 마감 시 퇴장 동선 검증</span>
+          <span class="impl-note"><b>구현이 다름</b>재이용 확률 감소는 이미 있음: 같은 종류 가구를 n번 쓴 뒤 다시 쓸 확률이 0.5ⁿ. 결제 후 50% 확률로 테라스에 가고 싶어 하고, 열린 테라스층의 빈 좌석을 예약해야 감 → 앉기 → 테라스 가구 이용(3~5초) → 퇴장. 마감 때는 위 60초 정리 규칙을 따름.</span>
+          <span class="add-note"><b>덧붙임</b>기획상 "손님에게 돈 개념 없음"으로 정해져 있어서, 테라스 수입은 손님 지갑이 아니라 가구 고정 수입임. 자판기·캡슐커피를 상품 판매형으로 바꾸면 이 전제부터 다시 정해야 함.</span></li>
+      </ul>
+    </section>
+
+    <section class="card" id="oven" contenteditable="true">
+      <h2>6. 오븐 &amp; 콤보 / 캡슐커피 / 캔디</h2>
+      <ul>
+        <li><strong>오븐 배치형 전환</strong>: <span class="new-tag">추가</span> 층별 고정보다 상점 구매·배치형으로 각 오븐 독립 생산. <span class="red-note">변경: 본문 "모든 층 기능 연동·시간 정지" vs 현재 구현 "가공섬 공장·오프라인 진행" 일치화</span>
+          <span class="impl-note"><b>구현이 다름</b>오븐은 <strong>매장층마다 1대씩 기본으로 놓이는 시설</strong>(상점에서 사는 게 아님, 이동만 가능)이고, 누르면 오븐 제작 화면이 열림. 다만 생산 데이터는 <strong>게임 전체에 하나</strong>(트레이 2~3칸 공유)라서, 어느 층 오븐을 눌러도 같은 트레이가 나옴 → 오븐별 독립 생산은 아님. 굽기는 <strong>실제 시간 기준</strong>이라 영업 상태·시간 정지와 상관없이 앱을 꺼도 진행되고, 끝나면 창고에 품질별로 자동 보관됨. 가공섬 공장은 없어짐(진입은 로비 오븐).</span>
+          <span class="add-note"><b>덧붙임</b>오븐별 독립 생산으로 가려면 생산 데이터를 "가구 인스턴스(층+칸)"별로 나누고, 오븐을 옮기거나 층 배치를 초기화할 때 굽던 트레이를 어떻게 할지 규칙이 필요함. 오븐 레벨(트레이 2/3/3칸, 15/12/10초)도 지금은 전체 공용이라 같이 정해야 함.</span></li>
+        <li><strong>속성·콤보 시스템</strong>: <span class="new-tag">추가</span> 크림+크림=퐁실퐁실, 빨강+노랑+초록=신호등, 중첩 콤보(몽실몽실), 콘테스트 활용. <span class="red-note">변경: 콤보 우선순위·스택 상한·인벤토리 스택 폭발 방지 규칙 필수</span>
+          <span class="impl-note"><b>구현이 다름</b>콤보는 미구현. 지금 있는 것: 재료 <strong>속성 태그</strong>(재료·빵 CSV의 Tags) 표시, 추가 재료 5칸(속성만 붙고 효과 없음, 재료는 소모), 기본 재료 <strong>등급(하/중/고) 평균 반올림 → 완성 품질</strong>(판매가 ×1.0/1.2/1.5). 창고 빵 재고는 <strong>빵 종류 × 품질 3단계</strong>로만 나뉨.</span>
+          <span class="add-note"><b>덧붙임</b>콤보 결과를 재고 키(빵 종류+품질)에 더하면 스택 종류가 곱으로 늘어남. 콤보는 "판매 시 배율 / 손님 반응"처럼 <strong>재고에 저장하지 않는 효과</strong>로 두거나, 빵 하나당 대표 콤보 1개만 붙이는 상한을 두는 것을 추천함.</span></li>
+        <li><strong>캡슐커피</strong>: <span class="new-tag">추가</span> 원두 가공→육각형 스탯→네이밍→자동판매. <span class="red-note">검토: 일반 음료·자판기와 매출 경쟁 방지(전용 슬롯/DLC 격리)</span> <span class="impl-note"><b>구현이 다름</b>미구현. 원두는 지금 <strong>무한 재료</strong>(소모 없음)라서 원두를 가공하는 루프를 만들려면 원두를 유한 재료로 바꾸거나 별도 원두 아이템이 필요함.</span></li>
+        <li><strong>캔디</strong>: <span class="new-tag">추가</span> 색소 투입·성형·캐릭터 모양 커팅. <span class="red-note">검토: 1차 출시(EA) 제외 및 이벤트/업데이트 편입 권장</span> <span class="impl-note"><b>구현이 다름</b>미구현.</span></li>
+      </ul>
+    </section>
+
+    <section class="card" id="coffee" contenteditable="true">
+      <h2>7. 커피머신 &amp; 둘기 딜리버리</h2>
+      <ul>
+        <li>일반 영업은 자동 판매, 직접 조리는 배달/이벤트 중심. <span class="new-tag">추가</span> <strong>라떼 아트</strong> 연출. <span class="red-note">변경: 수동 미니게임 증식으로 인한 피로도·경제 밸런스 재조정</span>
+          <span class="impl-note"><b>구현이 다름</b>구조는 같음: 매장 음료는 계산대에서 자동 결제(재료 소모), 커피머신 직접 제작은 둘기딜리버리 배달용. 라떼 아트·탬핑 같은 조작 미니게임은 없음 — 커피머신은 재료 슬롯을 채우고 HOT/ICE를 고르는 조합 방식임. 커피머신에서는 도감에 발견된 레시피만 성공함.</span></li>
+        <li>37종 음료(4,500~6,000G), 주문서 최대 3장, 별점(★☆☆~★★★) 및 스탬프 보상.
+          <span class="impl-note"><b>구현이 다름</b>37종·가격대·주문서 3장은 같음(+픽업대 3칸). <strong>별점과 스탬프는 없음</strong>. 보상 = 메뉴 가격 × (1 + 충족한 토핑/포함 요청 수 × 0.2 − 제외 속성을 어겼으면 0.2) 골드. 주문은 도감에 발견된 음료에서만 나오고, 배달 후 20초 뒤에 채워짐.</span>
+          <span class="add-note"><b>덧붙임</b>별점은 지금 공식의 "요청 충족 수"를 0~2개 → ★1~3으로 바꿔 쓰면 데이터 추가 없이 붙일 수 있음. 스탬프(누적 보상)는 저장 데이터와 보상 표가 새로 필요함.</span></li>
+      </ul>
+    </section>
+
+    <section class="card" id="lab" contenteditable="true">
+      <h2>8. 레시피 연구소 &amp; 도감</h2>
+      <ul>
+        <li><strong>배치형 전환</strong>: <span class="new-tag">추가</span> 카페/조리실 내 연구실 배치 후 탁자 위 노트 클릭으로 연구. <span class="red-note">변경: 연구권 소모·재료 차감 규칙(기획 본문 vs 현재 구현) 통일</span>
+          <span class="impl-note"><b>구현이 다름</b>연구소는 배치형이 아니라 <strong>가공섬 [레시피 연구소] 건물</strong>에서만 들어감. 화면은 「연구 노트」 연출(컵 페인팅·노트 스케치·도장)로 바뀜. 소모 규칙: <strong>아직 발견하지 않은 레시피와 맞을 때만</strong> 레시피 개발권(아이템 1002) 1장 + 재료(무한 재료 제외, ICE면 얼음 포함)를 쓰고 도감에 등록함. 이미 발견한 조합이나 맞는 레시피가 없으면 <strong>아무것도 쓰지 않음</strong>. 재료는 최대 9번 넣을 수 있고, 첫 재료를 넣은 뒤에는 온도를 바꿀 수 없음.</span>
+          <span class="add-note"><b>덧붙임</b>레시피 개발권을 얻는 방법이 <strong>아직 없음</strong>(치트로만 지급, Item.csv 가격 500G가 있지만 상점에서 팔지 않음). 실패하면 아무것도 안 쓰기 때문에, 개발권은 "발견할 때 내는 비용"일 뿐 조합을 아무리 시도해도 손해가 없음 → 무차별 대입을 막을지(시도 비용) 정해야 함.</span></li>
+        <li>빵 11종(상점 구매), 도감 책 UI. <span class="red-note">검토: 미해금 조합 실패 시 힌트/보상 정책 확정</span>
+          <span class="impl-note"><b>구현이 다름</b>빵 11종은 같음. 기본 해금은 식빵 하나이고 나머지는 상점가 [빵 레시피]에서 골드로 삼. 도감은 책 형태(전체/음료/디저트 탭, 미발견은 ??? + 얻는 방법 안내)로 구현됨. 연구 실패 시에는 "개발 실패" 도장만 찍히고 힌트·보상은 없음.</span>
+          <span class="add-note"><b>덧붙임</b>음료 재료 중 복숭아·민트·꿀·코코넛·장미 5종(12-16 추가)은 쓰는 레시피가 없어서, 지금은 이 재료를 넣고 연구하면 반드시 실패함. 레시피를 추가하거나 힌트 대상에서 빼야 함.</span></li>
+      </ul>
+    </section>
+
+    <section class="card" id="island" contenteditable="true">
+      <h2>9. 가공섬 폐지 &amp; 자동 수급 시스템 시안</h2>
+      <p>별도 풀스크린 '가공섬' 화면을 없애고, <strong>"유저가 심어놓으면 직원이 자동 수급 + 업그레이드로 생산할 재료 종류 증가"</strong> 코어 루프를 살리는 대안 시안입니다.</p>
+      <p><span class="impl-note"><b>구현이 다름</b>현재 가공섬은 <strong>별도 화면으로 남아 있음</strong>. 계절마다 바뀌는 월드 섬(전용 카메라)이고, 지도의 시설(목장·유제품 공방·농장·커피 농장·양봉장)을 누를 때마다 그 시설의 재료 중 1개를 무작위로 얻음. 차 재배(1004)는 지도에 없음. 섬에 남은 기능은 채집, 디저트 미니게임(자리표시자), 레시피 연구소.</span></p>
+
+      <h3>9-1. 핵심 루프 &amp; 업그레이드 축</h3>
+      <div class="info-box">
+        <strong>핵심 루프:</strong> <code>씨앗/묘목/가축 배치(유저)</code> → <code>일꾼·동물 자동 생산</code> → <code>창고 자동 입고 + 소식로그 알림</code> → <code>업그레이드(슬롯·품종·속도·수량)</code>
+      </div>
+      <p><span class="add-note"><b>덧붙임</b>이 루프의 뼈대는 <strong>「재배형 공방」으로 이미 있음</strong>: 골드로 일꾼 고용(100G부터 1.5배씩 증가) → 슬롯 3칸에 생산할 재료를 지정 → 5초마다 1개씩 창고에 자동 입고(저장됨, 화면을 안 열어도 진행). 다만 상점가 [공방 거래] 버튼은 지금 "준비 중" 자리표시자라 플레이어가 들어갈 길이 없음. 시안을 고를 때 공방 데이터(슬롯·일꾼·재료)를 그대로 쓰고 <strong>들어가는 곳(외곽 텃밭/조리실/택배)만 바꾸는 쪽</strong>이 구현 비용이 가장 적음. 이때 자동 입고 알림이 없으니 함께 추가해야 함.</span></p>
+      <ul>
+        <li><strong>슬롯(밭/우리/줄) 확장</strong>: 동시에 심어둘 수 있는 재료 종류 수 증가 (예: 2칸 → 4칸 → 6칸). <span class="impl-note"><b>구현이 다름</b>공방 슬롯은 3칸으로 고정(확장 없음). 일꾼 수가 동시에 돌릴 수 있는 슬롯 수를 정함.</span></li>
+        <li><strong>품종 해금</strong>: 상점 구매/업그레이드로 심을 수 있는 재료 종류 확장. <span class="impl-note"><b>구현이 다름</b>해금 단계 없음. 공방에서는 처음부터 재료를 골라 지정할 수 있음.</span></li>
+        <li><strong>수급 효율</strong>: 직원/동물 레벨업으로 수량 증가(1→2→3개) 및 생산 주기 단축. <span class="impl-note"><b>구현이 다름</b>생산량(1개)·주기(5초)는 코드에 고정된 상수. 일꾼은 모두 같고 레벨이 없음. 직업사무소 직원(바리스타 등) 채용은 명단 등록까지만 되고 업무 배치는 없음.</span></li>
+        <li><strong>품질 업그레이드</strong>: <span class="red-note">주의: 음료 재료 무등급 원칙에 따라 빵 주재료 계열에만 적용</span> <span class="add-note"><b>덧붙임</b>지금 데이터도 이 원칙과 같음: 재료 표(<code>Ingredient.csv</code>)에서 등급(1~3)은 빵 재료에만 있고 음료 재료는 등급이 없음. 중·고급 재료는 지금 재료 상점(×2/×4 가격)과 빵 미니게임 보상(하70/중25/고5%)으로만 얻음.</span></li>
+        <li><strong>미니게임 포지션</strong>: "안 하면 손해"가 아닌 "심심할 때 도와주면 즉시 수확/보너스"로 경량화.</li>
+      </ul>
+
+      <h3>9-2. 공간 구성 대안 (가공섬 별도 화면 폐기 시안)</h3>
+      <div class="grid-3">
+        <div class="option-card">
+          <h4>시안 1: 카페 외곽/주변 환경 흡수형 <span class="rec-tag">추천</span></h4>
+          <ul>
+            <li><strong>구조</strong>: 별도 섬 이동 버튼 삭제. 1F 로비 외곽(나무·풀·울타리 경계)이나 테라스 확장 구역에 작은 텃밭/화분/우유통/양봉상자 배치.</li>
+            <li><strong>동작</strong>: 슬롯 클릭 → 씨앗/가축 배치 → 직원이 주기적으로 수확해 창고 입고.</li>
+            <li><strong>장점</strong>: 카메라 줌아웃만으로 '카페 + 수급'이 한 화면에 보여 살아있는 디오라마 감성 극대화.</li>
+            <li><span class="add-note"><b>덧붙임</b>외곽 2칸은 지금 배치 불가 구역이라, 텃밭 슬롯은 플레이어 배치 가구가 아니라 층 기본 배치(FP)에 넣는 고정 시설(계산대·오븐처럼)로 만드는 게 맞음. 가장 멀리 본 줌 단계에서 외곽까지 한 화면에 보이는지 확인 필요.</span></li>
+          </ul>
+        </div>
+        <div class="option-card">
+          <h4>시안 2: 백룸(조리실) 통합형</h4>
+          <ul>
+            <li><strong>구조</strong>: 가공섬을 없애고 카페 뒤편/지하의 작은 조리실로 통합.</li>
+            <li><strong>동작</strong>: 오븐·커피머신·유제품·수급 슬롯을 한 공간에 묶고 심기/교체 위주로 단순화.</li>
+            <li><strong>장점</strong>: 7층 적층 구조 및 층 이동 문법 그대로 유지 가능, 구현 리스크 낮음.</li>
+            <li><span class="add-note"><b>덧붙임</b>조리실을 "층"으로 만들면 층 종류(매장/테라스)에 세 번째 종류를 추가하고 손님이 들어가지 않게 막아야 함. 오븐은 이미 매장층마다 있어서 조리실과 역할이 겹침.</span></li>
+          </ul>
+        </div>
+        <div class="option-card">
+          <h4>시안 3: 택배/계약 메타포 전환형</h4>
+          <ul>
+            <li><strong>구조</strong>: 땅/섬 자체 삭제. 상점·우편함·소식지에서 "농장 정기구독/계약" 체결.</li>
+            <li><strong>동작</strong>: 택배 배송 연출과 연동되어 주기적으로 재료 박스 도착.</li>
+            <li><strong>장점</strong>: 맵 공간(타일/동선/AI) 미점유. <span class="red-note">참고: 시안 1(외곽 텃밭) + 시안 3(일부 특수 원물 택배) 혼합이 가장 밸런스 우수</span></li>
+            <li><span class="add-note"><b>덧붙임</b>12-15에 만든 계절 섬 아트(계절별 지도·건물·움직이는 그림)를 쓰지 않게 되니, 폐기할지 다른 곳(예: 택배 출발지 연출, 소식지 배경)에서 다시 쓸지 함께 정해야 함.</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <h3>9-3. 수급 UI &amp; 예외 처리 시안</h3>
+      <table>
+        <thead>
+          <tr><th>구분</th><th>시안 A</th><th>시안 B</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>수급 UX</strong></td>
+            <td><strong>미니 패널/소형 팝업형</strong><br>카페 화면 유지 + 오브젝트/하단 클릭 시 슬롯만 보이는 소형 UI로 심기·교체·업그레이드.</td>
+            <td><strong>텃밭 뷰 유지(조작 단순화)</strong><br>별도 뷰를 쓰되 복잡한 생산계획표 없이 땅/우리 클릭 → 재료 선택 → 끝.</td>
+          </tr>
+          <tr>
+            <td><strong>창고 가득 참</strong></td>
+            <td><strong>일시 정지형 <span class="rec-tag">추천</span></strong><br>생산 즉시 중단 + 소식로그 <code>⚠️ 창고 공간 부족 (수급 일시정지)</code> 경고.</td>
+            <td><strong>버퍼형</strong><br>임시 보관함에 최대 N개까지 누적 보관, 초과분만 생산 정지.</td>
+          </tr>
+          <tr>
+            <td><strong>기존 가공섬 1/2안</strong></td>
+            <td colspan="2"><span class="red-note">통합 권장: 기존 1안(창고 차감·생산계획) vs 2안(공급협약·병렬라인)의 복잡함 제거 → '심기 + 자동 수급' 단일 모델로 정리</span></td>
+          </tr>
+        </tbody>
+      </table>
+      <p><span class="impl-note"><b>구현이 다름</b><strong>창고 용량 제한이 없음</strong>(창고는 하나, 개수 무제한). 그래서 "창고 가득 참" 예외는 지금 일어나지 않음. 지금 공방은 화면을 안 열어도 5초마다 계속 쌓임.</span>
+        <span class="add-note"><b>덧붙임</b>일시 정지형을 고르면 창고 용량(전체 칸 수 또는 재료별 상한)과 확장 방법을 먼저 정해야 함. 공방이 실시간으로 쌓이니, 용량을 안 두려면 "오프라인 최대 누적 시간" 상한이라도 필요함(현재 오프라인 수익만 8시간 상한이 있음).</span></p>
+
+      <div class="info-box">추가 아이디어: <code>선물세트 만들기</code>(잉여 빵 처리), <code>캡슐커피 판매</code></div>
+    </section>
+
+    <section class="card" id="town" contenteditable="true">
+      <h2>10. 마을 · 이벤트 · 연출</h2>
+      <ul>
+        <li><strong>마을 콘텐츠</strong>: <span class="new-tag">추가</span> 축제(딸기 축제 등), 소식지(날씨·계절·인기음료), 단체주문(학교/유치원), 콘테스트. <span class="red-note">검토: 단체주문은 EA 이후/시즌 이벤트로 단계화</span>
+          <span class="impl-note"><b>구현이 다름</b>전부 미구현. 우측 탭의 [의뢰]는 자리만 있고 "준비 중" 안내가 뜸. 소식지와 비슷한 것으로 새 계절 시작 알림(ICE/HOT 인기 안내)만 있음.</span>
+          <span class="add-note"><b>덧붙임</b>단체주문은 둘기딜리버리 주문(음료 + 추가 요청)을 "여러 잔·마감 시간 있는 주문"으로 넓히면 되고, [의뢰] 탭 자리를 쓰면 됨.</span></li>
+        <li><strong>연출</strong>: <span class="new-tag">추가</span> 택배 배송 연출(시안 3과 연계 가능), 해금 시 나무 성장 연출. <span class="impl-note"><b>구현이 다름</b>미구현. 층을 옮길 때 화면 전환 애니메이션만 있음.</span></li>
+      </ul>
+    </section>
+
+    <section class="card" id="issues" contenteditable="true">
+      <h2>11. 변경 검토 요약표</h2>
+      <table>
+        <thead>
+          <tr><th>영역</th><th>기존/안건</th><th><span style="color:var(--chg-text);">빨간색 변경/검토 포인트</span></th></tr>
+        </thead>
+        <tbody>
+          <tr><td>가공섬·수급</td><td>별도 가공섬 풀스크린 (1/2안 혼재)</td><td><span class="red-note">시안 1(외곽 텃밭)·2(조리실)·3(택배 계약) 중 확정 + '일시정지형' 예외처리</span>
+            <span class="impl-note"><b>구현이 다름</b>현재: 계절 섬(클릭 채집) + 재배형 공방(자동 생산, 진입 경로 없음). 창고 용량 없음.</span></td></tr>
+          <tr><td>시간·계절</td><td>3~5 vs 2~4 / 28일 vs 30일</td><td><span class="red-note">단일 기준 확정 및 타임스케일·다음 날 시작 시각 통일</span>
+            <span class="impl-note"><b>구현이 다름</b>현재: 계절당 28일·월 없음, 영업 실제 6분(720초 = 24시간), 다음 날 09:00 준비 시작.</span></td></tr>
+          <tr><td>오븐·연구</td><td>전체 화면/섬 vs 배치·상호작용</td><td><span class="red-note">시간 정지·오프라인 진행 분리 및 연구실·유제품공장 동선 확정</span>
+            <span class="impl-note"><b>구현이 다름</b>현재: 오븐 = 매장층 기본 시설(데이터는 전체 공용) + 실시간 진행. 연구소 = 가공섬 건물.</span></td></tr>
+          <tr><td>미니게임</td><td>라떼아트·탬핑·캔디·캡슐</td><td><span class="red-note">코지 페이스 유지 위해 상시 코어 vs 이벤트/DLC 분리</span>
+            <span class="impl-note"><b>구현이 다름</b>현재: 넷 다 미구현. 있는 것은 디저트 미니게임(자리표시자)과 연구 노트 연출뿐.</span></td></tr>
+          <tr><td>경제·AI</td><td>자동판매·키오스크·우물쭈물·단골</td><td><span class="red-note">등급·콤보 규칙 통일, 스택 폭발 방지, 7층 부하 축소</span>
+            <span class="impl-note"><b>구현이 다름</b>현재: 키오스크 = 디저트만 결제, 우물쭈물·단골 미구현, 등급은 빵 재료만(품질 3단계).</span></td></tr>
+          <tr><td><span class="add-note"><b>덧붙임</b>임시 수치</span></td><td>코드 상수로 박혀 있는 값들</td><td><span class="add-note"><b>덧붙임</b>오븐 레벨표, 공방(슬롯 3·5초·1개·고용비), 배달 확률/보너스, 손님 확률(구매 80%·테라스 50%·키오스크 이벤트 50%·재이용 0.5ⁿ), 키오스크 5초, 오프라인 1G/초·8시간이 아직 테이블이 아니라 코드에 있음. 기획 수치를 확정하면 테이블(Config)로 옮기는 작업이 따로 필요함.</span></td></tr>
+          <tr><td><span class="add-note"><b>덧붙임</b>획득 경로 공백</span></td><td>얻을 방법이 없는 자원</td><td><span class="add-note"><b>덧붙임</b>레시피 개발권(1002), 차 재배 재료(홍차잎·녹차가루·타로 — 시설이 지도에 없어 상점 구매만 가능), 공방 진입. 출시 전 루프가 끊기지 않게 우선 정해야 함.</span></td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+</div>
+
+<script>
+  // 원본(v4)과 다른 키를 써서, 브라우저에 저장된 원본 편집본이 이 검토판을 덮어쓰지 않게 한다.
+  const STORAGE_KEY = "forest_cafe_gdd_v4_impl_review_html";
+  const root = document.getElementById("editableRoot");
+  const statusEl = document.getElementById("saveStatus");
+  const toggleBtn = document.getElementById("toggleEditBtn");
+  let isEditMode = true;
+  let saveTimer = null;
+
+  // 자동 저장 불러오기
+  (function loadSaved() {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      root.innerHTML = saved;
+      statusEl.textContent = "저장된 내용 불러옴";
+    }
+  })();
+
+  // 변경 시 자동 저장
+  root.addEventListener("input", () => {
+    statusEl.textContent = "저장 중...";
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      localStorage.setItem(STORAGE_KEY, root.innerHTML);
+      const now = new Date();
+      statusEl.textContent = "자동 저장됨 " + now.toTimeString().slice(0, 5);
+    }, 400);
+  });
+
+  // 편집 모드 토글
+  function toggleEdit() {
+    isEditMode = !isEditMode;
+    document.body.classList.toggle("edit-mode", isEditMode);
+    toggleBtn.classList.toggle("active", isEditMode);
+    toggleBtn.textContent = isEditMode ? "편집 모드 ON" : "편집 모드 OFF";
+    root.querySelectorAll("[contenteditable]").forEach(el => {
+      el.setAttribute("contenteditable", isEditMode ? "true" : "false");
+    });
+  }
+
+  // 태그 삽입
+  function insertTag(type) {
+    if (!isEditMode) toggleEdit();
+    const sel = window.getSelection();
+    if (!sel.rangeCount) {
+      alert("태그를 넣을 위치의 본문을 먼저 클릭해 주세요.");
+      return;
+    }
+    const range = sel.getRangeAt(0);
+    if (!root.contains(range.commonAncestorContainer)) {
+      alert("본문 영역 안을 클릭한 뒤 태그 버튼을 눌러 주세요.");
+      return;
+    }
+
+    const span = document.createElement("span");
+    if (type === "red") {
+      span.className = "red-note";
+      span.textContent = "변경: 메모 입력";
+    } else if (type === "new") {
+      span.className = "new-tag";
+      span.textContent = "추가";
+    } else if (type === "rec") {
+      span.className = "rec-tag";
+      span.textContent = "확정";
+    } else if (type === "hold") {
+      span.className = "hold-tag";
+      span.textContent = "보류";
+    } else if (type === "impl" || type === "add") {
+      span.className = type === "impl" ? "impl-note" : "add-note";
+      const label = document.createElement("b");
+      label.textContent = type === "impl" ? "구현이 다름" : "덧붙임";
+      span.appendChild(label);
+      span.appendChild(document.createTextNode("메모 입력"));
+    }
+
+    range.deleteContents();
+    range.insertNode(span);
+    const space = document.createTextNode(" ");
+    span.after(space);
+    range.setStartAfter(space);
+    range.collapse(true);
+    sel.removeAllRanges();
+    sel.addRange(range);
+
+    root.dispatchEvent(new Event("input"));
+  }
+
+  // 현재 상태를 HTML 파일로 다운로드
+  function downloadHTML() {
+    const clone = document.documentElement.cloneNode(true);
+    const blob = new Blob(["<!DOCTYPE html>\n" + clone.outerHTML], { type: "text/html;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "forest_cafe_gdd-v4-impl-review-edited.html";
+    a.click();
+    URL.revokeObjectURL(a.href);
+    statusEl.textContent = "HTML 파일 저장됨";
+  }
+
+  // 초기화
+  function resetStorage() {
+    if (confirm("브라우저에 저장된 수정 내용을 지우고 원본으로 되돌릴까요?")) {
+      localStorage.removeItem(STORAGE_KEY);
+      location.reload();
+    }
+  }
+</script>
+</body>
+</html>
