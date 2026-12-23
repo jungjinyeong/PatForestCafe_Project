@@ -17,21 +17,25 @@ Assets/
 ├── Datas/Texture/                    # 텍스처 이미지
 ├── Datas/Characters/                 # 캐릭터 프리팹
 ├── Datas/Characters/Animations/      # 애니메이션 클립 및 컨트롤러
-├── Datas/Graphic/Furniture/FurnitureArt/     # 가구 아트 원본 (png, 타일 에셋, 타일 팔레트)
-│   ├── Tiles/                        # 바닥·벽 타일 및 타일 팔레트
-│   ├── Display/                      # 빵·상품 진열용 가구 = 매장용
-│   ├── Dining/                       # 손님이 사용하는 테이블·의자 = 테라스용
-│   └── Counter/ Kiosk/ Exit/ Oven/ … # 그 밖의 분류 (필수 시설도 그림 분류 폴더에 둔다)
-├── Datas/Graphic/Furniture/FurniturePrefabs/ # 배치용 가구 프리팹만
+├── Datas/Graphic/Furniture/FurnitureArt/{테마}/  # 가구 아트 원본 — 테마별 폴더 (Forest, Japan, Modern, Witch … / Deco = 테마 없는 공용 장식)
+│   │                                 #  그림 이름 규칙: {가구타입}_{테마}_v{번호}.png (예: counter_forest_v01.png, dessert_table_japan_v01.png)
+│   │                                 #   가구타입 = eFurnitureType의 snake_case (dessert_table, dining_table, recipe_lab, stool, exit, light …)
+│   │                                 #   상태·방향은 타입 뒤에 붙인다 (_empty, _notag, _on/_off, _open, _back/_front …). 버전 번호로 그림 교체
+│   └── {테마}/Tiles/{Floor|Wall|WallOutline|Background}/  # 그 테마의 바닥·벽 타일 + 타일 팔레트
+├── Datas/Graphic/Furniture/FurniturePrefabs/{eFurnitureType}/ # 배치용 가구 프리팹만 — 가구 종류(enum 이름)별 폴더
 │                                     #  Addressables 그룹 FurniturePrefabs, 주소 FurniturePrefabs/{프리팹명}
 │                                     #  (FurnitureVisualData의 Prefab 참조로 연결)
-├── Datas/Graphic/Furniture/FurnitureVisual/  # 가구 아트 설정 SO(FurnitureVisualData: 프리팹·방향별 그림·회전 방식)
+├── Datas/Graphic/Furniture/FurnitureVisual/{eFurnitureType}/  # 가구 아트 설정 SO(FurnitureVisualData: 프리팹·방향별 그림·회전 방식)
 │                                     #  주소 FurnitureVisual/{에셋명}(생성/이름 변경 시 자동 등록)
 │                                     #  = Furniture.csv / SubFurniture.csv의 VisualPath
-│                                     # ★ 가구 폴더 규칙: 프리팹·아트 설정은 그 가구 그림이 있는 FurnitureArt 하위 폴더와
-│                                     #   같은 이름의 폴더에 둔다 (예: FurnitureArt/Oven/oven_v02.png →
-│                                     #   FurniturePrefabs/Oven/fac_oven.prefab, FurnitureVisual/Oven/FV_facility_oven.asset).
-│                                     #   역할별 폴더(예: 예전 Facility/)를 따로 만들지 않는다.
+│                                     # ★ 가구 폴더 규칙: 프리팹·아트 설정 폴더 = Furniture.csv의 FurnitureType(enum 이름)
+│                                     #   (예: FurniturePrefabs/Oven/, FurnitureVisual/DessertTable/). SubFurniture.csv 소품은 SubFurniture/.
+│                                     #   여러 종류가 같이 쓰는 프리팹은 주 가구 종류 폴더에 둔다.
+│                                     #   종류마다 베이스 프리팹 base_{type}(콜라이더·웨이포인트·상호작용) 1개 + 가구마다 그 Prefab Variant
+│                                     #   fur_{가구타입}[_{번호}]_{테마}(그림·칸 크기 콜라이더·영업 상태 그림만 덮어씀), FV는 FV_{같은 이름}.
+│                                     #   Furniture.csv Tid = 3{테마2}{타입2}{변형1} (테마 01 Forest 02 Japan 03 Modern 04 Nordic 05 Dessert
+│                                     #   06 Diner 07 Greenhouse 08 Pirate 09 Sea 10 Space 11 Witch, 90 = 공용 Deco 폴더(뒤 4자리 순번)),
+│                                     #   Atlas = Furniture{테마}Atlas, Icon = 그림 이름. 바닥타일·벽지 예전 5자리(30002~) 유지 + 테마별 wall_face_floor 조각으로 3TT300 바닥·3TT310 벽지(1×3 Tiled)·3TT205 창문(벽 장식 2×1)
 │                                     #   폴더 이동은 주소(GUID 기준)에 영향 없음. 파일명 변경은 주소가 바뀌므로 CSV VisualPath도 함께 수정
 ├── Datas/Graphic/UI/Prefabs/{도메인}/ # UI 프리팹 (스크립트와 같은 도메인 폴더명)
 └── Localization/                     # 언어별 로컬라이징 파일 Localize_{ko,en,ja}.csv (Tools/Localization/로컬라이징 추출로 생성)

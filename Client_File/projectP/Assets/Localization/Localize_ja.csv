@@ -91,10 +91,8 @@ Floor/Desc/4,メインロビー,메인 로비,,
 Floor/Desc/5,テラス,테라스,,
 Floor/Desc/6,上階のテラス,윗층 테라스,,
 Floor/Desc/7,空のテラス,하늘 테라스,,
-Furniture/Name/30001,テーブル,진열대,,CHANGED
 Furniture/Name/30002,壁紙（仮）,벽지(임시),,
 Furniture/Name/30003,庭石の床（自然）,정원석 바닥(자연),,
-Furniture/Name/30004,カーペット（仮）,카펫(임시),,
 Furniture/Name/30005,森の小道の石床 1,숲길 돌바닥 1,,
 Furniture/Name/30006,森の小道の石床 2,숲길 돌바닥 2,,
 Furniture/Name/30007,森の小道の石床 3,숲길 돌바닥 3,,
@@ -125,109 +123,276 @@ Furniture/Name/30042,森の石壁 3,숲 돌벽 3,,
 Furniture/Name/30043,森のツタの壁 1,숲 덩굴벽 1,,
 Furniture/Name/30044,森のツタの壁 2,숲 덩굴벽 2,,
 Furniture/Name/30045,森のツタの壁 3,숲 덩굴벽 3,,
-Furniture/Name/30050,椅子（仮）,나무 의자,,CHANGED
-Furniture/Name/30051,テラステーブル（仮）,나무 테이블,,CHANGED
-Furniture/Name/30052,自動販売機（仮）,자판기(임시),,
-Furniture/Name/30053,屋台（仮）,포장마차(임시),,
-Furniture/Name/30061,レジ,계산대,,
-Furniture/Name/30062,キオスク,키오스크,,
-Furniture/Name/30063,階段室,통합 계단실,,
-Furniture/Name/30064,出入口,출입구,,
-Furniture/Name/30065,オーブン,오븐,,
-Furniture/Name/30066,,책상,,NEW
-Furniture/Name/30067,,우편함,,NEW
-Furniture/Name/30101,店のカウンター,매장 카운터,,
-Furniture/Name/30102,店の花のひさし,매장 꽃 차양,,
-Furniture/Name/30103,店の正面（完成）,매장 정면(완성),,
-Furniture/Name/30104,店の左の柱,매장 왼쪽 기둥,,
-Furniture/Name/30105,店の右の柱,매장 오른쪽 기둥,,
-Furniture/Name/30111,キオスクの壁（完成）,키오스크 벽(완성),,
-Furniture/Name/30112,キオスクの上部飾り,키오스크 상단 장식,,
-Furniture/Name/30113,キオスクの左の柱,키오스크 왼쪽 기둥,,
-Furniture/Name/30114,セルフオーダー看板,셀프 오더 간판,,
-Furniture/Name/30115,キオスクの右の柱,키오스크 오른쪽 기둥,,
-Furniture/Name/30116,キオスクの石柱,키오스크 돌기둥,,
-Furniture/Name/30121,出口の左の柱,출구 왼쪽 기둥,,
-Furniture/Name/30122,出口の右の柱,출구 오른쪽 기둥,,
-Furniture/Name/30123,出口の横壁,출구 옆벽,,
-Furniture/Name/30124,出口の看板,출구 간판,,
-Furniture/Name/30125,出口の小さな柱,출구 작은 기둥,,
-Furniture/Name/30126,出口の階段,출구 계단,,
-Furniture/Name/30127,出口の階段（完成）,출구 계단(완성),,
-Furniture/Name/30131,階段の床,계단 바닥,,
-Furniture/Name/30141,ランタン 1,랜턴 1,,
-Furniture/Name/30142,ランタン 2,랜턴 2,,
-Furniture/Name/30143,ランタン 3,랜턴 3,,
-Furniture/Name/30144,ランタン 4,랜턴 4,,
-Furniture/Name/30145,ランタン 5,랜턴 5,,
-Furniture/Name/30146,ランタン 6,랜턴 6,,
-Furniture/Name/30201,縁取りの草 1,테두리 풀 1,,
-Furniture/Name/30202,縁取りの草 2,테두리 풀 2,,
-Furniture/Name/30203,縁取りの草 3,테두리 풀 3,,
-Furniture/Name/30204,縁取りの草 4,테두리 풀 4,,
-Furniture/Name/30205,縁取りの草 5,테두리 풀 5,,
-Furniture/Name/30206,縁取りの草 6,테두리 풀 6,,
-Furniture/Name/30207,縁取りの草 7,테두리 풀 7,,
-Furniture/Name/30211,飾りフェンス 1,장식 울타리 1,,
-Furniture/Name/30212,飾りフェンス 2,장식 울타리 2,,
-Furniture/Name/30213,飾りフェンス 3,장식 울타리 3,,
-Furniture/Name/30214,飾りフェンス 4,장식 울타리 4,,
-Furniture/Name/30215,飾りフェンス 5,장식 울타리 5,,
-Furniture/Name/30221,フェンス 1,울타리 1,,
-Furniture/Name/30222,フェンス 2,울타리 2,,
-Furniture/Name/30223,フェンス 3,울타리 3,,
-Furniture/Name/30224,フェンス 4,울타리 4,,
-Furniture/Name/30225,フェンス 5,울타리 5,,
-Furniture/Name/30231,フェンスの欠片 1,울타리 조각 1,,
-Furniture/Name/30232,フェンスの欠片 2,울타리 조각 2,,
-Furniture/Name/30233,フェンスの欠片 3,울타리 조각 3,,
-Furniture/Name/30234,フェンスの欠片 4,울타리 조각 4,,
-Furniture/Name/30235,フェンスの欠片 5,울타리 조각 5,,
-Furniture/Name/30241,植木鉢 1,화분 1,,
-Furniture/Name/30242,植木鉢 2,화분 2,,
-Furniture/Name/30243,植木鉢 3,화분 3,,
-Furniture/Name/30244,植木鉢 4,화분 4,,
-Furniture/Name/30245,植木鉢 5,화분 5,,
-Furniture/Name/30246,植木鉢 6,화분 6,,
-Furniture/Name/30247,植木鉢 7,화분 7,,
-Furniture/Name/30251,草の飾り 1,풀 장식 1,,
-Furniture/Name/30252,草の飾り 2,풀 장식 2,,
-Furniture/Name/30253,草の飾り 3,풀 장식 3,,
-Furniture/Name/30254,草の飾り 4,풀 장식 4,,
-Furniture/Name/30255,草の飾り 5,풀 장식 5,,
-Furniture/Name/30256,草の飾り 6,풀 장식 6,,
-Furniture/Name/30257,草の飾り 7,풀 장식 7,,
-Furniture/Name/30258,草の飾り 8,풀 장식 8,,
-Furniture/Name/30259,草の飾り 9,풀 장식 9,,
-Furniture/Name/30260,草の飾り 10,풀 장식 10,,
-Furniture/Name/30261,草の飾り 11,풀 장식 11,,
-Furniture/Name/30271,看板 1,간판 1,,
-Furniture/Name/30272,看板 2,간판 2,,
-Furniture/Name/30273,看板 3,간판 3,,
-Furniture/Name/30274,看板 4,간판 4,,
-Furniture/Name/30281,石柱の欠片 1,돌기둥 조각 1,,
-Furniture/Name/30282,石柱の欠片 2,돌기둥 조각 2,,
-Furniture/Name/30283,石柱の欠片 3,돌기둥 조각 3,,
-Furniture/Name/30284,石柱の欠片 4,돌기둥 조각 4,,
-Furniture/Name/30285,石柱の欠片 5,돌기둥 조각 5,,
-Furniture/Name/30286,石柱の欠片 6,돌기둥 조각 6,,
-Furniture/Name/30287,石柱の欠片 7,돌기둥 조각 7,,
-Furniture/Name/30288,石柱の欠片 8,돌기둥 조각 8,,
-Furniture/Name/30289,石柱の欠片 9,돌기둥 조각 9,,
-Furniture/Name/30290,石柱の欠片 10,돌기둥 조각 10,,
-Furniture/Name/30301,木 1,나무 1,,
-Furniture/Name/30302,木 2,나무 2,,
-Furniture/Name/30303,木 3,나무 3,,
-Furniture/Name/30311,花のツタ 1,꽃덩굴 1,,
-Furniture/Name/30312,花のツタ 2,꽃덩굴 2,,
-Furniture/Name/30313,花のツタ 3,꽃덩굴 3,,
-Furniture/Name/30314,花のツタ 4,꽃덩굴 4,,
-Furniture/Name/30315,花のツタ 5,꽃덩굴 5,,
-Furniture/Name/30316,花のツタ 6,꽃덩굴 6,,
-Furniture/Desc/30001,,,,
+Furniture/Name/301010,,숲 계산대,,NEW
+Furniture/Name/301020,,숲 키오스크,,NEW
+Furniture/Name/301030,,숲 통합 계단실,,NEW
+Furniture/Name/301040,,숲 출입구,,NEW
+Furniture/Name/301050,,숲 오븐,,NEW
+Furniture/Name/301060,,숲 레시피 연구대,,NEW
+Furniture/Name/301070,,숲 우편함,,NEW
+Furniture/Name/301100,,숲 진열대,,NEW
+Furniture/Name/301110,,숲 의자,,NEW
+Furniture/Name/301120,,숲 식탁,,NEW
+Furniture/Name/301121,,숲 둥근 식탁,,NEW
+Furniture/Name/301122,,숲 사각 식탁,,NEW
+Furniture/Name/301123,,숲 탑 식탁,,NEW
+Furniture/Name/301124,,숲 계단 식탁,,NEW
+Furniture/Name/301201,,숲 큰 화분,,NEW
+Furniture/Name/301202,,숲 중간 화분,,NEW
+Furniture/Name/301203,,숲 작은 화분,,NEW
+Furniture/Name/301205,,숲 창문,,NEW
+Furniture/Name/301211,,숲 랜턴,,NEW
+Furniture/Name/301212,,숲 촛대,,NEW
+Furniture/Name/301213,,숲 유리등,,NEW
+Furniture/Name/301214,,숲 격자등,,NEW
+Furniture/Name/301300,,숲 바닥,,NEW
+Furniture/Name/301310,,숲 벽지,,NEW
+Furniture/Name/302010,,일본풍 계산대,,NEW
+Furniture/Name/302020,,일본풍 키오스크,,NEW
+Furniture/Name/302030,,일본풍 통합 계단실,,NEW
+Furniture/Name/302040,,일본풍 출입구,,NEW
+Furniture/Name/302050,,일본풍 오븐,,NEW
+Furniture/Name/302060,,일본풍 레시피 연구대,,NEW
+Furniture/Name/302070,,일본풍 우편함,,NEW
+Furniture/Name/302100,,일본풍 진열대,,NEW
+Furniture/Name/302110,,일본풍 의자,,NEW
+Furniture/Name/302120,,일본풍 식탁,,NEW
+Furniture/Name/302121,,일본풍 둥근 식탁,,NEW
+Furniture/Name/302122,,일본풍 사각 식탁,,NEW
+Furniture/Name/302123,,일본풍 탑 식탁,,NEW
+Furniture/Name/302124,,일본풍 계단 식탁,,NEW
+Furniture/Name/302201,,일본풍 큰 화분,,NEW
+Furniture/Name/302202,,일본풍 중간 화분,,NEW
+Furniture/Name/302203,,일본풍 작은 화분,,NEW
+Furniture/Name/302205,,일본풍 창문,,NEW
+Furniture/Name/302211,,일본풍 랜턴,,NEW
+Furniture/Name/302212,,일본풍 촛대,,NEW
+Furniture/Name/302213,,일본풍 유리등,,NEW
+Furniture/Name/302214,,일본풍 격자등,,NEW
+Furniture/Name/302300,,일본풍 바닥,,NEW
+Furniture/Name/302310,,일본풍 벽지,,NEW
+Furniture/Name/303010,,모던 계산대,,NEW
+Furniture/Name/303020,,모던 키오스크,,NEW
+Furniture/Name/303030,,모던 통합 계단실,,NEW
+Furniture/Name/303040,,모던 출입구,,NEW
+Furniture/Name/303050,,모던 오븐,,NEW
+Furniture/Name/303060,,모던 레시피 연구대,,NEW
+Furniture/Name/303070,,모던 우편함,,NEW
+Furniture/Name/303100,,모던 진열대,,NEW
+Furniture/Name/303122,,모던 사각 식탁,,NEW
+Furniture/Name/303205,,모던 창문,,NEW
+Furniture/Name/303211,,모던 랜턴,,NEW
+Furniture/Name/303212,,모던 촛대,,NEW
+Furniture/Name/303213,,모던 유리등,,NEW
+Furniture/Name/303214,,모던 격자등,,NEW
+Furniture/Name/303300,,모던 바닥,,NEW
+Furniture/Name/303310,,모던 벽지,,NEW
+Furniture/Name/304010,,북유럽 계산대,,NEW
+Furniture/Name/304050,,북유럽 오븐,,NEW
+Furniture/Name/304100,,북유럽 진열대,,NEW
+Furniture/Name/304110,,북유럽 의자,,NEW
+Furniture/Name/304120,,북유럽 식탁,,NEW
+Furniture/Name/305010,,디저트 계산대,,NEW
+Furniture/Name/305020,,디저트 키오스크,,NEW
+Furniture/Name/305030,,디저트 통합 계단실,,NEW
+Furniture/Name/305040,,디저트 출입구,,NEW
+Furniture/Name/305050,,디저트 오븐,,NEW
+Furniture/Name/305060,,디저트 레시피 연구대,,NEW
+Furniture/Name/305070,,디저트 우편함,,NEW
+Furniture/Name/305100,,디저트 진열대,,NEW
+Furniture/Name/305110,,디저트 의자,,NEW
+Furniture/Name/305120,,디저트 식탁,,NEW
+Furniture/Name/305121,,디저트 둥근 식탁,,NEW
+Furniture/Name/305122,,디저트 사각 식탁,,NEW
+Furniture/Name/305123,,디저트 탑 식탁,,NEW
+Furniture/Name/305124,,디저트 계단 식탁,,NEW
+Furniture/Name/305201,,디저트 큰 화분,,NEW
+Furniture/Name/305202,,디저트 중간 화분,,NEW
+Furniture/Name/305203,,디저트 작은 화분,,NEW
+Furniture/Name/305205,,디저트 창문,,NEW
+Furniture/Name/305211,,디저트 랜턴,,NEW
+Furniture/Name/305212,,디저트 촛대,,NEW
+Furniture/Name/305213,,디저트 유리등,,NEW
+Furniture/Name/305214,,디저트 격자등,,NEW
+Furniture/Name/305300,,디저트 바닥,,NEW
+Furniture/Name/305310,,디저트 벽지,,NEW
+Furniture/Name/306010,,다이너 계산대,,NEW
+Furniture/Name/306020,,다이너 키오스크,,NEW
+Furniture/Name/306030,,다이너 통합 계단실,,NEW
+Furniture/Name/306040,,다이너 출입구,,NEW
+Furniture/Name/306050,,다이너 오븐,,NEW
+Furniture/Name/306060,,다이너 레시피 연구대,,NEW
+Furniture/Name/306070,,다이너 우편함,,NEW
+Furniture/Name/306100,,다이너 진열대,,NEW
+Furniture/Name/306110,,다이너 의자,,NEW
+Furniture/Name/306120,,다이너 식탁,,NEW
+Furniture/Name/306121,,다이너 둥근 식탁,,NEW
+Furniture/Name/306122,,다이너 사각 식탁,,NEW
+Furniture/Name/306123,,다이너 탑 식탁,,NEW
+Furniture/Name/306124,,다이너 계단 식탁,,NEW
+Furniture/Name/306201,,다이너 큰 화분,,NEW
+Furniture/Name/306202,,다이너 중간 화분,,NEW
+Furniture/Name/306203,,다이너 작은 화분,,NEW
+Furniture/Name/306205,,다이너 창문,,NEW
+Furniture/Name/306211,,다이너 랜턴,,NEW
+Furniture/Name/306212,,다이너 촛대,,NEW
+Furniture/Name/306213,,다이너 유리등,,NEW
+Furniture/Name/306214,,다이너 격자등,,NEW
+Furniture/Name/306300,,다이너 바닥,,NEW
+Furniture/Name/306310,,다이너 벽지,,NEW
+Furniture/Name/307010,,온실 계산대,,NEW
+Furniture/Name/307020,,온실 키오스크,,NEW
+Furniture/Name/307030,,온실 통합 계단실,,NEW
+Furniture/Name/307040,,온실 출입구,,NEW
+Furniture/Name/307050,,온실 오븐,,NEW
+Furniture/Name/307060,,온실 레시피 연구대,,NEW
+Furniture/Name/307070,,온실 우편함,,NEW
+Furniture/Name/307100,,온실 진열대,,NEW
+Furniture/Name/307110,,온실 의자,,NEW
+Furniture/Name/307120,,온실 식탁,,NEW
+Furniture/Name/307121,,온실 둥근 식탁,,NEW
+Furniture/Name/307122,,온실 사각 식탁,,NEW
+Furniture/Name/307123,,온실 탑 식탁,,NEW
+Furniture/Name/307124,,온실 계단 식탁,,NEW
+Furniture/Name/307201,,온실 큰 화분,,NEW
+Furniture/Name/307202,,온실 중간 화분,,NEW
+Furniture/Name/307203,,온실 작은 화분,,NEW
+Furniture/Name/307205,,온실 창문,,NEW
+Furniture/Name/307211,,온실 랜턴,,NEW
+Furniture/Name/307212,,온실 촛대,,NEW
+Furniture/Name/307213,,온실 유리등,,NEW
+Furniture/Name/307214,,온실 격자등,,NEW
+Furniture/Name/307300,,온실 바닥,,NEW
+Furniture/Name/307310,,온실 벽지,,NEW
+Furniture/Name/308010,,해적 계산대,,NEW
+Furniture/Name/308020,,해적 키오스크,,NEW
+Furniture/Name/308030,,해적 통합 계단실,,NEW
+Furniture/Name/308040,,해적 출입구,,NEW
+Furniture/Name/308050,,해적 오븐,,NEW
+Furniture/Name/308060,,해적 레시피 연구대,,NEW
+Furniture/Name/308070,,해적 우편함,,NEW
+Furniture/Name/308100,,해적 진열대,,NEW
+Furniture/Name/308110,,해적 의자,,NEW
+Furniture/Name/308120,,해적 식탁,,NEW
+Furniture/Name/308121,,해적 둥근 식탁,,NEW
+Furniture/Name/308122,,해적 사각 식탁,,NEW
+Furniture/Name/308123,,해적 탑 식탁,,NEW
+Furniture/Name/308124,,해적 계단 식탁,,NEW
+Furniture/Name/308201,,해적 큰 화분,,NEW
+Furniture/Name/308202,,해적 중간 화분,,NEW
+Furniture/Name/308203,,해적 작은 화분,,NEW
+Furniture/Name/308205,,해적 창문,,NEW
+Furniture/Name/308211,,해적 랜턴,,NEW
+Furniture/Name/308212,,해적 촛대,,NEW
+Furniture/Name/308213,,해적 유리등,,NEW
+Furniture/Name/308214,,해적 격자등,,NEW
+Furniture/Name/308300,,해적 바닥,,NEW
+Furniture/Name/308310,,해적 벽지,,NEW
+Furniture/Name/309010,,바다 계산대,,NEW
+Furniture/Name/309020,,바다 키오스크,,NEW
+Furniture/Name/309030,,바다 통합 계단실,,NEW
+Furniture/Name/309040,,바다 출입구,,NEW
+Furniture/Name/309050,,바다 오븐,,NEW
+Furniture/Name/309060,,바다 레시피 연구대,,NEW
+Furniture/Name/309070,,바다 우편함,,NEW
+Furniture/Name/309100,,바다 진열대,,NEW
+Furniture/Name/309110,,바다 의자,,NEW
+Furniture/Name/309120,,바다 식탁,,NEW
+Furniture/Name/309121,,바다 둥근 식탁,,NEW
+Furniture/Name/309122,,바다 사각 식탁,,NEW
+Furniture/Name/309123,,바다 탑 식탁,,NEW
+Furniture/Name/309124,,바다 계단 식탁,,NEW
+Furniture/Name/309201,,바다 큰 화분,,NEW
+Furniture/Name/309202,,바다 중간 화분,,NEW
+Furniture/Name/309203,,바다 작은 화분,,NEW
+Furniture/Name/309205,,바다 창문,,NEW
+Furniture/Name/309211,,바다 랜턴,,NEW
+Furniture/Name/309212,,바다 촛대,,NEW
+Furniture/Name/309213,,바다 유리등,,NEW
+Furniture/Name/309214,,바다 격자등,,NEW
+Furniture/Name/309300,,바다 바닥,,NEW
+Furniture/Name/309310,,바다 벽지,,NEW
+Furniture/Name/310010,,우주 계산대,,NEW
+Furniture/Name/310020,,우주 키오스크,,NEW
+Furniture/Name/310030,,우주 통합 계단실,,NEW
+Furniture/Name/310040,,우주 출입구,,NEW
+Furniture/Name/310050,,우주 오븐,,NEW
+Furniture/Name/310060,,우주 레시피 연구대,,NEW
+Furniture/Name/310070,,우주 우편함,,NEW
+Furniture/Name/310100,,우주 진열대,,NEW
+Furniture/Name/310110,,우주 의자,,NEW
+Furniture/Name/310120,,우주 식탁,,NEW
+Furniture/Name/310121,,우주 둥근 식탁,,NEW
+Furniture/Name/310122,,우주 사각 식탁,,NEW
+Furniture/Name/310123,,우주 탑 식탁,,NEW
+Furniture/Name/310124,,우주 계단 식탁,,NEW
+Furniture/Name/310201,,우주 큰 화분,,NEW
+Furniture/Name/310202,,우주 중간 화분,,NEW
+Furniture/Name/310203,,우주 작은 화분,,NEW
+Furniture/Name/310205,,우주 창문,,NEW
+Furniture/Name/310211,,우주 랜턴,,NEW
+Furniture/Name/310212,,우주 촛대,,NEW
+Furniture/Name/310213,,우주 유리등,,NEW
+Furniture/Name/310214,,우주 격자등,,NEW
+Furniture/Name/310300,,우주 바닥,,NEW
+Furniture/Name/310310,,우주 벽지,,NEW
+Furniture/Name/311010,,마녀 계산대,,NEW
+Furniture/Name/311020,,마녀 키오스크,,NEW
+Furniture/Name/311030,,마녀 통합 계단실,,NEW
+Furniture/Name/311040,,마녀 출입구,,NEW
+Furniture/Name/311050,,마녀 오븐,,NEW
+Furniture/Name/311060,,마녀 레시피 연구대,,NEW
+Furniture/Name/311070,,마녀 우편함,,NEW
+Furniture/Name/311100,,마녀 진열대,,NEW
+Furniture/Name/311110,,마녀 의자,,NEW
+Furniture/Name/311120,,마녀 식탁,,NEW
+Furniture/Name/311121,,마녀 둥근 식탁,,NEW
+Furniture/Name/311122,,마녀 사각 식탁,,NEW
+Furniture/Name/311123,,마녀 탑 식탁,,NEW
+Furniture/Name/311124,,마녀 계단 식탁,,NEW
+Furniture/Name/311201,,마녀 큰 화분,,NEW
+Furniture/Name/311202,,마녀 중간 화분,,NEW
+Furniture/Name/311203,,마녀 작은 화분,,NEW
+Furniture/Name/311205,,마녀 창문,,NEW
+Furniture/Name/311211,,마녀 랜턴,,NEW
+Furniture/Name/311212,,마녀 촛대,,NEW
+Furniture/Name/311213,,마녀 유리등,,NEW
+Furniture/Name/311214,,마녀 격자등,,NEW
+Furniture/Name/311300,,마녀 바닥,,NEW
+Furniture/Name/311310,,마녀 벽지,,NEW
+Furniture/Name/390010,,둥근 러그,,NEW
+Furniture/Name/390020,,러그,,NEW
+Furniture/Name/390030,,책장,,NEW
+Furniture/Name/390040,,옷걸이,,NEW
+Furniture/Name/390050,,커피 머신,,NEW
+Furniture/Name/390060,,커튼,,NEW
+Furniture/Name/390070,,벽난로,,NEW
+Furniture/Name/390080,,가랜드,,NEW
+Furniture/Name/390090,,축음기,,NEW
+Furniture/Name/390100,,괘종시계,,NEW
+Furniture/Name/390110,,메뉴판,,NEW
+Furniture/Name/390120,,그림(모나 크루아상),,NEW
+Furniture/Name/390130,,그림(도넛 귀걸이),,NEW
+Furniture/Name/390140,,그림(별이 빛나는 빵집),,NEW
+Furniture/Name/390150,,그림(커피 파도),,NEW
+Furniture/Name/390160,,전화기,,NEW
+Furniture/Name/390170,,사진 액자,,NEW
+Furniture/Name/390180,,큰 화분,,NEW
+Furniture/Name/390190,,중간 화분,,NEW
+Furniture/Name/390200,,꽃 화분,,NEW
+Furniture/Name/390210,,쇼케이스,,NEW
+Furniture/Name/390220,,입간판,,NEW
+Furniture/Name/390230,,싱크대,,NEW
+Furniture/Name/390240,,소파,,NEW
+Furniture/Name/390250,,휴지통,,NEW
+Furniture/Name/390260,,벽시계,,NEW
+Furniture/Name/390270,,벽 선반,,NEW
+Furniture/Name/390280,,정수기,,NEW
+Furniture/Name/390290,,창문,,NEW
+Furniture/Name/390300,,스탠드 조명,,NEW
+Furniture/Name/390310,,자판기,,NEW
 Furniture/Desc/30002,,,,
 Furniture/Desc/30003,,,,
-Furniture/Desc/30004,,,,
 Furniture/Desc/30005,,,,
 Furniture/Desc/30006,,,,
 Furniture/Desc/30007,,,,
@@ -258,105 +423,274 @@ Furniture/Desc/30042,,,,
 Furniture/Desc/30043,,,,
 Furniture/Desc/30044,,,,
 Furniture/Desc/30045,,,,
-Furniture/Desc/30050,,,,
-Furniture/Desc/30051,,,,
-Furniture/Desc/30052,,,,
-Furniture/Desc/30053,,,,
-Furniture/Desc/30061,,,,
-Furniture/Desc/30062,,,,
-Furniture/Desc/30063,,,,
-Furniture/Desc/30064,,,,
-Furniture/Desc/30065,,,,
-Furniture/Desc/30066,,,,
-Furniture/Desc/30067,,,,
-Furniture/Desc/30101,,,,
-Furniture/Desc/30102,,,,
-Furniture/Desc/30103,,,,
-Furniture/Desc/30104,,,,
-Furniture/Desc/30105,,,,
-Furniture/Desc/30111,,,,
-Furniture/Desc/30112,,,,
-Furniture/Desc/30113,,,,
-Furniture/Desc/30114,,,,
-Furniture/Desc/30115,,,,
-Furniture/Desc/30116,,,,
-Furniture/Desc/30121,,,,
-Furniture/Desc/30122,,,,
-Furniture/Desc/30123,,,,
-Furniture/Desc/30124,,,,
-Furniture/Desc/30125,,,,
-Furniture/Desc/30126,,,,
-Furniture/Desc/30127,,,,
-Furniture/Desc/30131,,,,
-Furniture/Desc/30141,,,,
-Furniture/Desc/30142,,,,
-Furniture/Desc/30143,,,,
-Furniture/Desc/30144,,,,
-Furniture/Desc/30145,,,,
-Furniture/Desc/30146,,,,
-Furniture/Desc/30201,,,,
-Furniture/Desc/30202,,,,
-Furniture/Desc/30203,,,,
-Furniture/Desc/30204,,,,
-Furniture/Desc/30205,,,,
-Furniture/Desc/30206,,,,
-Furniture/Desc/30207,,,,
-Furniture/Desc/30211,,,,
-Furniture/Desc/30212,,,,
-Furniture/Desc/30213,,,,
-Furniture/Desc/30214,,,,
-Furniture/Desc/30215,,,,
-Furniture/Desc/30221,,,,
-Furniture/Desc/30222,,,,
-Furniture/Desc/30223,,,,
-Furniture/Desc/30224,,,,
-Furniture/Desc/30225,,,,
-Furniture/Desc/30231,,,,
-Furniture/Desc/30232,,,,
-Furniture/Desc/30233,,,,
-Furniture/Desc/30234,,,,
-Furniture/Desc/30235,,,,
-Furniture/Desc/30241,,,,
-Furniture/Desc/30242,,,,
-Furniture/Desc/30243,,,,
-Furniture/Desc/30244,,,,
-Furniture/Desc/30245,,,,
-Furniture/Desc/30246,,,,
-Furniture/Desc/30247,,,,
-Furniture/Desc/30251,,,,
-Furniture/Desc/30252,,,,
-Furniture/Desc/30253,,,,
-Furniture/Desc/30254,,,,
-Furniture/Desc/30255,,,,
-Furniture/Desc/30256,,,,
-Furniture/Desc/30257,,,,
-Furniture/Desc/30258,,,,
-Furniture/Desc/30259,,,,
-Furniture/Desc/30260,,,,
-Furniture/Desc/30261,,,,
-Furniture/Desc/30271,,,,
-Furniture/Desc/30272,,,,
-Furniture/Desc/30273,,,,
-Furniture/Desc/30274,,,,
-Furniture/Desc/30281,,,,
-Furniture/Desc/30282,,,,
-Furniture/Desc/30283,,,,
-Furniture/Desc/30284,,,,
-Furniture/Desc/30285,,,,
-Furniture/Desc/30286,,,,
-Furniture/Desc/30287,,,,
-Furniture/Desc/30288,,,,
-Furniture/Desc/30289,,,,
-Furniture/Desc/30290,,,,
-Furniture/Desc/30301,,,,
-Furniture/Desc/30302,,,,
-Furniture/Desc/30303,,,,
-Furniture/Desc/30311,,,,
-Furniture/Desc/30312,,,,
-Furniture/Desc/30313,,,,
-Furniture/Desc/30314,,,,
-Furniture/Desc/30315,,,,
-Furniture/Desc/30316,,,,
+Furniture/Desc/301010,,,,
+Furniture/Desc/301020,,,,
+Furniture/Desc/301030,,,,
+Furniture/Desc/301040,,,,
+Furniture/Desc/301050,,,,
+Furniture/Desc/301060,,,,
+Furniture/Desc/301070,,,,
+Furniture/Desc/301100,,,,
+Furniture/Desc/301110,,,,
+Furniture/Desc/301120,,,,
+Furniture/Desc/301121,,,,
+Furniture/Desc/301122,,,,
+Furniture/Desc/301123,,,,
+Furniture/Desc/301124,,,,
+Furniture/Desc/301201,,,,
+Furniture/Desc/301202,,,,
+Furniture/Desc/301203,,,,
+Furniture/Desc/301205,,,,
+Furniture/Desc/301211,,,,
+Furniture/Desc/301212,,,,
+Furniture/Desc/301213,,,,
+Furniture/Desc/301214,,,,
+Furniture/Desc/301300,,,,
+Furniture/Desc/301310,,,,
+Furniture/Desc/302010,,,,
+Furniture/Desc/302020,,,,
+Furniture/Desc/302030,,,,
+Furniture/Desc/302040,,,,
+Furniture/Desc/302050,,,,
+Furniture/Desc/302060,,,,
+Furniture/Desc/302070,,,,
+Furniture/Desc/302100,,,,
+Furniture/Desc/302110,,,,
+Furniture/Desc/302120,,,,
+Furniture/Desc/302121,,,,
+Furniture/Desc/302122,,,,
+Furniture/Desc/302123,,,,
+Furniture/Desc/302124,,,,
+Furniture/Desc/302201,,,,
+Furniture/Desc/302202,,,,
+Furniture/Desc/302203,,,,
+Furniture/Desc/302205,,,,
+Furniture/Desc/302211,,,,
+Furniture/Desc/302212,,,,
+Furniture/Desc/302213,,,,
+Furniture/Desc/302214,,,,
+Furniture/Desc/302300,,,,
+Furniture/Desc/302310,,,,
+Furniture/Desc/303010,,,,
+Furniture/Desc/303020,,,,
+Furniture/Desc/303030,,,,
+Furniture/Desc/303040,,,,
+Furniture/Desc/303050,,,,
+Furniture/Desc/303060,,,,
+Furniture/Desc/303070,,,,
+Furniture/Desc/303100,,,,
+Furniture/Desc/303122,,,,
+Furniture/Desc/303205,,,,
+Furniture/Desc/303211,,,,
+Furniture/Desc/303212,,,,
+Furniture/Desc/303213,,,,
+Furniture/Desc/303214,,,,
+Furniture/Desc/303300,,,,
+Furniture/Desc/303310,,,,
+Furniture/Desc/304010,,,,
+Furniture/Desc/304050,,,,
+Furniture/Desc/304100,,,,
+Furniture/Desc/304110,,,,
+Furniture/Desc/304120,,,,
+Furniture/Desc/305010,,,,
+Furniture/Desc/305020,,,,
+Furniture/Desc/305030,,,,
+Furniture/Desc/305040,,,,
+Furniture/Desc/305050,,,,
+Furniture/Desc/305060,,,,
+Furniture/Desc/305070,,,,
+Furniture/Desc/305100,,,,
+Furniture/Desc/305110,,,,
+Furniture/Desc/305120,,,,
+Furniture/Desc/305121,,,,
+Furniture/Desc/305122,,,,
+Furniture/Desc/305123,,,,
+Furniture/Desc/305124,,,,
+Furniture/Desc/305201,,,,
+Furniture/Desc/305202,,,,
+Furniture/Desc/305203,,,,
+Furniture/Desc/305205,,,,
+Furniture/Desc/305211,,,,
+Furniture/Desc/305212,,,,
+Furniture/Desc/305213,,,,
+Furniture/Desc/305214,,,,
+Furniture/Desc/305300,,,,
+Furniture/Desc/305310,,,,
+Furniture/Desc/306010,,,,
+Furniture/Desc/306020,,,,
+Furniture/Desc/306030,,,,
+Furniture/Desc/306040,,,,
+Furniture/Desc/306050,,,,
+Furniture/Desc/306060,,,,
+Furniture/Desc/306070,,,,
+Furniture/Desc/306100,,,,
+Furniture/Desc/306110,,,,
+Furniture/Desc/306120,,,,
+Furniture/Desc/306121,,,,
+Furniture/Desc/306122,,,,
+Furniture/Desc/306123,,,,
+Furniture/Desc/306124,,,,
+Furniture/Desc/306201,,,,
+Furniture/Desc/306202,,,,
+Furniture/Desc/306203,,,,
+Furniture/Desc/306205,,,,
+Furniture/Desc/306211,,,,
+Furniture/Desc/306212,,,,
+Furniture/Desc/306213,,,,
+Furniture/Desc/306214,,,,
+Furniture/Desc/306300,,,,
+Furniture/Desc/306310,,,,
+Furniture/Desc/307010,,,,
+Furniture/Desc/307020,,,,
+Furniture/Desc/307030,,,,
+Furniture/Desc/307040,,,,
+Furniture/Desc/307050,,,,
+Furniture/Desc/307060,,,,
+Furniture/Desc/307070,,,,
+Furniture/Desc/307100,,,,
+Furniture/Desc/307110,,,,
+Furniture/Desc/307120,,,,
+Furniture/Desc/307121,,,,
+Furniture/Desc/307122,,,,
+Furniture/Desc/307123,,,,
+Furniture/Desc/307124,,,,
+Furniture/Desc/307201,,,,
+Furniture/Desc/307202,,,,
+Furniture/Desc/307203,,,,
+Furniture/Desc/307205,,,,
+Furniture/Desc/307211,,,,
+Furniture/Desc/307212,,,,
+Furniture/Desc/307213,,,,
+Furniture/Desc/307214,,,,
+Furniture/Desc/307300,,,,
+Furniture/Desc/307310,,,,
+Furniture/Desc/308010,,,,
+Furniture/Desc/308020,,,,
+Furniture/Desc/308030,,,,
+Furniture/Desc/308040,,,,
+Furniture/Desc/308050,,,,
+Furniture/Desc/308060,,,,
+Furniture/Desc/308070,,,,
+Furniture/Desc/308100,,,,
+Furniture/Desc/308110,,,,
+Furniture/Desc/308120,,,,
+Furniture/Desc/308121,,,,
+Furniture/Desc/308122,,,,
+Furniture/Desc/308123,,,,
+Furniture/Desc/308124,,,,
+Furniture/Desc/308201,,,,
+Furniture/Desc/308202,,,,
+Furniture/Desc/308203,,,,
+Furniture/Desc/308205,,,,
+Furniture/Desc/308211,,,,
+Furniture/Desc/308212,,,,
+Furniture/Desc/308213,,,,
+Furniture/Desc/308214,,,,
+Furniture/Desc/308300,,,,
+Furniture/Desc/308310,,,,
+Furniture/Desc/309010,,,,
+Furniture/Desc/309020,,,,
+Furniture/Desc/309030,,,,
+Furniture/Desc/309040,,,,
+Furniture/Desc/309050,,,,
+Furniture/Desc/309060,,,,
+Furniture/Desc/309070,,,,
+Furniture/Desc/309100,,,,
+Furniture/Desc/309110,,,,
+Furniture/Desc/309120,,,,
+Furniture/Desc/309121,,,,
+Furniture/Desc/309122,,,,
+Furniture/Desc/309123,,,,
+Furniture/Desc/309124,,,,
+Furniture/Desc/309201,,,,
+Furniture/Desc/309202,,,,
+Furniture/Desc/309203,,,,
+Furniture/Desc/309205,,,,
+Furniture/Desc/309211,,,,
+Furniture/Desc/309212,,,,
+Furniture/Desc/309213,,,,
+Furniture/Desc/309214,,,,
+Furniture/Desc/309300,,,,
+Furniture/Desc/309310,,,,
+Furniture/Desc/310010,,,,
+Furniture/Desc/310020,,,,
+Furniture/Desc/310030,,,,
+Furniture/Desc/310040,,,,
+Furniture/Desc/310050,,,,
+Furniture/Desc/310060,,,,
+Furniture/Desc/310070,,,,
+Furniture/Desc/310100,,,,
+Furniture/Desc/310110,,,,
+Furniture/Desc/310120,,,,
+Furniture/Desc/310121,,,,
+Furniture/Desc/310122,,,,
+Furniture/Desc/310123,,,,
+Furniture/Desc/310124,,,,
+Furniture/Desc/310201,,,,
+Furniture/Desc/310202,,,,
+Furniture/Desc/310203,,,,
+Furniture/Desc/310205,,,,
+Furniture/Desc/310211,,,,
+Furniture/Desc/310212,,,,
+Furniture/Desc/310213,,,,
+Furniture/Desc/310214,,,,
+Furniture/Desc/310300,,,,
+Furniture/Desc/310310,,,,
+Furniture/Desc/311010,,,,
+Furniture/Desc/311020,,,,
+Furniture/Desc/311030,,,,
+Furniture/Desc/311040,,,,
+Furniture/Desc/311050,,,,
+Furniture/Desc/311060,,,,
+Furniture/Desc/311070,,,,
+Furniture/Desc/311100,,,,
+Furniture/Desc/311110,,,,
+Furniture/Desc/311120,,,,
+Furniture/Desc/311121,,,,
+Furniture/Desc/311122,,,,
+Furniture/Desc/311123,,,,
+Furniture/Desc/311124,,,,
+Furniture/Desc/311201,,,,
+Furniture/Desc/311202,,,,
+Furniture/Desc/311203,,,,
+Furniture/Desc/311205,,,,
+Furniture/Desc/311211,,,,
+Furniture/Desc/311212,,,,
+Furniture/Desc/311213,,,,
+Furniture/Desc/311214,,,,
+Furniture/Desc/311300,,,,
+Furniture/Desc/311310,,,,
+Furniture/Desc/390010,,,,
+Furniture/Desc/390020,,,,
+Furniture/Desc/390030,,,,
+Furniture/Desc/390040,,,,
+Furniture/Desc/390050,,,,
+Furniture/Desc/390060,,,,
+Furniture/Desc/390070,,,,
+Furniture/Desc/390080,,,,
+Furniture/Desc/390090,,,,
+Furniture/Desc/390100,,,,
+Furniture/Desc/390110,,,,
+Furniture/Desc/390120,,,,
+Furniture/Desc/390130,,,,
+Furniture/Desc/390140,,,,
+Furniture/Desc/390150,,,,
+Furniture/Desc/390160,,,,
+Furniture/Desc/390170,,,,
+Furniture/Desc/390180,,,,
+Furniture/Desc/390190,,,,
+Furniture/Desc/390200,,,,
+Furniture/Desc/390210,,,,
+Furniture/Desc/390220,,,,
+Furniture/Desc/390230,,,,
+Furniture/Desc/390240,,,,
+Furniture/Desc/390250,,,,
+Furniture/Desc/390260,,,,
+Furniture/Desc/390270,,,,
+Furniture/Desc/390280,,,,
+Furniture/Desc/390290,,,,
+Furniture/Desc/390300,,,,
+Furniture/Desc/390310,,,,
 Ingredient/Name/100001,水,물,,
 Ingredient/Name/100002,牛乳,우유,,
 Ingredient/Name/100003,コーヒー豆,원두,,
@@ -1004,12 +1338,12 @@ Workshop_EmptySlot,空き（選択: {0}）,비어있음 (선택: {0}),공방 슬
 Island_Gathered,{0}: {1} +1（所持 {2}）,{0}: {1} +1 (보유 {2}),채집 결과 {0}=시설 {1}=재료 {2}=보유,
 Island_DessertMinigame,パンのミニゲーム,빵 미니게임,가공섬 버튼,
 Island_BackToLobby,ロビーへ,로비로,가공섬 버튼,
+FurnitureCategory_Facility,,시설,가구 분류 탭,NEW
 FurnitureCategory_Display,陳列台,진열대,가구 분류 탭,
-FurnitureCategory_Table,テーブル,테이블,가구 분류 탭,
-FurnitureCategory_Chair,椅子,의자,가구 분류 탭,
-FurnitureCategory_Stand,スタンド,스탠드,가구 분류 탭,
+FurnitureCategory_Table,テーブル,테이블·의자,가구 분류 탭,CHANGED
 FurnitureCategory_Deco,装飾,장식,가구 분류 탭,
-FurnitureCategory_Partition,パーティション,파티션,가구 분류 탭,
+FurnitureCategory_Light,,조명,가구 분류 탭,NEW
+FurnitureCategory_FloorWall,,바닥·벽지,가구 분류 탭,NEW
 Placement_SizeCells,{0}×{1}マス,{0}×{1}칸,가구 크기 {0}=가로 {1}=세로,
 Placement_PlaceStore,店舗,매장,사용 장소,
 Placement_PlaceTerrace,テラス,테라스,사용 장소,

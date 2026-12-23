@@ -1,0 +1,84 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!687078895 &4343727234628468602
+SpriteAtlas:
+  serializedVersion: 2
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: FurnitureNordicAtlas
+  m_EditorData:
+    serializedVersion: 2
+    textureSettings:
+      serializedVersion: 2
+      anisoLevel: 0
+      compressionQuality: 0
+      maxTextureSize: 0
+      textureCompression: 0
+      filterMode: 0
+      generateMipMaps: 0
+      readable: 0
+      crunchedCompression: 0
+      sRGB: 1
+    platformSettings:
+    - serializedVersion: 4
+      m_BuildTarget: DefaultTexturePlatform
+      m_MaxTextureSize: 2048
+      m_ResizeAlgorithm: 0
+      m_TextureFormat: -1
+      m_TextureCompression: 0
+      m_CompressionQuality: 50
+      m_CrunchedCompression: 0
+      m_AllowsAlphaSplitting: 0
+      m_Overridden: 0
+      m_IgnorePlatformSupport: 0
+      m_AndroidETC2FallbackOverride: 0
+      m_ForceMaximumCompressionQuality_BC6H_BC7: 0
+    packingSettings:
+      serializedVersion: 2
+      padding: 2
+      blockOffset: 1
+      allowAlphaSplitting: 0
+      enableRotation: 0
+      enableTightPacking: 0
+      enableAlphaDilation: 0
+    secondaryTextureSettings: {}
+    variantMultiplier: 1
+    packables:
+    - {fileID: 102900000, guid: 5fb87e09e7a39a34bb13d863004c66b1, type: 3}
+    bindAsDefault: 1
+    isAtlasV2: 0
+    cachedData: {fileID: 0}
+    packedSpriteRenderDataKeys:
+    - f41c04e09b13cc44182ead7969fcb1d8: 21300000
+    - 6f25ec812a7220c439a9e0f1a3461bdb: 21300000
+    - 159c442269fcb3b4a9d6baa037791017: 21300000
+    - 22671804b96401d458dee4140c6d5980: 21300000
+    - 7050462527e35fd4487bdc629a8c0cbe: 21300000
+    - 36b6a036c4e3f37498b206d1cd4b96f9: 21300000
+    - 7d9e710b69285f640a43b6389720588b: 21300000
+    - ebb07ebe7a133d047adc1df936431ce6: 21300000
+  m_MasterAtlas: {fileID: 0}
+  m_PackedSprites:
+  - {fileID: 21300000, guid: f41c04e09b13cc44182ead7969fcb1d8, type: 3}
+  - {fileID: 21300000, guid: 6f25ec812a7220c439a9e0f1a3461bdb, type: 3}
+  - {fileID: 21300000, guid: 159c442269fcb3b4a9d6baa037791017, type: 3}
+  - {fileID: 21300000, guid: 22671804b96401d458dee4140c6d5980, type: 3}
+  - {fileID: 21300000, guid: 7050462527e35fd4487bdc629a8c0cbe, type: 3}
+  - {fileID: 21300000, guid: 36b6a036c4e3f37498b206d1cd4b96f9, type: 3}
+  - {fileID: 21300000, guid: 7d9e710b69285f640a43b6389720588b, type: 3}
+  - {fileID: 21300000, guid: ebb07ebe7a133d047adc1df936431ce6, type: 3}
+  m_PackedSpriteNamesToIndex:
+  - oven_nordic_v01
+  - counter_empty_nordic_v01
+  - dessert_table_nordic_v01
+  - dessert_table_notag_nordic_v01
+  - counter_nordic_v01
+  - dining_table_nordic_v01
+  - dining_table_empty_nordic_v01
+  - stool_nordic_v01
+  m_RenderDataMap: {}
+  m_Tag: FurnitureNordicAtlas
+  m_IsVariant: 0
+  m_Guid: f417cb40400e2564eab622b09f388f2f

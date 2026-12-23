@@ -5,7 +5,7 @@ using UnityEngine;
 // 그림은 PlaceableObject가 칠한다 — 방향·색 변경으로 그림을 다시 칠해도 현재 상태 그림이 유지되도록 CurrentSprite를 먼저 본다.
 // GameInstance가 준비된 뒤 가구 생성 경로(PlacementModel / 가구 테스트 모드)에서 Init()을 부른다.
 [RequireComponent(typeof(PlaceableObject))]
-public class FurnitureBusinessSprite : MonoBehaviour
+public class FurnitureBusinessSprite : MonoBehaviour, IFurnitureStateSprite
 {
     [SerializeField] private Sprite mOpenSprite;
     [SerializeField] private Sprite mClosedSprite;

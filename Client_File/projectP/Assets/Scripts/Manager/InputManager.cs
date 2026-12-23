@@ -88,14 +88,14 @@ public class InputManager : MonoBehaviour, IManager
                 return;
             }
 
-            // 책상(레시피 연구실)·우편함(배달 화면): 오븐과 같은 규칙(배치 모드에서는 건너뜀).
+            // 레시피 연구대·우편함(배달 화면): 오븐과 같은 규칙(배치 모드에서는 건너뜀).
             if (GameInstance.Model.Placement.IsEditMode.Value)
                 return;
 
-            var desk = boxCollider2D.GetComponentInParent<Intaraction_Desk>();
-            if (desk != null)
+            var recipeLab = boxCollider2D.GetComponentInParent<Intaraction_RecipeLab>();
+            if (recipeLab != null)
             {
-                desk.OpenRecipeLab();
+                recipeLab.OpenRecipeLab();
                 return;
             }
 

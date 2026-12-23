@@ -245,8 +245,8 @@ public class PlacementInputController : MonoBehaviour
         if (!IsPointerOverUI() && TryGetPointerWorld(out var worldPos))
         {
             hover = PlaceableObject.FindTopmostAt(worldPos);
-            // 층 필수 시설은 철거할 수 없고, 그 아래 바닥 칸을 대신 지우지도 않는다(드래그로 지나갈 때는 지운다).
-            bool isFacility = hover != null && PlacementModel.IsFacilityFurniture(hover.FurnitureTid, hover.IsSubFurniture);
+            // 층에 그 종류가 하나만 남은 필수 시설은 철거할 수 없고, 그 아래 바닥 칸을 대신 지우지도 않는다(드래그로 지나갈 때는 지운다).
+            bool isFacility = hover != null && placement.IsProtectedFacility(hover);
             if (hover != null && (hover.PlacementId < 0 || hover.IsFixed || isFacility))
                 hover = null;
 

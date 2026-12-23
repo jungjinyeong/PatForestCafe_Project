@@ -5,13 +5,13 @@ using UnityEngine;
 using Extension;
 
 // 가구 구입 목록의 카테고리 탭 묶음. 로비 패널 가구 배치 화면(UISidePlacementView)과 상점가 가구구입 팝업(UIPopupShopFurniture)이 같이 쓴다.
-// 탭 순서 = CTable.eFurnitureCategory 값 순서(전체/진열대/테이블/의자/스탠드/장식/파티션). 창고/도감 탭과 같은 버튼+밑줄 구성.
+// 탭 순서 = CTable.eFurnitureCategory 값 순서(전체/시설/진열대/테이블·의자/조명/장식/바닥·벽지). 창고/도감 탭과 같은 버튼+밑줄 구성.
 public class UIFurnitureCategoryTabs : MonoBehaviour
 {
     private static readonly string[] TAB_KEYS =
     {
-        "Common_All", "FurnitureCategory_Display", "FurnitureCategory_Table", "FurnitureCategory_Chair",
-        "FurnitureCategory_Stand", "FurnitureCategory_Deco", "FurnitureCategory_Partition",
+        "Common_All", "FurnitureCategory_Facility", "FurnitureCategory_Display", "FurnitureCategory_Table",
+        "FurnitureCategory_Light", "FurnitureCategory_Deco", "FurnitureCategory_FloorWall",
     };
 
     [SerializeField] private UIButtonEx[] mTabButtons;
