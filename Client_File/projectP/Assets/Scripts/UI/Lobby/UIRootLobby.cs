@@ -53,6 +53,9 @@ public class UIRootLobby : UIWndBase
         // G키 그리드 오버레이 표시(지금 보고 있는 층 영역에만). 층 영역이 모두 등록된 뒤라 여기서 초기화한다.
         if (GetComponent<PlacementGridOverlay>() == null)
             gameObject.AddComponent<PlacementGridOverlay>().Init();
+        // 층 해금 연출 영상(지상층 / 지하층). 프리팹 편집 없이 런타임에 붙인다.
+        if (GetComponent<UIFloorUnlockMovie>() == null)
+            gameObject.AddComponent<UIFloorUnlockMovie>().Init();
 
         // 트레이가 배치 모드 구독을 먼저 걸어야 사이드 패널이 배치 모드를 켜고 끌 때 함께 열리고 닫힌다.
         if (mPlacementTray != null)
