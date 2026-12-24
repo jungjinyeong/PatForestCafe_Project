@@ -1,5 +1,7 @@
 # UI 제작 규약 (초안)
 
+> **[계속 씀]** UI 프리팹과 스크립트를 만드는 방법은 이 문서를 따릅니다. 화면의 내용과 모양은 [기획서 v5](../GDD_v5/README.md)가 우선입니다.
+
 > 이 문서는 `UI_Popup_RecipeBook` 프리팹(+`UIPopupRecipeBook.cs`, `UIWndBase.cs`)을 분석해서 뽑아낸 **초안**입니다. (2026-09-26: 해당 팝업은 도감 `UI_Popup_Collection` / `UIPopupCollection.cs`로 이름이 바뀜 — 아래 예시도 새 이름으로 표기)
 > 아직 검토/확정 전이며, 실제 프로젝트에 맞게 수정이 필요합니다.
 

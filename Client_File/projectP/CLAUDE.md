@@ -236,7 +236,9 @@ public void Init()
 
 ## 게임 기획
 
-기획 문서는 `Docs/GameDesign/` 하위에 항목별로 분리되어 있습니다.
+**최신 기획은 [기획서 v5](Docs/GDD_v5/README.md)입니다. 기능을 구현하기 전에 이 README를 먼저 읽습니다.** 아래 문서와 내용이 다르면 v5가 우선입니다.
+
+아래 `Docs/GameDesign/` 문서는 항목별로 분리되어 있고, 대부분 지금 구현된 상태를 설명합니다. 각 문서 맨 위의 표시(계속 씀, 현재 구현, 작업 기록)를 보고 씁니다.
 
 - [장르 및 레퍼런스](Docs/GameDesign/GenreReference.md)
 - [개발 목표](Docs/GameDesign/DevGoals.md)

@@ -1,5 +1,7 @@
 # 레시피 연구소 · G 연구 노트 연출 적용 작업계획서
 
+> **[현재 구현]** 지금 코드가 어떻게 되어 있는지 설명하는 문서입니다. 앞으로 만들 모습은 [기획서 v5](../GDD_v5/README.md)가 우선입니다. (v5 11장) 연구 연출의 작업 기록입니다.
+
 - 작성: 2026-12-16
 - 원본: `Assets/R&D/CafeReview/CafeReview/` (CLAUDE.md 요청서, README.md, CafeG.html 웹 시안)
 - 적용 대상: 가공섬 레시피 연구소 `UI_Popup_RecipeLab` / `UIPopupRecipeLab.cs`
