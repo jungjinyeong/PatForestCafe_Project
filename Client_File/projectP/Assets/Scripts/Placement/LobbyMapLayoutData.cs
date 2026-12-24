@@ -21,6 +21,8 @@ public class LobbyMapLayoutData : ScriptableObject
     }
 
     // 칸막이: 웹시안의 세로 칸막이 선(x칸 왼쪽 경계, y칸부터 h칸). 그 오른쪽 1칸 열을 외곽선 칸으로 바꾼다(배치 불가).
+    // 생성기가 같은 열의 맨 위 토막은 위로, 맨 아래 토막은 아래로 바깥 외곽선까지 늘린다(토막 사이만 문으로 남는다).
+    // 토막이 하나뿐인 열은 바깥까지 더 가까운 쪽으로만 늘린다.
     [Serializable]
     public class Partition
     {
@@ -59,6 +61,10 @@ public class LobbyMapLayoutData : ScriptableObject
         [Tooltip("47칸 외곽선 RuleTile(wall_band_47). 외곽 고리 칸과 칸막이 칸에 칠한다.")]
         public TileBase Outline;
     }
+
+    [Tooltip("웹시안 1칸 = 게임 몇 칸인지(소수 가능). 방·칸막이 경계 좌표에 곱하고 내림한다 — 붙은 방은 같은 경계를 써서 틈이 생기지 않는다. " +
+             "뒤쪽 벽 3줄·칸막이·외곽선 두께는 그대로. 2026-12-24 = 1.5배.")]
+    [Min(1f)] public float CellScale = 1.5f;
 
     public List<MaterialTile> Materials = new List<MaterialTile>();
     public List<FloorLayout> Floors = new List<FloorLayout>();

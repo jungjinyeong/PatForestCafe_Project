@@ -281,7 +281,9 @@ public class SaveManager : MonoBehaviour
 
     // 층 ID 체계 버전(SaveData.FloorLayoutVersion). 2 = 아래→위 1~7(B3 B2 B1 1F T1 T2 T3).
     // 3 = 웹시안 맵(2026-12-24): 1 특별 공방, 2 B2, 3 B1, 4 1F, 5~7 T1~T3. 층 모양이 바뀌어 배치·바닥타일 칸이 맞지 않는다.
-    private const int FLOOR_LAYOUT_VERSION = 3;
+    // 4 = 층 맵 2배 확대 시안(로컬 테스트 세이브에만 있음). 5 = 1.5배로 확정(LobbyMapLayoutData.CellScale 1.5, 2026-12-24).
+    // 맵을 키우면 칸 위치가 모두 바뀌므로 v3과 같은 방식으로 다시 깐다 — 2배 시안으로 저장된 v4 세이브도 같이 다시 깔린다.
+    private const int FLOOR_LAYOUT_VERSION = 5;
 
     private static void MigrateFloorLayout(SaveData data)
     {
@@ -291,7 +293,7 @@ public class SaveManager : MonoBehaviour
         if (data.FloorLayoutVersion < 2)
             MigrateFloorLayoutToV2(data);
 
-        // v2 → v3: 층 모양(칸)이 통째로 바뀌었다 — 배치·칠한 바닥타일만 버리고(보유 수는 그대로라 보관 중으로 돌아감)
+        // v2 → v3(·v4/v5 맵 확대): 층 모양(칸)이 통째로 바뀌었다 — 배치·칠한 바닥타일만 버리고(보유 수는 그대로라 보관 중으로 돌아감)
         // 로비 진입 시 열린 층에 새 기본 배치를 다시 깐다(UIRootLobby → RebuildPresetLayout). 기본 배치 적용 기록은 남겨야
         // 이미 깐 층을 보관 재고로 다시 깔고 무료 지급을 또 하지 않는다. 빠진 시설만 EnsureRequiredFacilities가 지급해 놓는다.
         // 열린 층 ID는 그대로 둔다(옛 1 = B3 → 새 1 = 처음부터 열린 특별 공방).
