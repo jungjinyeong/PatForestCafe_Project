@@ -1,0 +1,45 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>숲속 카페 도트 UX</title>
+<meta name="claude:search" content="픽셀아트 카페 방치형 게임의 화면을 직접 눌러 보는 도트 인디게임풍 UX 시안. 오른쪽 패널에는 날씨, 알림, 마을 소식지가 늘 펼쳐져 있고, 아이콘을 누르면 창고, 상점, 의뢰, 직원으로 바뀐다. 18개 화면이 실제로 움직인다. 번호를 켜면 구현 설명이 나오고, 아래에 도트 규칙과 누름 반응 표가 있다. UI 프로토타입, 인터랙션 가이드.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
+<link rel="stylesheet" href="ui.css"><link rel="stylesheet" href="game.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff1cf,#24151f);--ink:light-dark(#482839,#ffe9c4);--sub:light-dark(#7d4b3f,#d6ab8c);--line:light-dark(#dcae78,#5d3a45);--red:light-dark(#b02a1c,#ff9d80);--hi:light-dark(#ffdf9b,#43283a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,main h3{font-family:g11,"IBM Plex Sans KR",sans-serif;font-weight:400;line-height:1.25;margin:0}h1{font-size:36px}h2{font-size:24px}main h3{font-size:18px}
+.w{max-width:1312px;margin:auto;padding-inline:16px}
+.top{background:#5a2f27;color:#ffedba;padding:18px 0 20px;border-bottom:8px solid #482839}.top a{color:#ffe07a}.top p{margin:6px 0 14px;max-width:76ch}
+.row{display:flex;gap:8px;align-items:center;margin-bottom:10px}#tabs{display:flex;gap:4px;overflow-x:auto;flex:1;scrollbar-width:thin;position:relative}
+.top .row button{font:20px/1 g9,"IBM Plex Sans KR",sans-serif;color:#ffedba;background:#7a4028;border:2px solid #482839;min-height:44px;padding:0 12px;cursor:pointer;flex:none}
+.top .row button[aria-pressed=true]{background:#ffd98a;color:#482839}.top .act button{background:#4c7a2c;color:#fffdf0}.act{margin:12px 0 0;flex-wrap:wrap}.act span{color:#e8c199}
+#wrap{overflow-x:auto;margin-inline:16px}#wrap:fullscreen{display:grid;place-items:center;background:#1f100a}#fit{margin:auto;outline:4px solid #482839;outline-offset:-1px}
+:focus-visible{outline:3px solid #ff8a3c;outline-offset:2px}
+#spec{padding-block:22px 6px;display:grid;grid-template-columns:330px minmax(0,1fr);gap:8px 32px}#spec[hidden]{display:none}#spec header{grid-column:1/-1}#spec header p{margin:4px 0 0;color:var(--sub)}
+#list{display:grid;align-content:start}#list button{font:inherit;color:inherit;background:none;border:0;border-bottom:1px solid var(--line);min-height:44px;text-align:left;cursor:pointer;padding:0 8px;display:flex;gap:10px;align-items:center}#list button b{font:16px/1 g9;color:var(--red);width:22px}#list button[aria-pressed=true]{background:var(--hi)}
+#body p b{color:var(--sub);font-weight:600;margin-right:6px}
+section{padding-top:40px}main{padding-bottom:56px}.sub{margin:4px 0 0;color:var(--sub)}
+table{width:100%;border-collapse:collapse;margin-top:12px}th{text-align:left;color:var(--sub);font-weight:600}th,td{padding:9px 14px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}td:first-child{font-weight:600}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}.pair figure{margin:0}.pair img{width:100%;display:block;border:4px solid #482839}.pair figcaption{color:var(--sub);padding-top:4px}
+#emos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 28px;margin-top:16px}#emos>div{display:flex;gap:12px;align-items:center}.em{flex:none;width:96px;height:46px;display:flex;gap:4px;align-items:center;justify-content:center;background:#fffdf0;color:#482839;border:2px solid #482839}.em.y{background:#ffe07a}.em img{image-rendering:pixelated}.em b{font:20px/1 g9}
+@media(max-width:900px){#spec{grid-template-columns:minmax(0,1fr)}#emos{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.pair,#emos{grid-template-columns:minmax(0,1fr)}h1{font-size:24px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0 3px 6.5em}.stack td::before{content:attr(data-l);float:left;width:6em;margin-left:-6.5em;color:var(--sub);font-weight:400}.stack td:empty{display:none}}
+</style></head><body>
+<div class="top"><div class="w"><h1>숲속 카페 도트 UX</h1><p>직접 눌러 보는 새 버전 시안입니다. 오른쪽에는 알림이 늘 펼쳐져 있고, 아이콘을 누르면 그 메뉴로 바뀝니다. 상점과 태블릿은 팝업으로 뜹니다. 숫자는 예시이고 저장되지 않습니다.</p>
+<div class="row"><div id="tabs" role="group" aria-label="화면 바로 가기"></div></div>
+</div><div id="wrap"><div id="fit"><div id="game"></div></div></div>
+<div class="w"><div class="row act"><button id="num" aria-pressed="false">번호와 설명 보기</button><button id="full">크게 보기</button><button id="reset">처음부터</button><span>소리는 설정 패널에서 켭니다.</span></div></div></div>
+<main class="w">
+<div id="spec" hidden><header><h2 id="sname"></h2><p id="ssum"></p></header><div id="list"></div><div id="body" aria-live="polite"></div></div>
+<section><h2>사이드바를 시안에 맞춘 방법</h2><p class="sub">세 번째 시안의 구성, 아이콘, 색을 그대로 썼습니다. 이름이 다른 메뉴는 아래처럼 맞췄습니다. 시안의 접기 버튼과 "밖을 누르면 접혀요"는 뺐습니다. 다른 메뉴에서 ×를 누르면 알림으로 돌아옵니다. 레시피 연구, 커피머신, 마감 정산은 전체 화면이라 이때만 패널을 쓰지 않습니다.</p><table class="stack"><thead><tr><th>시안</th><th>이 게임에서</th><th>내용</th></tr></thead><tbody id="railmap"></tbody></table></section>
+<section><h2>글자를 줄이고 물건처럼 보이게 했습니다</h2><p class="sub">사이드바의 모양과 메뉴, 알림을 늘 펼쳐 두는 방식은 [결정], 나머지는 [제안]입니다. 누른 결과와 계산 규칙은 그대로입니다.</p>
+<div class="pair"><figure><img src="old_cafe.jpg" alt="이전 버전의 매장"><figcaption>이전 버전 매장</figcaption></figure><figure><img src="new_cafe.png" alt="새 버전의 매장"><figcaption>새 버전 매장</figcaption></figure><figure><img src="old_storage.jpg" alt="이전 버전의 창고"><figcaption>이전 버전 창고</figcaption></figure><figure><img src="new_storage.png" alt="새 버전의 창고"><figcaption>새 버전 창고</figcaption></figure></div>
+<table class="stack"><thead><tr><th>대상</th><th>이전 버전</th><th>새 버전</th></tr></thead><tbody id="diff"></tbody></table></section>
+<section><h2>말풍선 그림의 뜻</h2><p class="sub">노란 말풍선은 지금 누르면 해결되거나 얻는 것, 흰 말풍선은 알려 주기만 하는 것입니다.</p><div id="emos"></div></section>
+<section><h2>누를 때의 반응</h2><p class="sub">시안에 들어 있는 값 그대로입니다. 모션 줄이기를 켠 사람에게는 움직임 없이 결과만 보여 줍니다.</p><table class="stack"><thead><tr><th>상황</th><th>보이는 것</th><th>길이</th><th>소리</th></tr></thead><tbody id="feel"></tbody></table></section>
+<section><h2>도트를 깨지 않는 규칙</h2><table class="stack"><thead><tr><th>항목</th><th>규칙</th></tr></thead><tbody id="look"></tbody></table></section>
+<section><h2>단축키</h2><table class="stack"><thead><tr><th>키</th><th>하는 일</th></tr></thead><tbody id="keys"></tbody></table></section>
+<section><h2>그대로 쓰는 것</h2><p>상태 전환, 계산 순서, 저장할 값, 구현 확인 목록은 <a href="https://claude.ai/artifact/NGLZXPaezqMsgsfasSsfZK" style="color:var(--red)">터치 가이드</a>를 그대로 따릅니다. 그림은 클로버 마을 도트를 같은 크기로 다시 맞춘 것이고, 글꼴은 갈무리(SIL 오픈 폰트 라이선스)입니다. 사이드바의 아이콘은 받은 사이드바 시안에서 가져왔고, 시안에 없던 태블릿 아이콘만 새로 그렸습니다. 음료 컵, 테이블, 의자, 가공 시설, 우편함, 출입구, 상점 상품, 찍찍이, 말풍선 아이콘은 임시 그림이고, 커스텀 테마는 색만 바꾼 예시입니다.</p></section>
+</main>
+<script src="assets.js"></script><script src="game.js"></script><script src="data.js"></script><script src="notes.js"></script><script src="page.js"></script></body></html>
