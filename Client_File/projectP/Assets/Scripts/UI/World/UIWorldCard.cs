@@ -47,6 +47,7 @@ public class UIWorldCard : MonoBehaviour
     private float mOffsetY;
 
     public bool IsOpen => gameObject.activeSelf;
+    public bool IsShowing(IWorldTarget target) => IsOpen && mTarget == target;
 
     // area: 카드가 넘지 않아야 하는 게임 화면 영역.
     public void Init(RectTransform area, Camera worldCamera)

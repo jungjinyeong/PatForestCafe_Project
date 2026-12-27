@@ -26,12 +26,16 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1044648174578965131, guid: 01fb09a2d9221fe4fbe027c7525f0d5f, type: 3}
       propertyPath: mBadgeOffset.y
-      value: 0.95
+      value: 1.4
       objectReference: {fileID: 0}
     - target: {fileID: 1044648174578965131, guid: 01fb09a2d9221fe4fbe027c7525f0d5f, type: 3}
       propertyPath: mGaugeOffset.y
       value: -1.18
       objectReference: {fileID: 0}
+    - target: {fileID: 1044648174578965131, guid: 01fb09a2d9221fe4fbe027c7525f0d5f, type: 3}
+      propertyPath: mWorkVisual
+      value: 
+      objectReference: {fileID: 11400000, guid: df27f1e64b3442dda81eed88473266e1, type: 2}
     - target: {fileID: 3728372745599812714, guid: 01fb09a2d9221fe4fbe027c7525f0d5f, type: 3}
       propertyPath: m_Size.y
       value: 2
@@ -83,6 +87,10 @@ PrefabInstance:
     - target: {fileID: 6757191444581622158, guid: 01fb09a2d9221fe4fbe027c7525f0d5f, type: 3}
       propertyPath: m_Name
       value: fur_kitchen_butter
+      objectReference: {fileID: 0}
+    - target: {fileID: 7998529345051577678, guid: 01fb09a2d9221fe4fbe027c7525f0d5f, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 1.7
       objectReference: {fileID: 0}
     - target: {fileID: 7998529345051577678, guid: 01fb09a2d9221fe4fbe027c7525f0d5f, type: 3}
       propertyPath: m_LocalPosition.y

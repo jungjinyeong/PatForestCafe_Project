@@ -123,23 +123,16 @@ public class KitchenModel : IModelBase
             return false;
         }
 
-        int count = Mathf.Max(1, workerLevel);
-        facility.LackTid = 0;
-        for (int i = 0; i < process.RawTids.Count; i++)
-        {
-            int need = GetRawCount(process, i);
-            int usable = Mathf.Max(0, storage.GetCount(process.RawTids[i]) - Balance.RawReserve);
-            int possible = usable / need;
-            if (possible < 1 && facility.LackTid == 0)
-                facility.LackTid = process.RawTids[i];
-            count = Mathf.Min(count, possible);
-        }
-
-        if (count < 1)
+        facility.LackTid = GetLackRaw(process);
+        if (facility.LackTid != 0)
         {
             facility.State.Value = eKitchenState.LackRaw;
             return false;
         }
+
+        int count = Mathf.Max(1, workerLevel);
+        for (int i = 0; i < process.RawTids.Count; i++)
+            count = Mathf.Min(count, GetPossibleCount(process, i));
 
         for (int i = 0; i < process.RawTids.Count; i++)
             storage.TryConsume(process.RawTids[i], GetRawCount(process, i) * count);
@@ -154,15 +147,22 @@ public class KitchenModel : IModelBase
     public static int GetRawCount(ProcessRow process, int index) =>
         index < process.RawCounts.Count ? Mathf.Max(1, process.RawCounts[index]) : 1;
 
-    // 만들 수 있는 양을 정하는 원재료(필요한 수에 비해 재고가 가장 적은 것). 카드에서 대표로 보여 준다.
-    public static int GetScarceRaw(ProcessRow process)
-    {
-        if (process == null || process.RawTids.Count == 0)
-            return 0;
+    // index번째 원재료를 남길 수량만큼 남기고 만들 수 있는 개수.
+    private static int GetPossibleCount(ProcessRow process, int index) =>
+        Mathf.Max(0, GameInstance.Model.Storage.GetCount(process.RawTids[index]) - Balance.RawReserve) / GetRawCount(process, index);
 
-        int index = Enumerable.Range(0, process.RawTids.Count)
-            .OrderBy(i => GameInstance.Model.Storage.GetCount(process.RawTids[i]) / GetRawCount(process, i)).First();
-        return process.RawTids[index];
+    // index번째 원재료가 모자라 하나도 만들 수 없는지.
+    public static bool IsRawShort(ProcessRow process, int index) => GetPossibleCount(process, index) < 1;
+
+    // 모자란 원재료 중 첫 번째. 바로 만들 수 있으면 0.
+    public static int GetLackRaw(ProcessRow process)
+    {
+        for (int i = 0; i < process.RawTids.Count; i++)
+        {
+            if (IsRawShort(process, i))
+                return process.RawTids[i];
+        }
+        return 0;
     }
 
     #endregion

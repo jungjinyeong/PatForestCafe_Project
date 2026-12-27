@@ -12,6 +12,8 @@ public partial class DeliveryModel
     public IEnumerable<DeliveryOrderData> NewOrders => mOrders.Where(o => !o.IsAccepted);
     public IEnumerable<DeliveryOrderData> AcceptedOrders => mOrders.Where(o => o.IsAccepted);
     public int NewOrderCount => mOrders.Count(o => !o.IsAccepted);
+    // 보냈지만 아직 리뷰가 오지 않은 배달 수.
+    public int DeliveringCount => mReviewQueue.Count;
     public bool IsCupFull => mCups.Count >= Balance.CupMax;
 
     public static List<DeliveryExtraRow> GetExtras()
@@ -64,6 +66,7 @@ public partial class DeliveryModel
         order.IsAccepted = true;
         mOrders.Remove(order);
         mOrders.Add(order);
+        mOrderAccepted.OnNext(order);
         mChanged.OnNext(Unit.Default);
         GameInstance.Save.RequestSave();
     }
@@ -148,6 +151,7 @@ public partial class DeliveryModel
 
         mCups.Remove(cup);
         mOrders.Remove(order);
+        mOrderSent.OnNext(order);
         mChanged.OnNext(Unit.Default);
         GameInstance.Save.RequestSave();
         return true;

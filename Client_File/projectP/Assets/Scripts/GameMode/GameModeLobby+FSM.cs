@@ -22,6 +22,8 @@ public partial class GameModeLobby
             postProcess.Init();
         foreach (var place in FindObjectsByType<FarmPlaceView>(FindObjectsSortMode.None))
             place.Init();
+        foreach (var village in FindObjectsByType<VillagePlaceView>(FindObjectsSortMode.None))
+            village.Init();
 
         mStateMachine.ChangeState(eGameModeLobbyState.OpenLobbyUI);
     }

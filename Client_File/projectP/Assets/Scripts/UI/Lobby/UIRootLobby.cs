@@ -61,6 +61,9 @@ public class UIRootLobby : UIWndBase
             gameObject.AddComponent<LobbyShortcuts>();
 
         mOverlay.Init(mFloorCamera);
+        // 배달 둘기 연출(우편함, 픽업대, 창문). 말풍선을 쓰므로 mOverlay 다음에 붙인다.
+        if (GetComponent<DeliveryDoveView>() == null)
+            gameObject.AddComponent<DeliveryDoveView>().Init(mFloorCamera.WorldCamera);
         mSidePanel.Init();
     }
 

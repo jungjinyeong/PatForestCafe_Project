@@ -532,6 +532,34 @@ Side_PlaceHead,특별층과 카페 뒤,층 이동 소제목
 Side_PlaceKitchen,조리실,장소 버튼
 Side_PlaceFarm,밭,장소 버튼
 Side_PlaceRanch,목장,장소 버튼
+Side_PlaceVillage,마을,장소 버튼
+@--- 마을 ---,,
+Village_CafeName,우리 카페,마을 집 이름
+Village_CafeDesc,나무 밑동에 자리 잡은 우리 카페예요.,마을 집 설명
+Village_CafeButton,카페로 들어가기,마을 집 버튼
+Village_SeedName,찍찍이네 도토리 가게,마을 집 이름
+Village_SeedDesc,"재료와 레시피, 연구권을 팔아요.",마을 집 설명
+Village_SeedButton,상점 열기,마을 집 버튼
+Village_WoodName,똘이네 통나무 목공소,마을 집 이름
+Village_WoodDesc,가구를 만들고 카페에 새 층을 지어 줘요.,마을 집 설명
+Village_WoodButton,상점 열기,마을 집 버튼
+Village_PostName,둥기 딜리버리,마을 집 이름
+Village_PostDesc,새 배달 요청을 모아 두는 빨간 우체통이에요.,마을 집 설명
+Village_PostButton,배달 요청 보기,마을 집 버튼
+Village_OfficeName,냥력사무소,마을 집 이름
+Village_OfficeDesc,일하고 싶은 친구들의 이력서가 모여요.,마을 집 설명
+Village_OfficeButton,이력서 보기,마을 집 버튼
+Village_HallName,버섯 마을 회관,마을 집 이름
+Village_HallDesc,이웃이 모이는 곳이에요. 마을 소식이 붙어요.,마을 집 설명
+Village_KitchenName,조리실,마을 집 이름
+Village_KitchenDesc,우유와 치즈를 만드는 곳이에요.,마을 집 설명
+Village_KitchenButton,조리실로 가기,마을 집 버튼
+Village_FarmName,밭,마을 집 이름
+Village_FarmDesc,작물과 과일을 키워요.,마을 집 설명
+Village_FarmButton,밭으로 가기,마을 집 버튼
+Village_RanchName,목장,마을 집 이름
+Village_RanchDesc,"소와 닭, 벌이 지내는 곳이에요.",마을 집 설명
+Village_RanchButton,목장으로 가기,마을 집 버튼
 @--- v5 알림 ---,,
 Alert_None,지금은 할 일이 없어요,알림 없음
 Alert_StorageFull,{0} 창고가 가득 찼어요,알림 {0}=재료·빵 이름
@@ -968,6 +996,8 @@ Delivery_BtnDiscard,버리기,버튼
 Delivery_NothingToSend,보낼 음료가 없어요,알림
 Delivery_NoOrder,주문서를 골라 주세요,알림
 Delivery_Sent,구구! 다녀올게요!,둘기
+Delivery_Wait,구구! 맡겨 주세요,둘기
+Delivery_Out,배달 중,픽업대 팻말
 Delivery_ReviewHead,리뷰가 도착했어요!,리뷰 제목
 Delivery_ReviewPerfect,딱 원하던 맛이에요!,리뷰 3점
 Delivery_ReviewTemp,온도가 조금 달라요.,리뷰 2점
@@ -1022,3 +1052,19 @@ Settle_TipNoStaff,"{0}에 직원이 없었어요.
 한 명 보내 볼까요?",도움말 {0}=자리
 Settle_BtnLook,가게 둘러보기,버튼
 Settle_BtnNextDay,다음 날 준비,버튼
+Kitchen_Next,다음,가공품 칸: 지금 것을 끝내고 만들 것
+Kitchen_Step,{0} · {1},가공 상태 {0}=단계 {1}=남은 시간
+Kitchen_StepPour,우유 붓기,가공 단계
+Kitchen_StepChurn,통에서 치기,가공 단계
+Kitchen_StepWhisk,볼에서 젓기,가공 단계
+Kitchen_StepPack,담기,가공 단계
+Kitchen_StepBoil,끓이며 젓기,가공 단계
+Kitchen_StepPress,틀로 누르기,가공 단계
+Kitchen_StepDrain,물기 빼기,가공 단계
+Kitchen_Makes,→ {0},재료 줄 {0}=가공품
+Kitchen_Bonus,한 번 더 받기 {0},버튼 {0}=수량(+포함)
+Kitchen_BonusWait,한 번 더 받기 {0} 뒤,안내 {0}=남은 시간
+Kitchen_BonusInfo,완성되면 한 번 더 받아요,안내
+Kitchen_ChangeNow,{0}을(를) 만들어요,알림 {0}=가공품
+Kitchen_ChangeNext,지금 것을 끝내고 {0}을(를) 만들어요,알림 {0}=가공품
+Kitchen_ChangeLack,{0}이(가) 들어오면 만들기 시작해요,알림 {0}=원재료

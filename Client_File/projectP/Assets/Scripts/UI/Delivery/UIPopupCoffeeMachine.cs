@@ -52,6 +52,7 @@ public class UIPopupCoffeeMachine : UIWndBase, IUIParam<UIPopupCoffeeMachine.Par
     [Tooltip("끄는 동안 커서를 따라오는 컵.")]
     [SerializeField] private UIPixelIcon mDragIcon;
 
+    private UIDoveSendScene mSendScene;
     private UITemplateList<UIOrderSlip> mSlips;
     private UITemplateList<UIItemCell> mDrinkCells;
     private UITemplateList<UIItemCell> mExtraCells;
@@ -84,6 +85,9 @@ public class UIPopupCoffeeMachine : UIWndBase, IUIParam<UIPopupCoffeeMachine.Par
             cup.Init(() => OnClickCup(cup.Cup), position => DragCup(cup.Cup, position), position => DropCup(cup.Cup, position));
         }
 
+        // 보내는 연출. 프리팹 편집 없이 런타임에 맨 위에 붙인다.
+        mSendScene = UIDoveSendScene.Create((RectTransform)transform, mTextCup);
+
         Delivery.Changed.Where(_ => isActiveAndEnabled).Subscribe(_ => Refresh()).AddTo(this);
         this.RepeatWhileActive(REFRESH_SECONDS, Refresh);
     }
@@ -107,6 +111,7 @@ public class UIPopupCoffeeMachine : UIWndBase, IUIParam<UIPopupCoffeeMachine.Par
     // 만들던 재료는 비우고, 주문서와 픽업대의 컵은 그대로 둔다.
     private void OnDisable()
     {
+        mSendScene?.Stop();
         // 게임을 끄는 중에는 매니저가 먼저 없어질 수 있다.
         if (GameInstance.Time == null || GameInstance.UI == null)
             return;
@@ -340,10 +345,14 @@ public class UIPopupCoffeeMachine : UIWndBase, IUIParam<UIPopupCoffeeMachine.Par
     private void Send(DeliveryCupData cup, DeliveryOrderData order)
     {
         mIsSending = false;
+        // 보내는 순간 컵과 주문서가 화면에서 사라지므로 자리를 먼저 적어 둔다.
+        var cupSlot = mCups.FirstOrDefault(c => c.Cup == cup);
+        int slipIndex = mOrders.IndexOf(order);
         if (!Delivery.Send(cup, order))
             return;
         GameInstance.Sound.PlayUI(eUISound.Done);
-        ShowToast(Localize.Get("Delivery_Sent"));
+        if (cupSlot != null && slipIndex >= 0)
+            mSendScene.Play(GameInstance.Model.Drink.GetIcon(cup.ResultTid), (RectTransform)cupSlot.transform, (RectTransform)mSlips[slipIndex].transform);
     }
 
     private void Discard()

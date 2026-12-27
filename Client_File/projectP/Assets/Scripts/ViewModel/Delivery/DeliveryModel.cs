@@ -26,6 +26,12 @@ public partial class DeliveryModel : IModelBase
     public IObservable<DeliveryReviewData> ReviewArrived => mReviewArrived;
     private readonly Subject<DeliveryReviewData> mReviewArrived = new Subject<DeliveryReviewData>();
 
+    // 요청을 수락했을 때 / 음료를 둘기에게 맡겼을 때(연출용).
+    public IObservable<DeliveryOrderData> OrderAccepted => mOrderAccepted;
+    private readonly Subject<DeliveryOrderData> mOrderAccepted = new Subject<DeliveryOrderData>();
+    public IObservable<DeliveryOrderData> OrderSent => mOrderSent;
+    private readonly Subject<DeliveryOrderData> mOrderSent = new Subject<DeliveryOrderData>();
+
     // 요청·컵이 바뀔 때(의뢰 패널·커피머신 갱신).
     public IObservable<Unit> Changed => mChanged;
     private readonly Subject<Unit> mChanged = new Subject<Unit>();
@@ -40,6 +46,8 @@ public partial class DeliveryModel : IModelBase
         mStamps.Dispose();
         mOrderArrived.Dispose();
         mReviewArrived.Dispose();
+        mOrderAccepted.Dispose();
+        mOrderSent.Dispose();
         mChanged.Dispose();
     }
 }

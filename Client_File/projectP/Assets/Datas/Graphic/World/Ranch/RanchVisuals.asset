@@ -16,11 +16,14 @@ MonoBehaviour:
   - IngredientTid: 100002
     Stages:
     - {fileID: 21300000, guid: 6812d8237cdfc4646b3f285034bd3ccd, type: 3}
+    WanderSpeed: 0.3
   - IngredientTid: 100027
     Stages:
     - {fileID: 21300000, guid: 84fcbbc2cfafeb447a9205187fec7630, type: 3}
+    WanderSpeed: 0
   - IngredientTid: 100032
     Stages:
     - {fileID: 21300000, guid: 8f01d0034da33724db8cbe9197d59189, type: 3}
-  mEmptySprite: {fileID: 21300000, guid: 4bcd04e8002f2944cb072c9d7b569244, type: 3}
-  mLockedSprite: {fileID: 21300000, guid: e045200ac4e33054abbd0f49c95752ec, type: 3}
+    WanderSpeed: 0.55
+  mEmptySprite: {fileID: 21300000, guid: 5f7a22ff934a4f04a5eee43e46d43485, type: 3}
+  mLockedSprite: {fileID: 21300000, guid: 594c60d8700d431493d4a696f25a17b1, type: 3}

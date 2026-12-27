@@ -4,13 +4,13 @@ using Extension;
 using UniRx;
 using UnityEngine;
 
-// 층 이동 패널. 카페 층(T3~B3)과 조리실·밭·목장으로 바로 간다.
+// 층 이동 패널. 카페 층(T3~B3)과 조리실·밭·목장·마을로 바로 간다.
 public class UISideFloorView : UISideView
 {
-    private static readonly eFloorType[] PLACES = { eFloorType.Kitchen, eFloorType.Farm, eFloorType.Ranch };
+    private static readonly eFloorType[] PLACES = { eFloorType.Kitchen, eFloorType.Farm, eFloorType.Ranch, eFloorType.Village };
 
     [SerializeField] private UIFloorRow mRowTemplate;
-    [Tooltip("조리실, 밭, 목장 순서.")]
+    [Tooltip("조리실, 밭, 목장, 마을 순서.")]
     [SerializeField] private UIPlaceButton[] mPlaceButtons;
 
     private UITemplateList<UIFloorRow> mRows;
@@ -58,6 +58,9 @@ public class UISideFloorView : UISideView
 
     private static bool IsStopped(eFloorType place)
     {
+        // 마을에는 멈출 일이 없다.
+        if (place == eFloorType.Village)
+            return false;
         if (place == eFloorType.Kitchen)
             return GameInstance.Model.Kitchen.Facilities.Any(f => f.IsUnlocked.Value && (f.State.Value == eKitchenState.NoStaff || f.State.Value == eKitchenState.LackRaw));
 

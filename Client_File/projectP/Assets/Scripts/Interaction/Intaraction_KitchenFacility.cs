@@ -1,14 +1,17 @@
 using UnityEngine;
 
-// 조리실 가공 시설(버터·크림 공방, 치즈공방, 맷돌 공방) — 가공하는 동안 막대를, 받을 보너스·없는 직원·부족한 재료는 말풍선으로 알린다.
+// 조리실 가공 시설(버터·크림 공방, 치즈공방, 맷돌 공방) — 가공하는 동안 막대와 일하는 그림을, 받을 보너스·없는 직원·부족한 재료는 말풍선으로 알린다.
 // 어느 시설인지는 놓인 가구의 Tid로 KitchenFacility.csv에서 찾는다.
 [RequireComponent(typeof(PlaceableObject))]
-public class Intaraction_KitchenFacility : MonoBehaviour, IPlacedBehaviour
+public class Intaraction_KitchenFacility : MonoBehaviour, IPlacedBehaviour, IFurnitureStateSprite
 {
     private static readonly Color LOCKED_COLOR = new Color(0.25f, 0.18f, 0.14f, 1f);
 
     [Tooltip("이 시설을 맡은 직원이 서는 자리.")]
     [SerializeField] private StaffSpot mStaffSpot;
+
+    [Tooltip("가공품마다 일하는 그림. 비워 두면 아트 설정의 그림 그대로 있다.")]
+    [SerializeField] private KitchenWorkVisual mWorkVisual;
 
     [Header("Gauge")]
     [SerializeField] private Vector3 mGaugeOffset = new Vector3(0f, -0.2f, 0f);
@@ -22,6 +25,20 @@ public class Intaraction_KitchenFacility : MonoBehaviour, IPlacedBehaviour
     private WorldBadge mBadge;
 
     public KitchenFacilityData Data { get; private set; }
+    // 지금 보여 줄 일하는 그림. 쉬는 동안은 null(아트 설정의 그림).
+    public Sprite CurrentSprite { get; private set; }
+    // 조작판(UIKitchenPanel)이 붙어 있는 동안에는 같은 내용의 말풍선을 숨긴다.
+    public bool IsPanelOpen { get; set; }
+
+    // 지금 하는 단계의 이름(볼에서 젓기 …). 일하지 않거나 정해 둔 이름이 없으면 null.
+    public string StepName
+    {
+        get
+        {
+            var step = GetStep();
+            return step != null && !string.IsNullOrEmpty(step.TextKey) ? Localize.Get(step.TextKey) : null;
+        }
+    }
 
     private void Awake()
     {
@@ -38,6 +55,7 @@ public class Intaraction_KitchenFacility : MonoBehaviour, IPlacedBehaviour
         if (Data.IsWorking)
             mGauge.SetRatio(Data.Ratio);
 
+        RefreshSprite();
         mPlaceable.SetTint(Data.IsUnlocked.Value ? Color.white : LOCKED_COLOR);
         // 받을 보너스가 있으면 시설이 뛴다.
         mPlaceable.SetHopHeight(Data.IsBonusPending.Value ? WorldMotion.Hop() : 0f);
@@ -54,10 +72,25 @@ public class Intaraction_KitchenFacility : MonoBehaviour, IPlacedBehaviour
 
     public void OnRemoved(int placementId) => Data = null;
 
+    // 직원이 없으면 하던 일도 멈춰 있다.
+    private KitchenWorkVisual.Step GetStep() =>
+        mWorkVisual != null && Data != null && Data.State.Value == eKitchenState.Processing && Data.IsWorking ? mWorkVisual.GetStep(Data.BatchTid, Data.Ratio) : null;
+
+    private void RefreshSprite()
+    {
+        var sprite = GetStep()?.CurrentFrame;
+        if (CurrentSprite == sprite)
+            return;
+        CurrentSprite = sprite;
+        mPlaceable.RefreshOrientationSprite();
+    }
+
     private void RefreshBadge()
     {
         var storage = GameInstance.Model.Storage;
-        if (!Data.IsUnlocked.Value)
+        if (IsPanelOpen)
+            mBadge?.Hide();
+        else if (!Data.IsUnlocked.Value)
             Show(GameIcons.Get("world_lock"), false, eBadgeMark.None);
         else if (Data.IsBonusPending.Value)
             Show(storage.GetIcon(Data.LastTid), true, eBadgeMark.Star, TextFormat.Gain(Data.LastYield));

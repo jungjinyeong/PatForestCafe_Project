@@ -8,9 +8,10 @@ using UnityEngine.Rendering.Universal;
 using TMPro;
 using Extension;
 
-// 로비 카메라(카페 층, 조리실, 밭, 목장). 보고 있는 층 종류에 따라 카메라 배경색을 바꾼다. 층 이동(MoveToFloor — LobbyNavigator.GoFloor가 부른다), 마우스 휠 줌,
+// 로비 카메라(카페 층, 조리실, 밭, 목장, 마을). 보고 있는 층 종류에 따라 카메라 배경색을 바꾼다. 층 이동(MoveToFloor — LobbyNavigator.GoFloor가 부른다), 마우스 휠 줌,
 // A/D·←/→ 좌우 이동, ↑/↓ 위아래 이동(W/S는 층 이동 단축키), 마우스 드래그 이동(가운데 버튼은 항상, 왼쪽 버튼은 배치 모드가 아닐 때)을 담당한다. 이동은 그 층 배치 영역(WaypointGroup.ZoneAreas) 끝까지만 되고, 층을 바꾸면 가운데로 돌아간다.
 // 밭과 목장은 그림 한 장(491×360)이 게임 화면을 꽉 채우는 배율로 고정하고 줌과 이동을 하지 않는다.
+// 마을은 그림 한 장(1920×540)의 높이를 화면에 맞추고 옆으로만 움직인다. 처음에는 우리 카페가 보인다.
 // 액자(LobbyViewFrame)가 있으면 월드 중심이 액자 안쪽 가운데에 보이도록 카메라를 옮긴다(줌/해상도가 바뀌어도 매 프레임 맞춘다).
 // 층 이동 목표 Y좌표는 GameInstance.WayPoint에 등록된 WaypointGroup(Order=층 ID, Floor.csv Tid)의 위치를 그대로 사용한다.
 // MoveToFloor 자체는 잠긴 층도 막지 않는다. 잠긴 층인지는 LobbyNavigator.GoFloor가 본다.
@@ -27,6 +28,7 @@ public class LobbyFloorCameraController : MonoBehaviour
     [SerializeField] private Color mKitchenBgColor = new Color(0.13f, 0.12f, 0.13f, 0f);
     [SerializeField] private Color mFarmBgColor = new Color32(0x6F, 0x9A, 0x4A, 0);
     [SerializeField] private Color mRanchBgColor = new Color32(0x7F, 0xA8, 0x50, 0);
+    [SerializeField] private Color mVillageBgColor = new Color32(0x4E, 0x7A, 0x45, 0);
     [SerializeField] private float mScrollThrottleSeconds = 0.2f; // 휠 한 번(노치)당 줌 한 단계만 바뀌도록 하는 디바운스 간격
 
     [Header("Zoom")]
@@ -53,10 +55,12 @@ public class LobbyFloorCameraController : MonoBehaviour
     private float mBaseOrthographicSize;
     private int mPixelRatio;          // 0 = 아직 줌하지 않음(첫 휠 입력 때 현재 배율에서 시작)
     private float mFallbackZoom = 1f;
-    // 밭·목장을 보는 동안 켜진다.
+    // 밭·목장·마을을 보는 동안 켜진다.
     private bool mIsPictureFloor;
+    // 마을을 보고 있으면 그 마을. 아니면 null.
+    private VillagePlaceView mVillage;
 
-    // 카메라 기준 위치: x = 씬에 놓인 카메라 x(밭·목장은 그림 가운데인 층 x), y = 보고 있는 층(WaypointGroup) y. 실제 위치 = 기준 + 이동 + 액자 보정.
+    // 카메라 기준 위치: x = 씬에 놓인 카메라 x(밭·목장·마을은 그림 가운데인 층 x), y = 보고 있는 층(WaypointGroup) y. 실제 위치 = 기준 + 이동 + 액자 보정.
     private float mSceneX;
     private float mBaseX;
     private float mFloorY;
@@ -318,12 +322,13 @@ public class LobbyFloorCameraController : MonoBehaviour
     private void SnapToFloor(WaypointGroup group)
     {
         GameInstance.Model.Floor.SetViewingFloor(group.Order);
+        mVillage = group.GetComponent<VillagePlaceView>();
         ApplyBackgroundColor(group.Order);
         ApplyZoomMode(GameInstance.Model.Floor.GetFloorType(group.Order));
 
         mBaseX = mIsPictureFloor ? group.transform.position.x : mSceneX;
         mFloorY = group.transform.position.y;
-        mPanX = 0f;
+        mPanX = mVillage != null ? mVillage.StartX - mBaseX : 0f;
         mPanY = 0f;
         CacheFloorBounds(group);
         ApplyCameraPosition();
@@ -341,31 +346,45 @@ public class LobbyFloorCameraController : MonoBehaviour
             case CTable.eFloorType.Kitchen: mCamera.backgroundColor = mKitchenBgColor; break;
             case CTable.eFloorType.Farm: mCamera.backgroundColor = mFarmBgColor; break;
             case CTable.eFloorType.Ranch: mCamera.backgroundColor = mRanchBgColor; break;
+            case CTable.eFloorType.Village: mCamera.backgroundColor = mVillageBgColor; break;
             default: mCamera.backgroundColor = mStoreBgColor; break;
         }
     }
 
-    // 밭·목장에서는 그림이 화면 높이를 꽉 채우게 한다. PixelPerfectCamera는 정수 배율만 써서 창 크기에 따라 빈 곳이 남으므로 꺼 둔다.
+    // 밭·목장·마을에서는 그림이 화면 높이를 꽉 채우게 한다. PixelPerfectCamera는 정수 배율만 써서 창 크기에 따라 빈 곳이 남으므로 꺼 둔다.
     // 카페 층으로 나오면 PixelPerfectCamera가 보던 배율(기준 해상도)로 다시 맞춘다.
     private void ApplyZoomMode(CTable.eFloorType type)
     {
-        bool isPicture = type == CTable.eFloorType.Farm || type == CTable.eFloorType.Ranch;
-        if (mCamera == null || isPicture == mIsPictureFloor)
+        if (mCamera == null)
             return;
 
+        bool isPicture = type == CTable.eFloorType.Farm || type == CTable.eFloorType.Ranch || mVillage != null;
+        bool wasPicture = mIsPictureFloor;
         mIsPictureFloor = isPicture;
         if (mPixelPerfect != null)
             mPixelPerfect.enabled = !isPicture;
+        // 밭에서 마을로 바로 가도 그림 높이가 달라지므로 그림 장소에서는 언제나 다시 맞춘다.
         if (isPicture)
-            mCamera.orthographicSize = PICTURE_HEIGHT * 0.5f;
-        else if (mPixelPerfect == null)
+            mCamera.orthographicSize = (mVillage != null ? mVillage.PictureBounds.size.y : PICTURE_HEIGHT) * 0.5f;
+        else if (wasPicture && mPixelPerfect == null)
             mCamera.orthographicSize = mBaseOrthographicSize / mFallbackZoom;
     }
 
-    // 층의 배치 영역들을 합친 끝(좌우·위아래).
+    // 층의 배치 영역들을 합친 끝(좌우·위아래). 마을은 그림의 좌우 끝이고, 위아래로는 움직이지 않는다.
     private void CacheFloorBounds(WaypointGroup group)
     {
         mHasFloorBounds = false;
+        if (mVillage != null)
+        {
+            var picture = mVillage.PictureBounds;
+            mFloorMinX = picture.min.x;
+            mFloorMaxX = picture.max.x;
+            mFloorMinY = picture.center.y;
+            mFloorMaxY = picture.center.y;
+            mHasFloorBounds = true;
+            return;
+        }
+
         var areas = group.ZoneAreas;
         if (areas == null)
             return;
@@ -433,11 +452,14 @@ public class LobbyFloorCameraController : MonoBehaviour
 
         // 이동 0일 때 카메라 위치와, 그때 보이는 월드 구간.
         float camX = mBaseX + offset.x;
-        float camY = mFloorY + offset.y;
+        // 마을은 그림 아래 끝을 보이는 영역 아래 끝에 맞춘다(위쪽은 상단 바에 가려져도 된다).
+        float camY = mVillage != null ? mVillage.PictureBounds.min.y + (0.5f - visible.yMin) * height : mFloorY + offset.y;
         mPanX = ClampPanAxis(mPanX, camX + (visible.xMin - 0.5f) * width, camX + (visible.xMax - 0.5f) * width,
-            mFloorMinX, mFloorMaxX, mPanMargin);
+            mFloorMinX, mFloorMaxX, mVillage != null ? 0f : mPanMargin);
         mPanY = ClampPanAxis(mPanY, camY + (visible.yMin - 0.5f) * height, camY + (visible.yMax - 0.5f) * height,
             mFloorMinY, mFloorMaxY, 0f);
+        if (mVillage != null)
+            mPanY = 0f;
 
         var pos = mCamera.transform.position;
         float x = camX + mPanX;
@@ -454,6 +476,8 @@ public class LobbyFloorCameraController : MonoBehaviour
         var target = new Vector3(x, y, pos.z);
         if (pos != target)
             mCamera.transform.position = target;
+        if (mVillage != null)
+            mVillage.ScrollForest(x + (visible.xMin - 0.5f) * width, x + (visible.xMax - 0.5f) * width);
     }
 
     private WaypointGroup FindGroupByFloor(int floor)

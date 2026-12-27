@@ -1,0 +1,139 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 13f98dd3515f470d9c17956922cc160a, type: 3}
+  m_Name: KitchenWork_butter
+  m_EditorClassIdentifier: Assembly-CSharp::KitchenWorkVisual
+  mEntries:
+  - ProductTid: 110001
+    Steps:
+    - EndRatio: 0.267
+      TextKey: Kitchen_StepPour
+      FrameSeconds: 0.15
+      Frames:
+      - {fileID: 21300000, guid: 25fa7ab4a5394936915f361e528ba75d, type: 3}
+      - {fileID: 21300000, guid: 4011c7f4d3ca4bca9ed1a4cfa9efc078, type: 3}
+    - EndRatio: 0.711
+      TextKey: Kitchen_StepChurn
+      FrameSeconds: 0.12
+      Frames:
+      - {fileID: 21300000, guid: b21fb0f4552745f4bb2bb033d5b4711e, type: 3}
+      - {fileID: 21300000, guid: 11d2efcfb21341b4bd3e3ee1cb1f1da3, type: 3}
+      - {fileID: 21300000, guid: e219a89059034734b3e955663f11f7ae, type: 3}
+      - {fileID: 21300000, guid: 335eb28aa7a541b68e27709dd90d7614, type: 3}
+      - {fileID: 21300000, guid: f6dc2fa908f54fe59280c3d1f442740a, type: 3}
+      - {fileID: 21300000, guid: 335eb28aa7a541b68e27709dd90d7614, type: 3}
+      - {fileID: 21300000, guid: e219a89059034734b3e955663f11f7ae, type: 3}
+      - {fileID: 21300000, guid: 11d2efcfb21341b4bd3e3ee1cb1f1da3, type: 3}
+    - EndRatio: 1
+      TextKey: Kitchen_StepPack
+      FrameSeconds: 0.3
+      Frames:
+      - {fileID: 21300000, guid: 419deda6b61d4f2893fbddd55d11bbff, type: 3}
+      - {fileID: 21300000, guid: 214b7d65a5194029b84715b56e1437a9, type: 3}
+  - ProductTid: 110002
+    Steps:
+    - EndRatio: 0.267
+      TextKey: Kitchen_StepPour
+      FrameSeconds: 0.15
+      Frames:
+      - {fileID: 21300000, guid: a1133b3354274ea2816adaa3cfc49bf0, type: 3}
+      - {fileID: 21300000, guid: 62f3bdd6653f40bcbeb8a07e27c1d355, type: 3}
+    - EndRatio: 0.711
+      TextKey: Kitchen_StepWhisk
+      FrameSeconds: 0.1
+      Frames:
+      - {fileID: 21300000, guid: b1218a74ffba4c90a777f3fc937acb84, type: 3}
+      - {fileID: 21300000, guid: b8611f665bb646948ceaa603f3ccaf35, type: 3}
+      - {fileID: 21300000, guid: cd84357ef9d8491d81633901340cf2bc, type: 3}
+      - {fileID: 21300000, guid: 91c2eae5082749b19e39fefd3f1c9dd3, type: 3}
+      - {fileID: 21300000, guid: cd84357ef9d8491d81633901340cf2bc, type: 3}
+      - {fileID: 21300000, guid: b8611f665bb646948ceaa603f3ccaf35, type: 3}
+    - EndRatio: 1
+      TextKey: Kitchen_StepPack
+      FrameSeconds: 0.3
+      Frames:
+      - {fileID: 21300000, guid: 0b620a3c9bd24531a480c4d333f7fc20, type: 3}
+      - {fileID: 21300000, guid: c2adca566b9745599cbd6b19c28837db, type: 3}
+  - ProductTid: 110003
+    Steps:
+    - EndRatio: 0.267
+      TextKey: Kitchen_StepPour
+      FrameSeconds: 0.15
+      Frames:
+      - {fileID: 21300000, guid: a1133b3354274ea2816adaa3cfc49bf0, type: 3}
+      - {fileID: 21300000, guid: 62f3bdd6653f40bcbeb8a07e27c1d355, type: 3}
+    - EndRatio: 0.711
+      TextKey: Kitchen_StepWhisk
+      FrameSeconds: 0.1
+      Frames:
+      - {fileID: 21300000, guid: b1218a74ffba4c90a777f3fc937acb84, type: 3}
+      - {fileID: 21300000, guid: b8611f665bb646948ceaa603f3ccaf35, type: 3}
+      - {fileID: 21300000, guid: cd84357ef9d8491d81633901340cf2bc, type: 3}
+      - {fileID: 21300000, guid: 91c2eae5082749b19e39fefd3f1c9dd3, type: 3}
+      - {fileID: 21300000, guid: cd84357ef9d8491d81633901340cf2bc, type: 3}
+      - {fileID: 21300000, guid: b8611f665bb646948ceaa603f3ccaf35, type: 3}
+    - EndRatio: 1
+      TextKey: Kitchen_StepPack
+      FrameSeconds: 0.3
+      Frames:
+      - {fileID: 21300000, guid: 3d71c0730b534552a1a65377ef57b665, type: 3}
+      - {fileID: 21300000, guid: 165055d787f1499bb93c6e98d06006d9, type: 3}
+  - ProductTid: 110004
+    Steps:
+    - EndRatio: 0.267
+      TextKey: Kitchen_StepPour
+      FrameSeconds: 0.15
+      Frames:
+      - {fileID: 21300000, guid: a1133b3354274ea2816adaa3cfc49bf0, type: 3}
+      - {fileID: 21300000, guid: 62f3bdd6653f40bcbeb8a07e27c1d355, type: 3}
+    - EndRatio: 0.711
+      TextKey: Kitchen_StepWhisk
+      FrameSeconds: 0.1
+      Frames:
+      - {fileID: 21300000, guid: b1218a74ffba4c90a777f3fc937acb84, type: 3}
+      - {fileID: 21300000, guid: b8611f665bb646948ceaa603f3ccaf35, type: 3}
+      - {fileID: 21300000, guid: cd84357ef9d8491d81633901340cf2bc, type: 3}
+      - {fileID: 21300000, guid: 91c2eae5082749b19e39fefd3f1c9dd3, type: 3}
+      - {fileID: 21300000, guid: cd84357ef9d8491d81633901340cf2bc, type: 3}
+      - {fileID: 21300000, guid: b8611f665bb646948ceaa603f3ccaf35, type: 3}
+    - EndRatio: 1
+      TextKey: Kitchen_StepPack
+      FrameSeconds: 0.3
+      Frames:
+      - {fileID: 21300000, guid: 0f10441a31124a95a67d8d94dcc235d5, type: 3}
+      - {fileID: 21300000, guid: ca41a298ec6f485bad8e1704b1d9fdc1, type: 3}
+  - ProductTid: 110005
+    Steps:
+    - EndRatio: 0.267
+      TextKey: Kitchen_StepPour
+      FrameSeconds: 0.15
+      Frames:
+      - {fileID: 21300000, guid: 25fa7ab4a5394936915f361e528ba75d, type: 3}
+      - {fileID: 21300000, guid: 4011c7f4d3ca4bca9ed1a4cfa9efc078, type: 3}
+    - EndRatio: 0.711
+      TextKey: Kitchen_StepChurn
+      FrameSeconds: 0.12
+      Frames:
+      - {fileID: 21300000, guid: b21fb0f4552745f4bb2bb033d5b4711e, type: 3}
+      - {fileID: 21300000, guid: 11d2efcfb21341b4bd3e3ee1cb1f1da3, type: 3}
+      - {fileID: 21300000, guid: e219a89059034734b3e955663f11f7ae, type: 3}
+      - {fileID: 21300000, guid: 335eb28aa7a541b68e27709dd90d7614, type: 3}
+      - {fileID: 21300000, guid: f6dc2fa908f54fe59280c3d1f442740a, type: 3}
+      - {fileID: 21300000, guid: 335eb28aa7a541b68e27709dd90d7614, type: 3}
+      - {fileID: 21300000, guid: e219a89059034734b3e955663f11f7ae, type: 3}
+      - {fileID: 21300000, guid: 11d2efcfb21341b4bd3e3ee1cb1f1da3, type: 3}
+    - EndRatio: 1
+      TextKey: Kitchen_StepPack
+      FrameSeconds: 0.3
+      Frames:
+      - {fileID: 21300000, guid: dc4df9b1481a4edbb64c6aa13de309d7, type: 3}
+      - {fileID: 21300000, guid: 81a961ac173140a2b535f0f935ee7159, type: 3}

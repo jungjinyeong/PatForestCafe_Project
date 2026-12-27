@@ -5,7 +5,7 @@ using UnityEngine.Rendering.Universal;
 
 // 로비 포스트프로세싱 낮/밤 연동 + 비네트 액자 맞춤.
 // 낮 Volume(Global, weight 1 고정)이 기본 색감·비네트·블룸을 깔고, 밤 Volume(Global, 더 높은 priority)의 weight를
-// DayNightManager.NightAlpha(0=낮, 1=밤)로 맞춰 밤 프로필 값으로 섞는다. 효과 수치는 각 Volume 프로필에서 조절한다.
+// DayNightManager.NightAlpha(0=낮, 1=밤)로 맞춰 밤 프로필 값으로 섞는다(마을은 밤 그림이 따로 있어 섞지 않는다). 효과 수치는 각 Volume 프로필에서 조절한다.
 // 비네트는 기본이 화면 정중앙 기준이라 대부분 액자 테두리에 가려진다. mFitVignetteToFrame을 켜면 런타임에 만든
 // 최상위 priority Volume(비네트 center만 override)으로 중심을 액자 안쪽 가운데에 맞춘다(Play 중에도 켜고 끄며 비교 가능).
 // UI 캔버스는 Screen Space - Overlay라 포스트프로세싱 영향을 받지 않는다.
@@ -40,7 +40,8 @@ public class LobbyPostProcessController : MonoBehaviour
         if (mNightVolume != null && GameInstance.DayNight != null)
         {
             GameInstance.DayNight.NightAlpha
-                .Subscribe(alpha => mNightVolume.weight = Mathf.Clamp01(alpha))
+                .CombineLatest(GameInstance.Model.Floor.ViewingFloor, (alpha, floor) => IsVillage(floor) ? 0f : Mathf.Clamp01(alpha))
+                .Subscribe(weight => mNightVolume.weight = weight)
                 .AddTo(this);
         }
 
@@ -56,6 +57,8 @@ public class LobbyPostProcessController : MonoBehaviour
     {
         mViewFrame = viewFrame;
     }
+
+    private static bool IsVillage(int floor) => GameInstance.Model.Floor.GetFloorType(floor) == CTable.eFloorType.Village;
 
     private void CreateVignetteFitVolume()
     {

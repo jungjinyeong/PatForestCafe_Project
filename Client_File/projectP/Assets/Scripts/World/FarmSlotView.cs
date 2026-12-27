@@ -2,33 +2,31 @@ using CTable;
 using TMPro;
 using UnityEngine;
 
-// 밭·목장의 칸 하나. 심은 것과 진행을 그리고, 상태마다 말풍선(더하기·수확할 재료·상자·돌보기)을 띄운다.
+// 밭·목장의 칸 하나. 심은 것을 그리고, 할 일이 있을 때만 말풍선(더하기·수확할 재료·상자·직원·돌보기)을 띄운다.
+// 칸 테두리와 진행 막대는 없다. 진행은 카드에서 본다. 동물은 칸 둘레를 돌아다니고, 콜라이더·말풍선·카드가 함께 따라간다.
 public class FarmSlotView : MonoBehaviour, IWorldTarget
 {
     // 칸마다 움직임이 어긋나게 하는 시간 차이(초).
     private const float MOTION_PHASE = 0.37f;
+    // 누를 수 있는 범위가 그림보다 사방으로 넓은 정도.
+    private const float PICK_PADDING = 0.25f;
 
     [Tooltip("칸 번호(1~6).")]
     [SerializeField] private int mIndex = 1;
     [SerializeField] private SpriteRenderer mBody;
     [SerializeField] private CropVisualTable mVisuals;
-    [Tooltip("잠긴 칸에 보이는 여는 비용. 다음에 열 칸에만 보인다.")]
+    [Tooltip("잠긴 칸의 팻말에 적히는 여는 비용. 다음에 열 칸에만 보인다.")]
     [SerializeField] private TextMeshPro mCostText;
     [Tooltip("직원이 수확하러 와서 서는 자리.")]
     [SerializeField] private Transform mWorkPoint;
 
-    [Header("Gauge")]
-    [Tooltip("그림 아래 끝(칸의 기준점)에서 막대까지.")]
-    [SerializeField] private Vector3 mGaugeOffset = new Vector3(0f, -0.2f, 0f);
-    [SerializeField] private Vector2 mGaugeSize = new Vector2(1.25f, 0.1875f);
-
-    private WorldGaugeBar mGauge;
+    private AnimalWander mWander;
+    private BoxCollider2D mCollider;
     private WorldBadge mBadge;
     private Vector3 mBodyPosition;
     private bool mIsPressed;
 
     public FarmSlotData Slot { get; private set; }
-    public Vector3 WorkPosition => mWorkPoint != null ? mWorkPoint.position : transform.position;
 
     public Transform TargetTransform => this != null ? transform : null;
     // 흔들리거나 뛰는 동안에도 제자리로 답한다(붙어 있는 카드가 흔들리지 않게).
@@ -55,15 +53,33 @@ public class FarmSlotView : MonoBehaviour, IWorldTarget
     public SpriteRenderer TargetRenderer => mBody;
     public bool HasClaim => Slot != null && Slot.State.Value == eFarmSlotState.Ready;
 
+    // 지금 키우는 것이 돌아다니는 속도. 작물과 벌통은 0.
+    private float WanderSpeed => Slot.IsUnlocked.Value ? mVisuals.GetWanderSpeed(Slot.ItemTid.Value) : 0f;
+
     private bool IsNextLocked => !Slot.IsUnlocked.Value && GameInstance.Model.Farm.GetNextSlotIndex(Slot.Place) == Slot.Index;
 
     public void Init(eIngredientPlace place)
     {
         Slot = GameInstance.Model.Farm.GetSlot(place, mIndex);
         mBodyPosition = mBody.transform.localPosition;
-        mGauge = new WorldGaugeBar(transform, mGaugeOffset, mGaugeSize, WorldGaugeBar.GREEN);
+        mWander = new AnimalWander(transform);
+        mCollider = GetComponent<BoxCollider2D>();
+        // 첫 그림부터 SetSprite를 거쳐 누를 수 있는 범위가 맞춰지게 한다.
+        mBody.sprite = null;
         // 여는 비용은 칸마다 정해져 있어 한 번만 쓴다.
         mCostText.text = TextFormat.Gold(FarmModel.GetSlotCost(place, mIndex));
+    }
+
+    // 직원이 와서 서는 자리. 돌아다니는 동물에게는 직원이 오는 쪽 옆에 선다.
+    public Vector3 GetWorkPosition(Vector3 from)
+    {
+        if (mWorkPoint == null)
+            return transform.position;
+
+        var offset = mWorkPoint.position - transform.position;
+        if (WanderSpeed > 0f && from.x < transform.position.x)
+            offset.x = -offset.x;
+        return transform.position + offset;
     }
 
     private void Update()
@@ -73,15 +89,19 @@ public class FarmSlotView : MonoBehaviour, IWorldTarget
 
         bool isUnlocked = Slot.IsUnlocked.Value;
         var state = Slot.State.Value;
-        mBody.sprite = !isUnlocked ? mVisuals.LockedSprite : state == eFarmSlotState.Empty ? mVisuals.EmptySprite
-            : mVisuals.GetSprite(Slot.ItemTid.Value, state == eFarmSlotState.Ready ? 1f : Slot.Ratio);
+        bool isNextLocked = IsNextLocked;
+        SetSprite(!isUnlocked ? mVisuals.LockedSprite : state == eFarmSlotState.Empty ? mVisuals.EmptySprite
+            : mVisuals.GetSprite(Slot.ItemTid.Value, state == eFarmSlotState.Ready ? 1f : Slot.Ratio));
 
+        // 잠긴 칸은 다음에 열 칸만 팻말로 보인다. 나머지는 빈 들판이고 눌리지 않는다.
+        mBody.enabled = isUnlocked || isNextLocked;
+        mCollider.enabled = mBody.enabled;
+
+        Wander(state);
         Move(isUnlocked && state != eFarmSlotState.Empty, state);
 
-        mCostText.gameObject.SetActive(IsNextLocked);
+        mCostText.gameObject.SetActive(isNextLocked);
 
-        mGauge.SetVisible(isUnlocked && state == eFarmSlotState.Growing);
-        mGauge.SetRatio(Slot.Ratio);
         RefreshBadge(isUnlocked, state);
     }
 
@@ -100,6 +120,11 @@ public class FarmSlotView : MonoBehaviour, IWorldTarget
             case eFarmSlotState.Ready:
                 Harvest();
                 return true;
+            case eFarmSlotState.Growing:
+                // 맡은 직원이 있으면 누르는 것만으로 돌본다. 이어서 카드도 연다.
+                if (GameInstance.Model.Staff.GetWorker(Slot.Post) != null)
+                    Care();
+                return false;
             default:
                 return false;
         }
@@ -171,6 +196,35 @@ public class FarmSlotView : MonoBehaviour, IWorldTarget
     {
         if (GameInstance.Model.Farm.TryCare(Slot))
             GameInstance.Sound.PlayUI(eUISound.Get);
+    }
+
+    // 그림이 바뀌면 누를 수 있는 범위도 그 크기로 맞춘다.
+    private void SetSprite(Sprite sprite)
+    {
+        if (mBody.sprite == sprite)
+            return;
+        mBody.sprite = sprite;
+        if (sprite == null)
+            return;
+        mCollider.offset = mBodyPosition + sprite.bounds.center;
+        mCollider.size = (Vector2)sprite.bounds.size + Vector2.one * (PICK_PADDING * 2f);
+    }
+
+    // 동물은 자라는 동안 돌아다닌다. 받을 것이 있거나 쉬거나, 유저가 보고 있으면(누름·커서·카드) 그 자리에 선다.
+    private void Wander(eFarmSlotState state)
+    {
+        float speed = WanderSpeed;
+        if (speed <= 0f)
+            mWander.ReturnHome();
+        else if (state == eFarmSlotState.Growing && !mIsPressed && !IsFocused())
+            mWander.Move(speed);
+        mBody.flipX = mWander.IsFacingRight;
+    }
+
+    private bool IsFocused()
+    {
+        var root = GameInstance.UI.Get<UIRootLobby>(eUIType.RootLobby);
+        return root != null && root.Overlay.IsFocused(this);
     }
 
     // 작물은 바람에 흔들리고, 동물은 숨 쉬다가 받을 것이 생기면 뛴다. 누르고 있으면 한 칸 내려간다.

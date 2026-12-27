@@ -15,12 +15,14 @@ public class CropVisualTable : ScriptableObject
     {
         public int IngredientTid;
         public Sprite[] Stages;
+        [Tooltip("칸 둘레를 돌아다니는 속도(초당 유닛). 0이면 제자리에 있다.")]
+        public float WanderSpeed;
     }
 
     [SerializeField] private List<Entry> mEntries = new List<Entry>();
     [Tooltip("아무것도 심지 않은 밭.")]
     [SerializeField] private Sprite mEmptySprite;
-    [Tooltip("아직 열지 않은 칸.")]
+    [Tooltip("다음에 열 칸에 세우는 팻말.")]
     [SerializeField] private Sprite mLockedSprite;
 
     public Sprite EmptySprite => mEmptySprite;
@@ -28,7 +30,7 @@ public class CropVisualTable : ScriptableObject
 
     public Sprite GetSprite(int ingredientTid, float ratio)
     {
-        var stages = GetStages(ingredientTid);
+        var stages = FindEntry(ingredientTid)?.Stages;
         if (stages == null || stages.Length == 0)
             return mEmptySprite;
 
@@ -36,13 +38,15 @@ public class CropVisualTable : ScriptableObject
         return stages[Mathf.Min(index, stages.Length - 1)];
     }
 
+    public float GetWanderSpeed(int ingredientTid) => FindEntry(ingredientTid)?.WanderSpeed ?? 0f;
+
     // 칸마다 매 프레임 불리므로 람다(Find)를 쓰지 않는다.
-    private Sprite[] GetStages(int ingredientTid)
+    private Entry FindEntry(int ingredientTid)
     {
         foreach (var entry in mEntries)
         {
             if (entry.IngredientTid == ingredientTid)
-                return entry.Stages;
+                return entry;
         }
         return null;
     }

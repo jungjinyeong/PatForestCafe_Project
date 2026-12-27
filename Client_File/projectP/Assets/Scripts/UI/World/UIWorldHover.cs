@@ -25,6 +25,8 @@ public class UIWorldHover : MonoBehaviour
 
     private bool IsTargetAlive => mTarget != null && mTarget.TargetTransform != null && mTarget.TargetTransform.gameObject.activeInHierarchy;
 
+    public bool IsShowing(IWorldTarget target) => mTarget == target;
+
     // area: 상단 바와 오른쪽 패널을 뺀 게임 화면 영역.
     public void Init(RectTransform area, Camera worldCamera)
     {

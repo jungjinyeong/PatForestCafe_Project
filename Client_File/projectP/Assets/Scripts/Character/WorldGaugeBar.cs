@@ -72,7 +72,8 @@ public class WorldGaugeBar
         return renderer;
     }
 
-    private static Sprite GetSolidSprite()
+    // 1×1 흰 그림(1칸 = 1). 크기는 localScale로 정한다.
+    public static Sprite GetSolidSprite()
     {
         if (mSolidSprite != null) return mSolidSprite;
 

@@ -1543,7 +1543,7 @@ public partial class PlacementModel
         }
 
         var floorType = GetFloorType(floor);
-        if (floorType == CTable.eFloorType.Farm || floorType == CTable.eFloorType.Ranch)
+        if (floorType == CTable.eFloorType.Farm || floorType == CTable.eFloorType.Ranch || floorType == CTable.eFloorType.Village)
             return new List<CTable.eFurnitureType>();
 
         IEnumerable<CTable.eFurnitureType> requiredTypes = floorType == CTable.eFloorType.Terrace ? TERRACE_FACILITY_TYPES

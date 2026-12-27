@@ -30,6 +30,10 @@ public class Intaraction_PickupTable : MonoBehaviour, IPlacedBehaviour
     [SerializeField] private Vector3 mGaugeOffset = new Vector3(0f, -0.2f, 0f);
     [SerializeField] private Vector2 mGaugeSize = new Vector2(0.875f, 0.1875f);
 
+    [Header("Delivery Dove")]
+    [Tooltip("배달 둘기가 앉아 기다리는 자리(발끝, 놓인 컵 뒤).")]
+    [SerializeField] private Vector3 mDoveOffset = new Vector3(0f, 0.5f, 0f);
+
     private readonly List<PickupDrink> mDrinks = new List<PickupDrink>();
     private readonly List<object> mWaiters = new List<object>();
     private WorldGaugeBar mGauge;
@@ -38,6 +42,7 @@ public class Intaraction_PickupTable : MonoBehaviour, IPlacedBehaviour
     // 만드는 중이거나 아직 가져가지 않은 음료(카드에 보여 준다).
     public IReadOnlyList<PickupDrink> Drinks => mDrinks;
     public Waypoint WaitPoint => mWaitPoint;
+    public Vector3 DovePerch => transform.position + mDoveOffset;
 
     private void OnEnable() => mAll.Add(this);
 

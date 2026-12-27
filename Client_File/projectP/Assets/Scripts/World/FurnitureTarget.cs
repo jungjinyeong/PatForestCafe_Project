@@ -3,18 +3,9 @@ using UnityEngine;
 // 놓인 가구 하나를 누르는 대상으로 감싼 것. 종류마다 다른 카드 내용은 FurnitureCard가 채운다.
 public sealed class FurnitureTarget : IWorldTarget
 {
-    // 카드에서 [만들 것]이나 [목표]를 눌러 펼친 부분.
-    public enum eExpand
-    {
-        None,
-        Product,
-        TargetStock,
-    }
-
     public PlaceableObject Placeable { get; }
     public int PlacementId => Placeable.PlacementId;
     public CTable.eFurnitureType Type { get; }
-    public eExpand Expand { get; set; }
 
     public Transform TargetTransform => Placeable != null ? Placeable.transform : null;
     public Bounds TargetBounds => Placeable.PictureBounds;
@@ -70,7 +61,7 @@ public sealed class FurnitureTarget : IWorldTarget
                 return true;
 
             case CTable.eFurnitureType.ProcessingMachine:
-                // 보너스는 바로 주고 카드도 이어서 연다.
+                // 보너스는 바로 주고 조작판도 이어서 연다.
                 if (HasClaim)
                 {
                     ClaimBonus();
@@ -92,7 +83,8 @@ public sealed class FurnitureTarget : IWorldTarget
     public string GetBubbleText() => null;
     public WorldCardButton GetBubbleButton() => null;
 
-    private void ClaimBonus()
+    // 가공이 끝난 시설에서 같은 양을 한 번 더 받는다.
+    public void ClaimBonus()
     {
         var facility = Kitchen;
         if (GameInstance.Model.Kitchen.ClaimBonus(facility) > 0)

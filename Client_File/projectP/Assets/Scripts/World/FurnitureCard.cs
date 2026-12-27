@@ -23,7 +23,7 @@ public static class FurnitureCard
             case eFurnitureType.Exit: BuildExit(card); break;
             case eFurnitureType.Mailbox: BuildMailbox(card); break;
             case eFurnitureType.RecipeLab: BuildRecipeLab(card); break;
-            case eFurnitureType.ProcessingMachine: BuildKitchen(target, card); break;
+            case eFurnitureType.ProcessingMachine: BuildLockedKitchen(target, card); break;
             case eFurnitureType.VendingMachine:
             case eFurnitureType.FoodStall: BuildTerraceShop(target, card); break;
             default: BuildOther(target, card); break;
@@ -242,97 +242,14 @@ public static class FurnitureCard
             card.AddButton(Localize.Get("Card_BtnBuyTicket"), LobbyNavigator.OpenTicketShop, eCardButtonStyle.Main);
     }
 
-    private static void BuildKitchen(FurnitureTarget target, WorldCardContent card)
+    // 아직 열지 않은 가공 시설. 열린 시설은 카드 대신 UIKitchenPanel이 그 자리에서 보여 준다.
+    private static void BuildLockedKitchen(FurnitureTarget target, WorldCardContent card)
     {
-        var model = GameInstance.Model;
-        var facility = model.Kitchen.GetByFurniture(target.Placeable.FurnitureTid);
+        var kitchen = GameInstance.Model.Kitchen;
+        var facility = kitchen.GetByFurniture(target.Placeable.FurnitureTid);
         if (facility == null)
             return;
 
-        if (!facility.IsUnlocked.Value)
-        {
-            BuildLockedKitchen(facility, card);
-            return;
-        }
-
-        string productName = model.Storage.GetName(facility.ProductTid.Value);
-        var process = GameInstance.Table.Get<ProcessRow>(facility.ProductTid.Value);
-        var worker = model.Staff.GetWorker(facility.Post);
-
-        void ToggleProduct() => target.Expand = target.Expand == FurnitureTarget.eExpand.Product ? FurnitureTarget.eExpand.None : FurnitureTarget.eExpand.Product;
-        void ToggleTarget() => target.Expand = target.Expand == FurnitureTarget.eExpand.TargetStock ? FurnitureTarget.eExpand.None : FurnitureTarget.eExpand.TargetStock;
-
-        if (facility.IsWorking)
-        {
-            card.Status = Localize.Format("Card_KitchenWorking", model.Storage.GetName(facility.BatchTid), TextFormat.Seconds(facility.SecondsLeft));
-            card.Progress = facility.Ratio;
-        }
-        else if (facility.State.Value == eKitchenState.NoStaff)
-        {
-            card.Status = Localize.Get("Card_NoStaff");
-            card.IsWarning = true;
-            card.AddButton(Localize.Get("Card_BtnStaff"), () => LobbyNavigator.OpenStaff(facility.Post), eCardButtonStyle.Main);
-        }
-        else if (facility.State.Value == eKitchenState.LackRaw)
-        {
-            int lackTid = facility.LackTid;
-            card.Status = Localize.Format("Card_KitchenLack", model.Storage.GetName(lackTid));
-            card.IsWarning = true;
-            var place = GameInstance.Table.Get<IngredientRow>(lackTid)?.Place ?? eIngredientPlace.Farm;
-            card.AddButton(Localize.Format("Card_BtnGoPlace", FarmModel.GetPlaceName(place)), () => LobbyNavigator.GoSource(lackTid), eCardButtonStyle.Main);
-        }
-        else
-        {
-            card.Status = Localize.Get("Card_KitchenTarget");
-        }
-
-        card.AddLine(productName, Localize.Format("Card_KitchenStock", model.Storage.GetCount(facility.ProductTid.Value), facility.TargetStock.Value));
-        // 정보는 세 줄까지라 원재료가 둘이면 한 줄에 묶는다.
-        if (process != null)
-            card.AddLine(string.Join("·", process.RawTids.Select(model.Storage.GetName)),
-                string.Join("·", process.RawTids.Select(tid => Localize.Format("Common_Count", model.Storage.GetCount(tid)))),
-                () => LobbyNavigator.OpenStorage(KitchenModel.GetScarceRaw(process)));
-        card.AddLine(Localize.Get("Card_Worker"), worker != null ? worker.Name : Localize.Get("Common_None"));
-
-        card.AddButton(Localize.Get("Card_BtnProduct"), ToggleProduct, card.Buttons.Count == 0 ? eCardButtonStyle.Main : eCardButtonStyle.Normal);
-        card.AddButton(Localize.Get("Card_BtnTarget"), ToggleTarget);
-
-        if (target.Expand == FurnitureTarget.eExpand.Product)
-            AddProductOptions(target, facility, card);
-        else if (target.Expand == FurnitureTarget.eExpand.TargetStock)
-            card.Stepper = new WorldCardStepper
-            {
-                Text = Localize.Format("Common_Count", facility.TargetStock.Value),
-                OnDecrease = () => model.Kitchen.SetTarget(facility, facility.TargetStock.Value - Balance.TargetStep),
-                OnIncrease = () => model.Kitchen.SetTarget(facility, facility.TargetStock.Value + Balance.TargetStep),
-            };
-    }
-
-    private static void AddProductOptions(FurnitureTarget target, KitchenFacilityData facility, WorldCardContent card)
-    {
-        var storage = GameInstance.Model.Storage;
-        foreach (var process in KitchenModel.GetProducts(facility.Tid))
-        {
-            int tid = process.Tid;
-            int rawTid = KitchenModel.GetScarceRaw(process);
-            card.Options.Add(new WorldCardOption
-            {
-                Icon = storage.GetIcon(tid),
-                Name = storage.GetName(tid),
-                Detail = Localize.Format("Card_ProductDetail", storage.GetCount(tid), storage.GetName(rawTid), storage.GetCount(rawTid)),
-                IsSelected = facility.ProductTid.Value == tid,
-                OnClick = () =>
-                {
-                    GameInstance.Model.Kitchen.SetProduct(facility, tid);
-                    target.Expand = FurnitureTarget.eExpand.None;
-                },
-            });
-        }
-    }
-
-    private static void BuildLockedKitchen(KitchenFacilityData facility, WorldCardContent card)
-    {
-        var kitchen = GameInstance.Model.Kitchen;
         var products = KitchenModel.GetProducts(facility.Tid);
         long cost = kitchen.GetNextUnlockCost();
         string first = products.Count > 0 ? GameInstance.Model.Storage.GetName(products[0].Tid) : string.Empty;

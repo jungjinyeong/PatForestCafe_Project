@@ -8,6 +8,8 @@ public class UIWorldOverlay : MonoBehaviour
     [Tooltip("상단 바와 오른쪽 패널을 뺀 게임 화면 영역. 카드는 이 밖으로 나가지 않는다.")]
     [SerializeField] private RectTransform mArea;
     [SerializeField] private UIWorldCard mCard;
+    [Tooltip("가공 시설은 카드 대신 그 자리에서 조작한다.")]
+    [SerializeField] private UIKitchenPanel mKitchenPanel;
     [SerializeField] private UIWorldBubble mBubble;
     [SerializeField] private UIWorldHover mHover;
     [SerializeField] private UIWorldGain mGain;
@@ -24,6 +26,7 @@ public class UIWorldOverlay : MonoBehaviour
         mFloorCamera = floorCamera;
         mCamera = floorCamera.WorldCamera;
         mCard.Init(mArea, mCamera);
+        mKitchenPanel.Init(mArea, mCamera);
         mBubble.Init(mArea, mCamera);
         mHover.Init(mArea, mCamera);
         mGain.Init(mArea, mCamera);
@@ -34,7 +37,10 @@ public class UIWorldOverlay : MonoBehaviour
     }
 
     // 카드나 말풍선, 상단 바의 설명 카드가 떠 있는지(Esc로 먼저 닫는다).
-    public bool IsAnyOpen => mCard.IsOpen || (mBubble.IsOpen && !mIsSpeech) || GameInstance.UI.HudController.Topbar.IsCardOpen;
+    public bool IsAnyOpen => mCard.IsOpen || mKitchenPanel.IsOpen || (mBubble.IsOpen && !mIsSpeech) || GameInstance.UI.HudController.Topbar.IsCardOpen;
+
+    // 유저가 보고 있는 대상인지(커서가 올라가 있거나 카드가 열려 있음).
+    public bool IsFocused(IWorldTarget target) => mCard.IsShowing(target) || mHover.IsShowing(target);
 
     public void CloseAll()
     {
@@ -46,6 +52,7 @@ public class UIWorldOverlay : MonoBehaviour
     private void CloseOpened()
     {
         mCard.Close();
+        mKitchenPanel.Close();
         mBubble.Close();
         CloseTopbarCard();
     }
@@ -56,6 +63,12 @@ public class UIWorldOverlay : MonoBehaviour
     {
         mBubble.Close();
         CloseTopbarCard();
+        if (target is FurnitureTarget furniture && mKitchenPanel.Open(furniture))
+        {
+            mCard.Close();
+            return true;
+        }
+        mKitchenPanel.Close();
         return mCard.Open(target);
     }
 
@@ -65,6 +78,7 @@ public class UIWorldOverlay : MonoBehaviour
         if (!CanShowBubble(target, text))
             return;
         mCard.Close();
+        mKitchenPanel.Close();
         mBubble.Open(target, text);
         mIsSpeech = false;
     }

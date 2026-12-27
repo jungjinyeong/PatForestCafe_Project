@@ -98,6 +98,7 @@ Floor/Name/7,,T3,,NEW
 Floor/Name/8,,B3,,NEW
 Floor/Name/9,,밭,,NEW
 Floor/Name/10,,목장,,NEW
+Floor/Name/11,,마을,,NEW
 Floor/Desc/1,地下深くの店,가공과 연구,,CHANGED
 Floor/Desc/2,地下倉庫の店,깊은 지하 매장,,CHANGED
 Floor/Desc/3,地下の店,지하 매장,,
@@ -108,6 +109,7 @@ Floor/Desc/7,空のテラス,하늘 테라스,,
 Floor/Desc/8,,가장 깊은 매장,,NEW
 Floor/Desc/9,,작물·나무·차,,NEW
 Floor/Desc/10,,동물,,NEW
+Floor/Desc/11,,이웃집을 눌러 상점과 패널로 가는 숲길 마을,,NEW
 Furniture/Name/30002,壁紙（仮）,벽지(임시),,
 Furniture/Name/30003,庭石の床（自然）,정원석 바닥(자연),,
 Furniture/Name/30005,森の小道の石床 1,숲길 돌바닥 1,,
@@ -1540,6 +1542,33 @@ Side_PlaceHead,,특별층과 카페 뒤,층 이동 소제목,NEW
 Side_PlaceKitchen,,조리실,장소 버튼,NEW
 Side_PlaceFarm,,밭,장소 버튼,NEW
 Side_PlaceRanch,,목장,장소 버튼,NEW
+Side_PlaceVillage,,마을,장소 버튼,NEW
+Village_CafeName,,우리 카페,마을 집 이름,NEW
+Village_CafeDesc,,나무 밑동에 자리 잡은 우리 카페예요.,마을 집 설명,NEW
+Village_CafeButton,,카페로 들어가기,마을 집 버튼,NEW
+Village_SeedName,,찍찍이네 도토리 가게,마을 집 이름,NEW
+Village_SeedDesc,,"재료와 레시피, 연구권을 팔아요.",마을 집 설명,NEW
+Village_SeedButton,,상점 열기,마을 집 버튼,NEW
+Village_WoodName,,똘이네 통나무 목공소,마을 집 이름,NEW
+Village_WoodDesc,,가구를 만들고 카페에 새 층을 지어 줘요.,마을 집 설명,NEW
+Village_WoodButton,,상점 열기,마을 집 버튼,NEW
+Village_PostName,,둥기 딜리버리,마을 집 이름,NEW
+Village_PostDesc,,새 배달 요청을 모아 두는 빨간 우체통이에요.,마을 집 설명,NEW
+Village_PostButton,,배달 요청 보기,마을 집 버튼,NEW
+Village_OfficeName,,냥력사무소,마을 집 이름,NEW
+Village_OfficeDesc,,일하고 싶은 친구들의 이력서가 모여요.,마을 집 설명,NEW
+Village_OfficeButton,,이력서 보기,마을 집 버튼,NEW
+Village_HallName,,버섯 마을 회관,마을 집 이름,NEW
+Village_HallDesc,,이웃이 모이는 곳이에요. 마을 소식이 붙어요.,마을 집 설명,NEW
+Village_KitchenName,,조리실,마을 집 이름,NEW
+Village_KitchenDesc,,우유와 치즈를 만드는 곳이에요.,마을 집 설명,NEW
+Village_KitchenButton,,조리실로 가기,마을 집 버튼,NEW
+Village_FarmName,,밭,마을 집 이름,NEW
+Village_FarmDesc,,작물과 과일을 키워요.,마을 집 설명,NEW
+Village_FarmButton,,밭으로 가기,마을 집 버튼,NEW
+Village_RanchName,,목장,마을 집 이름,NEW
+Village_RanchDesc,,"소와 닭, 벌이 지내는 곳이에요.",마을 집 설명,NEW
+Village_RanchButton,,목장으로 가기,마을 집 버튼,NEW
 Alert_None,,지금은 할 일이 없어요,알림 없음,NEW
 Alert_StorageFull,,{0} 창고가 가득 찼어요,알림 {0}=재료·빵 이름,NEW
 Alert_IngredientShort,,{0}이(가) 없어 음료 {1}개가 품절이에요,알림 {0}=재료 {1}=품절된 음료 수,NEW
@@ -1962,6 +1991,8 @@ Delivery_BtnDiscard,,버리기,버튼,NEW
 Delivery_NothingToSend,,보낼 음료가 없어요,알림,NEW
 Delivery_NoOrder,,주문서를 골라 주세요,알림,NEW
 Delivery_Sent,,구구! 다녀올게요!,둘기,NEW
+Delivery_Wait,,구구! 맡겨 주세요,둘기,NEW
+Delivery_Out,,배달 중,픽업대 팻말,NEW
 Delivery_ReviewHead,,리뷰가 도착했어요!,리뷰 제목,NEW
 Delivery_ReviewPerfect,,딱 원하던 맛이에요!,리뷰 3점,NEW
 Delivery_ReviewTemp,,온도가 조금 달라요.,리뷰 2점,NEW
@@ -2014,3 +2045,19 @@ Settle_TipNoStaff,,"{0}에 직원이 없었어요.
 한 명 보내 볼까요?",도움말 {0}=자리,NEW
 Settle_BtnLook,,가게 둘러보기,버튼,NEW
 Settle_BtnNextDay,,다음 날 준비,버튼,NEW
+Kitchen_Next,,다음,가공품 칸: 지금 것을 끝내고 만들 것,NEW
+Kitchen_Step,,{0} · {1},가공 상태 {0}=단계 {1}=남은 시간,NEW
+Kitchen_StepPour,,우유 붓기,가공 단계,NEW
+Kitchen_StepChurn,,통에서 치기,가공 단계,NEW
+Kitchen_StepWhisk,,볼에서 젓기,가공 단계,NEW
+Kitchen_StepPack,,담기,가공 단계,NEW
+Kitchen_StepBoil,,끓이며 젓기,가공 단계,NEW
+Kitchen_StepPress,,틀로 누르기,가공 단계,NEW
+Kitchen_StepDrain,,물기 빼기,가공 단계,NEW
+Kitchen_Makes,,→ {0},재료 줄 {0}=가공품,NEW
+Kitchen_Bonus,,한 번 더 받기 {0},버튼 {0}=수량(+포함),NEW
+Kitchen_BonusWait,,한 번 더 받기 {0} 뒤,안내 {0}=남은 시간,NEW
+Kitchen_BonusInfo,,완성되면 한 번 더 받아요,안내,NEW
+Kitchen_ChangeNow,,{0}을(를) 만들어요,알림 {0}=가공품,NEW
+Kitchen_ChangeNext,,지금 것을 끝내고 {0}을(를) 만들어요,알림 {0}=가공품,NEW
+Kitchen_ChangeLack,,{0}이(가) 들어오면 만들기 시작해요,알림 {0}=원재료,NEW

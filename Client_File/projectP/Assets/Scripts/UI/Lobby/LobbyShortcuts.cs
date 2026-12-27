@@ -3,7 +3,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using TMPro;
 
-// 로비 키보드 단축키: 1~9, 0 = 오른쪽 메뉴, W·S = 위아래 층, Q·E·R = 조리실·밭·목장(다시 누르면 카페), Esc = 한 단계 닫기.
+// 로비 키보드 단축키: 1~9, 0 = 오른쪽 메뉴, W·S = 위아래 층, Q·E·R·T = 조리실·밭·목장·마을(다시 누르면 카페), Esc = 한 단계 닫기.
 // 전체 화면 창(연구, 커피머신, 정산)이 떠 있으면 Esc만 듣고, 정산은 Esc로도 닫지 않는다.
 public class LobbyShortcuts : MonoBehaviour
 {
@@ -53,6 +53,8 @@ public class LobbyShortcuts : MonoBehaviour
             LobbyNavigator.TogglePlace(CTable.eFloorType.Farm);
         else if (keyboard.rKey.wasPressedThisFrame)
             LobbyNavigator.TogglePlace(CTable.eFloorType.Ranch);
+        else if (keyboard.tKey.wasPressedThisFrame)
+            LobbyNavigator.TogglePlace(CTable.eFloorType.Village);
     }
 
     // 확인 창 → 들고 있는 가구 → 열린 카드 → 팝업 → 메뉴 → 카페 순서로 하나씩 닫는다.
@@ -78,7 +80,7 @@ public class LobbyShortcuts : MonoBehaviour
         GameInstance.Sound.PlayUI(eUISound.Close);
     }
 
-    // 열린 카페 층 사이만 오간다. 밭·목장·조리실에서는 마지막으로 본 카페 층으로 돌아간다.
+    // 열린 카페 층 사이만 오간다. 밭·목장·조리실·마을에서는 마지막으로 본 카페 층으로 돌아간다.
     private static void GoNextFloor(int step)
     {
         var floor = GameInstance.Model.Floor;

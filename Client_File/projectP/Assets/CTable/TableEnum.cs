@@ -76,6 +76,7 @@ namespace CTable
         Kitchen, // 조리실(특별층) — 가공 시설·연구대. 손님이 오지 않음
         Farm, // 밭 — 작물·나무·차 슬롯
         Ranch, // 목장 — 동물 슬롯
+        Village, // 마을 — 이웃집에서 상점과 패널로 이어지는 그림 장소. 손님이 오지 않음
     }
 
     public enum eIngredientKind
