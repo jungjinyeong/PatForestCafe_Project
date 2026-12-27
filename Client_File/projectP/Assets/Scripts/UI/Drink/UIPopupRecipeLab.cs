@@ -8,7 +8,7 @@ using UniRx;
 using UnityEngine;
 
 // 레시피 연구(프리팹 UI_Popup_RecipeLab, 전체 화면). 재료를 누르면 컵과 연구 노트에 바로 담기고,
-// [만들기]를 누르면 연구권 1장과 재료를 써서 새 음료를 찾는다. 빗나가면 재료의 절반과 힌트 하나를 받는다.
+// [만들기]를 누르면 연구권 1장을 써서 새 음료를 찾는다(재료는 줄지 않음). 빗나가면 힌트 하나를 받는다.
 // 보는 동안 영업 시계는 멈추고 밭·목장·조리실은 계속 돌아간다.
 public class UIPopupRecipeLab : UIWndBase, IUIParam<UIPopupRecipeLab.Param>
 {
@@ -47,7 +47,7 @@ public class UIPopupRecipeLab : UIWndBase, IUIParam<UIPopupRecipeLab.Param>
     private readonly SerialDisposable mSequence = new SerialDisposable();
     private UITemplateList<UIItemCell> mCells;
     private List<IngredientRow> mIngredients;
-    // 만들기를 누른 뒤 아직 보여 주지 않은 결과. 재료와 연구권은 이미 썼다.
+    // 만들기를 누른 뒤 아직 보여 주지 않은 결과. 연구권은 이미 썼다.
     private RecipeLabResult mPending;
 
     public override eUIType GetUIType() => eUIType.PopupRecipeLab;
@@ -75,6 +75,7 @@ public class UIPopupRecipeLab : UIWndBase, IUIParam<UIPopupRecipeLab.Param>
         mIngredients = GameInstance.Table.GetTable<IngredientRow>().All.Values
             .Where(r => r.IsDrink && r.Tid != DrinkModel.ICE_INGREDIENT_TID).OrderBy(r => r.Tid).ToList();
         mResultRoot.SetActive(false);
+        mStage.ShowBackdrop(GameInstance.Time.CurrentHour.Value);
         mModel.SetTemp(TEMPS[mTemps.Selected]);
         ClearCup();
     }
@@ -100,7 +101,7 @@ public class UIPopupRecipeLab : UIWndBase, IUIParam<UIPopupRecipeLab.Param>
 
     protected override void OnLanguageChanged()
     {
-        mStage.RefreshLanguage();
+        mStage.RefreshLanguage(mModel.Temp, mModel.Sequence);
         Refresh();
     }
 
@@ -158,11 +159,7 @@ public class UIPopupRecipeLab : UIWndBase, IUIParam<UIPopupRecipeLab.Param>
     {
         mPending = mModel.Make();
         if (mPending == null)
-        {
-            // 보고 있는 사이 조리실이 재료를 먼저 썼다.
-            GameInstance.Model.Alert.ShowRefusal(Localize.Get("RecipeLab_LackStock"));
             return;
-        }
         Refresh();
         Play(mStage.PlayStudy(mModel.Temp, mModel.Sequence, mPending.DrinkTid), ShowResult);
     }
@@ -188,7 +185,7 @@ public class UIPopupRecipeLab : UIWndBase, IUIParam<UIPopupRecipeLab.Param>
         else
         {
             mTextResultTitle.SetTextEx(Localize.Get("RecipeLab_MissTitle"));
-            mTextResultBody.SetTextEx(result.ReturnedTids.Count > 0 ? $"{result.Hint}\n{GetReturnedText(result.ReturnedTids)}" : result.Hint);
+            mTextResultBody.SetTextEx(result.Hint);
         }
         mBtnBook.gameObject.SetActive(isFound);
         mBtnBook.Set(Localize.Get("RecipeLab_BtnBook"), () => LobbyNavigator.OpenBook(eBookType.Drink, result.DrinkTid));
@@ -199,10 +196,6 @@ public class UIPopupRecipeLab : UIWndBase, IUIParam<UIPopupRecipeLab.Param>
         });
         Refresh();
     }
-
-    // "돌려받은 재료: 우유 1개, 딸기 1개"
-    private static string GetReturnedText(List<int> tids) => Localize.Format("RecipeLab_Returned", string.Join(", ",
-        tids.GroupBy(tid => tid).Select(g => $"{GameInstance.Model.Storage.GetName(g.Key)} {Localize.Format("Common_Count", g.Count())}")));
 
     #endregion
 
@@ -220,16 +213,18 @@ public class UIPopupRecipeLab : UIWndBase, IUIParam<UIPopupRecipeLab.Param>
         {
             int inCup = mModel.CountOf(row.Tid);
             int stock = storage.GetCount(row.Tid);
-            cell.Set(storage.GetIcon(row.Tid), RecipeLabModel.GetShortName(row), () => OnClickIngredient(row.Tid), inCup > 0);
+            cell.Set(RecipeLabIcons.GetLarge(row.Tid), RecipeLabModel.GetShortName(row), () => OnClickIngredient(row.Tid), inCup > 0);
             cell.SetCount(row.IsInfinite ? string.Empty : stock.ToString());
             cell.SetDim(!row.IsInfinite && stock == 0);
             cell.SetIconText(inCup > 1 ? $"×{inCup}" : string.Empty);
         });
 
         var note = mModel.GetNote(out int knownTid);
-        mStage.SetNoteMessage(note == eRecipeLabNote.Known ? Localize.Format("RecipeLab_NoteKnown", GameInstance.Model.Drink.GetName(knownTid))
-            : note == eRecipeLabNote.Tried ? Localize.Get("RecipeLab_NoteTried")
-            : note == eRecipeLabNote.New ? Localize.Get("RecipeLab_NoteQuestion") : string.Empty);
+        // 일기장이 끝나기 전에 노트가 결과를 먼저 알려 주지 않게 한다.
+        if (mPending == null)
+            mStage.SetNoteMessage(note == eRecipeLabNote.Known ? Localize.Format("RecipeLab_NoteKnown", GameInstance.Model.Drink.GetName(knownTid))
+                : note == eRecipeLabNote.Tried ? Localize.Get("RecipeLab_NoteTried")
+                : note == eRecipeLabNote.New ? Localize.Get("RecipeLab_NoteQuestion") : string.Empty, note == eRecipeLabNote.Tried);
 
         mBtnClear.Set(Localize.Get("RecipeLab_BtnClear"), ClearCup, mModel.IsEmpty ? string.Empty : null);
         mBtnMake.Set(Localize.Get("RecipeLab_BtnMake"), OnClickMake,
@@ -237,6 +232,6 @@ public class UIPopupRecipeLab : UIWndBase, IUIParam<UIPopupRecipeLab.Param>
             : note == eRecipeLabNote.Known ? Localize.Get("RecipeLab_AlreadyKnown")
             : ticket < 1 ? Localize.Get("RecipeLab_NoTicket") : null);
         mCostRoot.SetActive(!mModel.IsEmpty);
-        mTextCost.SetTextEx(Localize.Format("RecipeLab_Cost", mModel.CostCount));
+        mTextCost.SetTextEx(Localize.Get("RecipeLab_Cost"));
     }
 }

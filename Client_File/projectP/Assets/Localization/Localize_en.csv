@@ -1355,8 +1355,8 @@ RecipeLab_TempLocked,Temperature can't change after adding ingredients. Please r
 RecipeLab_NoteTitle,Recipe Notes,Recipe Notes,연구 노트 제목,
 RecipeLab_NoteEmpty,Pick today's ingredients,오늘의 재료를 골라 보세요,연구 노트 빈 상태,
 RecipeLab_NoteQuestion,What will it taste like…,어떤 맛일까…,연구 노트 하단 문구,
-RecipeLab_StampSuccess,Success!,발견!,연구 노트 도장,CHANGED
-RecipeLab_StampFail,Failed,다시 해 봐요,연구 노트 도장,CHANGED
+RecipeLab_DiaryFound,,오늘의 재료는 {0}! 조심조심 섞었더니 {1} 완성! 정말 맛있다.,연구 그림일기(발견) {0}=재료 목록 {1}=음료,NEW
+RecipeLab_DiaryMiss,,오늘의 재료는 {0}! 조심조심 섞었더니 김이 빠졌다. 다음엔 꼭 성공해야지.,연구 그림일기(빗나감) {0}=재료 목록,NEW
 RecipeLab_BadgeNew,★ New Recipe,★ 새 레시피 발견,연구 결과 배지(최초 발견),
 RecipeLab_BadgeKnown,√ Known Recipe,√ 기록된 레시피,연구 결과 배지(재발견),
 Quality_Low,Common,하급,품질 등급,
@@ -1980,16 +1980,14 @@ RecipeLab_Short_100019,Yogurt,요거트,연구 화면 좁은 칸 이름(플레�
 RecipeLab_Short_100021,Br. Sugar,흑당,연구 화면 좁은 칸 이름(흑당시럽),
 RecipeLab_BtnBook,,책에서 보기,버튼,NEW
 RecipeLab_BtnContinue,,계속 연구하기,버튼,NEW
-RecipeLab_Cost,,연구권 1장과 재료 {0}개를 써요,안내 {0}=재료 수,NEW
+RecipeLab_Cost,,연구권 1장을 써요,안내,NEW
 RecipeLab_AlreadyKnown,,벌써 아는 음료예요,버튼이 꺼진 까닭,NEW
-RecipeLab_LackStock,,재료가 모자라요,버튼이 꺼진 까닭,NEW
 RecipeLab_NoteKnown,,{0}! 벌써 아는 맛이에요.,노트 {0}=음료,NEW
 RecipeLab_NoteTried,,전에 해 봤어요,노트,NEW
 RecipeLab_FoundTitle,,{0}! 새 음료를 찾았어요,결과 {0}=음료,NEW
 RecipeLab_FoundBody,,"판매가 {0}
 지금부터 자동으로 팔아요",결과 {0}=값,NEW
 RecipeLab_MissTitle,,김이 빠졌어요…,결과,NEW
-RecipeLab_Returned,,돌려받은 재료: {0},결과 {0}=재료들,NEW
 RecipeLab_Hint,,힌트: {0}은(는) 맞아요!,결과 {0}=재료,NEW
 RecipeLab_HintTemp,,재료는 다 맞아요! 온도를 바꿔 볼까요?,결과,NEW
 RecipeLab_HintAmount,,재료는 다 맞아요! 양을 바꿔 볼까요?,결과,NEW

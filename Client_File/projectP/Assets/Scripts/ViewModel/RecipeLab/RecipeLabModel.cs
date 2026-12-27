@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using CTable;
 
-// 레시피 연구 화면에서 고르고 있는 것(저장하지 않음): 온도와 담은 재료. 만들기 전에는 창고가 줄지 않는다.
+// 레시피 연구 화면에서 고르고 있는 것(저장하지 않음): 온도와 담은 재료. 창고에 있는 재료만 담을 수 있고, 연구해도 창고는 줄지 않는다.
 public partial class RecipeLabModel
 {
     // 한 번에 담는 수. 레시피의 재료는 얼음을 빼고 많아야 4개다.
@@ -40,7 +40,6 @@ public class RecipeLabResult
 {
     // 새로 찾은 음료. 0이면 빗나감.
     public int DrinkTid;
-    // 빗나갔을 때의 힌트 한 줄과 돌려받은 재료.
+    // 빗나갔을 때의 힌트 한 줄.
     public string Hint;
-    public readonly List<int> ReturnedTids = new List<int>();
 }

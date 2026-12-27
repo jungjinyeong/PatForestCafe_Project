@@ -12,8 +12,137 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6da36cf91443a2d4d88bf2465e35c912, type: 3}
   m_Name: DrinkCupArt
   m_EditorClassIdentifier: Assembly-CSharp::DrinkCupArt
-  mHotFrame: {fileID: 2800000, guid: 14c68996e51107c46a3dcc10f0d17e56, type: 3}
-  mHotGlass: {fileID: 2800000, guid: fda0f23de9ee3024d8d22fb7d43ba8bf, type: 3}
-  mIceFrame: {fileID: 2800000, guid: f1c0212039d48514d8daa5dee450d16c, type: 3}
-  mIceGlass: {fileID: 2800000, guid: 31fcac919c37e574fb0a2f7ad4c756d4, type: 3}
-  mCream: {fileID: 2800000, guid: 65eefa139db79a9479e9cb0f0aae12f4, type: 3}
+  mLarge:
+    HotBack: {fileID: 2800000, guid: 0c1eb67457bc8354db7b181800a673d6, type: 3}
+    HotFront: {fileID: 2800000, guid: cd7bd3304bc6e2d4fa352f1d523d4756, type: 3}
+    IceBack: {fileID: 2800000, guid: 4098de40062312f4886813b27f82b29a, type: 3}
+    IceFront: {fileID: 2800000, guid: 154d63a08f36ac54faf8f57c880b850b, type: 3}
+    Cream: {fileID: 2800000, guid: d52a8f8ea52e3e04a81cc4b898ef1124, type: 3}
+    Dome: {fileID: 2800000, guid: c1fbac318ab98804c83e1f8fc29e9766, type: 3}
+    Cubes:
+    - {fileID: 2800000, guid: 8d83f2c1b24e2bd498b255f65233a3df, type: 3}
+    - {fileID: 2800000, guid: 57ac60ec7e2aee24e884440682da6783, type: 3}
+    - {fileID: 2800000, guid: a2112dddd1a6e9b448e2b0f4dfc6636b, type: 3}
+    - {fileID: 2800000, guid: 5b1d3dae22d30fb44a2b7234e8033378, type: 3}
+    Pieces:
+    - IngredientTid: 100003
+      Textures:
+      - {fileID: 2800000, guid: 237763308929b984eb0e0ee404becc87, type: 3}
+      - {fileID: 2800000, guid: a55d434a2d64b2e40affeae41df7fe58, type: 3}
+    - IngredientTid: 100011
+      Textures:
+      - {fileID: 2800000, guid: e13e5ef89febab84b9fa6d4984f5c42d, type: 3}
+    - IngredientTid: 100012
+      Textures:
+      - {fileID: 2800000, guid: 42b8902e0edd6b74abcded6ba2338c5c, type: 3}
+    - IngredientTid: 100013
+      Textures:
+      - {fileID: 2800000, guid: 5635991c602126a4b8e878d7f33b9217, type: 3}
+    - IngredientTid: 100014
+      Textures:
+      - {fileID: 2800000, guid: eb1ff7b972618554db8734e9e17ad49c, type: 3}
+      - {fileID: 2800000, guid: eae1fd0edd6d00e44be87c64d2393bba, type: 3}
+    - IngredientTid: 100015
+      Textures:
+      - {fileID: 2800000, guid: d70a82b36fc7f40429b1badd0514939e, type: 3}
+      - {fileID: 2800000, guid: 43f4495297936d443a2bca736ef8a334, type: 3}
+    - IngredientTid: 100016
+      Textures:
+      - {fileID: 2800000, guid: ba011a8328b7d3848a11b46158089b04, type: 3}
+    - IngredientTid: 100017
+      Textures:
+      - {fileID: 2800000, guid: 7f36749ee1b45d34c8b37c7b4eda7f48, type: 3}
+      - {fileID: 2800000, guid: edd734e78c974f9468451ec1feba272f, type: 3}
+    - IngredientTid: 100018
+      Textures:
+      - {fileID: 2800000, guid: 301068bda538a6d4db3444de97e723d3, type: 3}
+      - {fileID: 2800000, guid: 20b76f96aba1c09459b612488ac13914, type: 3}
+    - IngredientTid: 100023
+      Textures:
+      - {fileID: 2800000, guid: 51ebabe028864e24384f33c80121f96d, type: 3}
+      - {fileID: 2800000, guid: f2e5914f11675d8448f4d22855bd7f3f, type: 3}
+      - {fileID: 2800000, guid: 7a29b61731ca0dc489e9512da1a1b489, type: 3}
+    - IngredientTid: 100024
+      Textures:
+      - {fileID: 2800000, guid: f9a8a34c3f613d0449e875238c346c29, type: 3}
+      - {fileID: 2800000, guid: 5b0abb0124a759542abc29b678dbdc14, type: 3}
+    - IngredientTid: 100025
+      Textures:
+      - {fileID: 2800000, guid: 906004554b6b0f84490c61d63f4e2ecd, type: 3}
+      - {fileID: 2800000, guid: aa7cc31f4bf787248a5bc5e7964db0dc, type: 3}
+    - IngredientTid: 100026
+      Textures:
+      - {fileID: 2800000, guid: 9638a425d5ab1cc4d9fefccb9f353a18, type: 3}
+    - IngredientTid: 100028
+      Textures:
+      - {fileID: 2800000, guid: a0da61999246cfb4ea6da044c85c3e40, type: 3}
+    - IngredientTid: 100029
+      Textures:
+      - {fileID: 2800000, guid: 42964ab1e5273764eb9d59fccf7009a1, type: 3}
+  mSmall:
+    HotBack: {fileID: 2800000, guid: 9e4b03a2ce88420488bf08b073906da5, type: 3}
+    HotFront: {fileID: 2800000, guid: ce8f0f697b768194ab5b709890a46621, type: 3}
+    IceBack: {fileID: 2800000, guid: b47e426a8a9401148ae35ca018b14160, type: 3}
+    IceFront: {fileID: 2800000, guid: eace38abc94d54a4ab303d7d52bfbd14, type: 3}
+    Cream: {fileID: 2800000, guid: 5c017b697de6ef34aabb6ccb666b50f6, type: 3}
+    Dome: {fileID: 2800000, guid: 667e258a45d41c2488e1405f5c3fcfc9, type: 3}
+    Cubes:
+    - {fileID: 2800000, guid: b0848d00dd6c04a40a5c001c1820769e, type: 3}
+    - {fileID: 2800000, guid: 45737e2dcdcd31543a511fd2183a9bd9, type: 3}
+    - {fileID: 2800000, guid: 01dd17c828e1b804e90d5a232b4fcc64, type: 3}
+    - {fileID: 2800000, guid: 9f36ef9e66bb77c4b8d6cc9a351753f9, type: 3}
+    Pieces:
+    - IngredientTid: 100003
+      Textures:
+      - {fileID: 2800000, guid: 161e34c0894b09f428239941d02be231, type: 3}
+      - {fileID: 2800000, guid: af06bd07d3434a84cb3e7873afabcb80, type: 3}
+    - IngredientTid: 100011
+      Textures:
+      - {fileID: 2800000, guid: 4e58b92d98bd6784d95162b92ff6c38b, type: 3}
+    - IngredientTid: 100012
+      Textures:
+      - {fileID: 2800000, guid: 7af9759da8313154293af4136e86cfd1, type: 3}
+    - IngredientTid: 100013
+      Textures:
+      - {fileID: 2800000, guid: 2809c2fac9e462f4f8a295ea6d502829, type: 3}
+    - IngredientTid: 100014
+      Textures:
+      - {fileID: 2800000, guid: eed467f0f97754f459d1bf9c5365cc8d, type: 3}
+      - {fileID: 2800000, guid: 41b801f99bb052e4fad587771fe026b2, type: 3}
+    - IngredientTid: 100015
+      Textures:
+      - {fileID: 2800000, guid: e64e2435d5733e14da5358e671badf55, type: 3}
+      - {fileID: 2800000, guid: 7ad6ad6d8ec56f645af47f35225d53df, type: 3}
+    - IngredientTid: 100016
+      Textures:
+      - {fileID: 2800000, guid: c002aab612dd98848a9a9068ddb01f01, type: 3}
+    - IngredientTid: 100017
+      Textures:
+      - {fileID: 2800000, guid: b8e5b85504e8e0849a443c52d7ae0e9f, type: 3}
+      - {fileID: 2800000, guid: 41f83fb724654a041922449b8d45b1bb, type: 3}
+    - IngredientTid: 100018
+      Textures:
+      - {fileID: 2800000, guid: d675202ea0723e74a8d251d9b9005e0d, type: 3}
+      - {fileID: 2800000, guid: a725dfe8199b2dd4f933914ee685438a, type: 3}
+    - IngredientTid: 100023
+      Textures:
+      - {fileID: 2800000, guid: f4e2cb65d7d938c46b7c7947fc06484e, type: 3}
+      - {fileID: 2800000, guid: a4bcb3f5118e2a643bb9a249139be14a, type: 3}
+      - {fileID: 2800000, guid: 0b15fa014db246346841512777051d77, type: 3}
+    - IngredientTid: 100024
+      Textures:
+      - {fileID: 2800000, guid: 489e71b133bcc7b4bb819ea0e69c40eb, type: 3}
+      - {fileID: 2800000, guid: 5b96aa8dbf4bdde4cb48d3646ec0021b, type: 3}
+    - IngredientTid: 100025
+      Textures:
+      - {fileID: 2800000, guid: 0c2bc4e3b0bd5ef4fb12117c5ba6001f, type: 3}
+      - {fileID: 2800000, guid: d3555b16ade680643bd5047a07f780fa, type: 3}
+    - IngredientTid: 100026
+      Textures:
+      - {fileID: 2800000, guid: e83a1d40dd509bd4a94face8343a4bc9, type: 3}
+    - IngredientTid: 100028
+      Textures:
+      - {fileID: 2800000, guid: 9ba8d589dbdf99248aba65ae5b51ebf1, type: 3}
+    - IngredientTid: 100029
+      Textures:
+      - {fileID: 2800000, guid: f17954e2e5d9e2b4eb23ecbe92fd5cd0, type: 3}

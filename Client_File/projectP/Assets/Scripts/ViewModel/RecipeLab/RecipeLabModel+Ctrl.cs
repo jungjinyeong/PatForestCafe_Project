@@ -6,9 +6,6 @@ public partial class RecipeLabModel
 {
     public bool IsEmpty => mSequence.Count == 0;
 
-    // 만들 때 실제로 줄어드는 재료 수(물 같은 무한 재료 제외).
-    public int CostCount => GetConsumables().Count;
-
     public void SetTemp(eDrinkTempType temp) => Temp = temp;
 
     public void Clear() => mSequence.Clear();
@@ -57,16 +54,13 @@ public partial class RecipeLabModel
         return GameInstance.Model.RecipeBook.IsFailedCombo(DrinkModel.BuildSignature(counts, Temp)) ? eRecipeLabNote.Tried : eRecipeLabNote.New;
     }
 
-    // 연구권 1장과 담은 재료를 쓴다. 연구권이나 재료가 모자라거나 아는 음료면 아무것도 쓰지 않고 null.
+    // 연구권 1장만 쓴다. 재료는 줄지 않는다. 연구권이 없거나 아는 음료면 아무것도 쓰지 않고 null.
     public RecipeLabResult Make()
     {
         var note = GetNote(out _);
         if (note == eRecipeLabNote.Empty || note == eRecipeLabNote.Known || GameInstance.Model.Item.Ticket < 1)
             return null;
 
-        var consumables = GetConsumables();
-        if (!GameInstance.Model.Storage.TryConsume(consumables.GroupBy(tid => tid).ToDictionary(g => g.Key, g => g.Count())))
-            return null;
         GameInstance.Model.Item.Consume(ItemModel.TICKET_TID, 1);
 
         var counts = GetCounts();
@@ -80,20 +74,12 @@ public partial class RecipeLabModel
         {
             GameInstance.Model.RecipeBook.AddFailedCombo(DrinkModel.BuildSignature(counts, Temp));
             result.Hint = FindHint(counts);
-            // 쓴 재료의 절반(소수점 버림)은 돌려받는다.
-            foreach (int tid in consumables.Take(consumables.Count / 2))
-            {
-                GameInstance.Model.Storage.Return(tid, 1);
-                result.ReturnedTids.Add(tid);
-            }
         }
         GameInstance.Save.RequestSave();
         return result;
     }
 
     private Dictionary<int, int> GetCounts() => mSequence.GroupBy(tid => tid).ToDictionary(g => g.Key, g => g.Count());
-
-    private List<int> GetConsumables() => mSequence.Where(tid => GameInstance.Table.Get<IngredientRow>(tid)?.IsInfinite == false).ToList();
 
     // 아직 모르는 음료 가운데 가장 가까운 것을 찾아 한 가지만 알려 준다. "이 재료는 맞아요"는 책장의 그 음료에도 남는다.
     private string FindHint(Dictionary<int, int> counts)

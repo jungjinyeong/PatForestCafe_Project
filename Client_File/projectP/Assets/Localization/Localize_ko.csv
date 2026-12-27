@@ -1333,8 +1333,8 @@ RecipeLab_TempLocked,재료를 넣은 뒤에는 온도를 바꿀 수 없어요. 
 RecipeLab_NoteTitle,Recipe Notes
 RecipeLab_NoteEmpty,오늘의 재료를 골라 보세요
 RecipeLab_NoteQuestion,어떤 맛일까…
-RecipeLab_StampSuccess,발견!
-RecipeLab_StampFail,다시 해 봐요
+RecipeLab_DiaryFound,오늘의 재료는 {0}! 조심조심 섞었더니 {1} 완성! 정말 맛있다.
+RecipeLab_DiaryMiss,오늘의 재료는 {0}! 조심조심 섞었더니 김이 빠졌다. 다음엔 꼭 성공해야지.
 RecipeLab_BadgeNew,★ 새 레시피 발견
 RecipeLab_BadgeKnown,√ 기록된 레시피
 Quality_Low,하급
@@ -1951,16 +1951,14 @@ RecipeLab_Short_100019,요거트
 RecipeLab_Short_100021,흑당
 RecipeLab_BtnBook,책에서 보기
 RecipeLab_BtnContinue,계속 연구하기
-RecipeLab_Cost,연구권 1장과 재료 {0}개를 써요
+RecipeLab_Cost,연구권 1장을 써요
 RecipeLab_AlreadyKnown,벌써 아는 음료예요
-RecipeLab_LackStock,재료가 모자라요
 RecipeLab_NoteKnown,{0}! 벌써 아는 맛이에요.
 RecipeLab_NoteTried,전에 해 봤어요
 RecipeLab_FoundTitle,{0}! 새 음료를 찾았어요
 RecipeLab_FoundBody,"판매가 {0}
 지금부터 자동으로 팔아요"
 RecipeLab_MissTitle,김이 빠졌어요…
-RecipeLab_Returned,돌려받은 재료: {0}
 RecipeLab_Hint,힌트: {0}은(는) 맞아요!
 RecipeLab_HintTemp,재료는 다 맞아요! 온도를 바꿔 볼까요?
 RecipeLab_HintAmount,재료는 다 맞아요! 양을 바꿔 볼까요?

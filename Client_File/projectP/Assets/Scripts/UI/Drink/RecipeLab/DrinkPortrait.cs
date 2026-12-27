@@ -52,8 +52,7 @@ public static class DrinkPortrait
         if (painter == null)
             return null;
 
-        var texture = painter.RenderDrink(drinkTid, null);
-        texture.name = $"DrinkPortrait_{drinkTid}";
+        var texture = painter.RenderDrink(drinkTid);
         var sprite = Sprite.Create(texture, new Rect(0f, 0f, texture.width, texture.height), new Vector2(0.5f, 0.5f), PIXELS_PER_UNIT);
         sprite.name = texture.name;
         sPaintedCache[drinkTid] = sprite;
@@ -74,7 +73,7 @@ public static class DrinkPortrait
             return null;
         }
 
-        sPainter = art.CreatePainter();
+        sPainter = art.CreatePainter(false);
         return sPainter;
     }
 }

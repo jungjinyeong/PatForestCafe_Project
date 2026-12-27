@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2ade548a7a4f12d489c285d0a421fcbd, type: 3}
+  m_Name: RecipeLabBackdrop_Day
+  m_EditorClassIdentifier: Assembly-CSharp::RecipeLabBackdropArt
+  mViewBack: {fileID: 21300000, guid: 23ad3c75ae9e6204da1b3c00ba54d3d4, type: 3}
+  mWater:
+  - {fileID: 21300000, guid: 32ad37d24d4ec5842a68c9a11a847b6d, type: 3}
+  - {fileID: 21300000, guid: ae53e63eb92a06f4a80deb765c14e17f, type: 3}
+  - {fileID: 21300000, guid: ec226c9e984f2c1479b84465d7470df1, type: 3}
+  - {fileID: 21300000, guid: 5bbdfe32e12eba243a9bff854607c10b, type: 3}
+  - {fileID: 21300000, guid: d0b12220b33218f45b2546cc17789f26, type: 3}
+  - {fileID: 21300000, guid: f2273e72ff0e25d4c82d569050d92855, type: 3}
+  - {fileID: 21300000, guid: 083faa8e8833711499984c64e4151bd9, type: 3}
+  - {fileID: 21300000, guid: a14cc02ea4fd39c45a3b19076cd70a70, type: 3}
+  - {fileID: 21300000, guid: fce4be68fb4ce7e4cab10a59073da228, type: 3}
+  - {fileID: 21300000, guid: e3c9269baeceb1d4abe57a1bbfc5a5de, type: 3}
+  - {fileID: 21300000, guid: c707c4b17c72ec1408dd1b261e75359f, type: 3}
+  - {fileID: 21300000, guid: 28f63f6913c4e2146ba68fa310621a0c, type: 3}
+  mDuck: {fileID: 21300000, guid: a946e1c039329fb49aa1d04e017fabff, type: 3}
+  mViewFront: {fileID: 21300000, guid: 416f41675ffd24a47a8a1a20189f7878, type: 3}
+  mRoom: {fileID: 21300000, guid: 801656c1504f79f4cbfd438edfaa1d75, type: 3}
+  mTable: {fileID: 21300000, guid: 0852ec11d61a5604ea609a4ab98ad8cd, type: 3}
+  mForegroundTint: {r: 1, g: 1, b: 1, a: 1}

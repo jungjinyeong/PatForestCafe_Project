@@ -1,13 +1,12 @@
 using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 using Extension;
 
-// 연구 노트 재료 한 줄: 아이콘 + 이름 + ×수량. 글씨는 RectMask2D 폭을 늘려 왼쪽부터 써 내려가듯 드러낸다.
+// 연구 노트 재료 한 줄: 그림 + 이름 + ×수량. 글씨는 RectMask2D 폭을 늘려 왼쪽부터 써 내려가듯 드러낸다.
 // 중복 투입 시 기존 숫자(mOldCount)를 지우고 새 숫자를 다시 쓴다.
 public class UIRecipeNoteLine : MonoBehaviour
 {
-    [SerializeField] private Image mIcon;
+    [SerializeField] private UIPixelIcon mIcon;
     [SerializeField] private RectTransform mNameMask;
     [SerializeField] private TextMeshProUGUI mName;
     [SerializeField] private RectTransform mCountMask;
@@ -19,18 +18,15 @@ public class UIRecipeNoteLine : MonoBehaviour
     private float mCountWidth;
     private int mShownCount = -1;
 
-    public RectTransform Rect => mRect != null ? mRect : (mRect = (RectTransform)transform);
+    private RectTransform Rect => mRect != null ? mRect : (mRect = (RectTransform)transform);
 
-    // 노트 원점(좌상단) 기준 줄 위치(웹 좌표: x, 기준선 y).
-    public void Place(float x, float baselineY)
-    {
-        Rect.anchoredPosition = new Vector2(x, -baselineY);
-    }
+    // 노트 왼쪽 위에서 잰 줄의 자리(x, 밑줄 y).
+    public void Place(float x, float baselineY) => Rect.anchoredPosition = new Vector2(x, -baselineY);
 
     public void SetIngredient(int ingredientTid)
     {
         var row = GameInstance.Table.Get<CTable.IngredientRow>(ingredientTid);
-        mIcon.SetSpriteEx(row?.Atlas, row?.Icon);
+        mIcon.Set(RecipeLabIcons.GetSmall(ingredientTid));
         mName.SetTextEx(row != null ? RecipeLabModel.GetShortName(row) : ingredientTid.ToString());
         mNameWidth = mName.GetPreferredValues(mName.text).x;
     }
