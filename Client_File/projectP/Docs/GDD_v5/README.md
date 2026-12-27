@@ -12,7 +12,7 @@
 | 숲속 카페 터치 가이드 | `ScreenSpec.md`, `CommonRules.md`, `Screens/` | https://claude.ai/artifact/NGLZXPaezqMsgsfasSsfZK |
 | 숲속 카페 도트 UX | `DotUX.md`, `DotUXPrototype/` | https://claude.ai/artifact/3MCFPbkm7EcenEgvaUvwW5 |
 
-파일은 2026-12-24 22:23에 고친 웹 페이지와 내용이 같습니다. 그 뒤에 웹 페이지를 고치면 이 폴더의 파일도 함께 고쳐야 합니다. 2026-12-27에 정한 밭과 목장의 모습(`GDD_v5.md` 7장, `ScreenSpec.md`의 FARM과 RANC), 가공 시설 조작판(`GDD_v5.md` 8장, `ScreenSpec.md`의 KITC-05), 배달 연출(`GDD_v5.md` 10장, `ScreenSpec.md`의 DELI-11, `DotUX.md`의 반응 표)은 이 폴더에만 먼저 넣었습니다.
+파일은 2026-12-24 22:23에 고친 웹 페이지와 내용이 같습니다. 그 뒤에 웹 페이지를 고치면 이 폴더의 파일도 함께 고쳐야 합니다. 2026-12-27에 정한 밭과 목장의 모습(`GDD_v5.md` 7장, `ScreenSpec.md`의 FARM과 RANC), 가공 시설 조작판(`GDD_v5.md` 8장, `ScreenSpec.md`의 KITC-05), 배달 연출(`GDD_v5.md` 10장, `ScreenSpec.md`의 DELI-11, `DotUX.md`의 반응 표)은 이 폴더에만 먼저 넣었습니다. 2026-12-28에 더한 꾸미기 가구 상호작용 제안(`GDD_v5.md` 2장, `ScreenSpec.md`의 CAFE-18, `CommonRules.md`, `DotUX.md`)도 이 폴더에만 있습니다.
 
 ## 이 폴더의 파일
 

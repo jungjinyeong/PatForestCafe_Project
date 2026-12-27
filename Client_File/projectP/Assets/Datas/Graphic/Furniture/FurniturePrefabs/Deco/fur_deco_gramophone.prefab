@@ -83,5 +83,26 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 474796524760404616, guid: e215f1f11ed23f7499fb1d43009cc876, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3350453427178367759}
   m_SourcePrefab: {fileID: 100100000, guid: e215f1f11ed23f7499fb1d43009cc876, type: 3}
+--- !u!1 &2831177523703897576 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 474796524760404616, guid: e215f1f11ed23f7499fb1d43009cc876, type: 3}
+  m_PrefabInstance: {fileID: 2439979138516242272}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &3350453427178367759
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2831177523703897576}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0964742ebdc474545ac1ed55e13c9c51, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Intaraction_Gramophone
+  mNoteOffset: {x: 0, y: 1.4, z: 0}

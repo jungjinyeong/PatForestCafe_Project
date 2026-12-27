@@ -4,7 +4,7 @@ using UnityEngine;
 // 켜짐/꺼짐 두 가지 그림이 있는 꾸미기 가구(조명·벽난로·커튼·창문). 누르면 바로 바뀌고, 바꾼 상태는 배치 기록에 저장된다.
 // 켜짐 그림은 아트 설정(FurnitureVisualData)의 그림이고, 꺼짐 그림만 여기에 넣는다.
 [RequireComponent(typeof(PlaceableObject))]
-public class Intaraction_Toggle : MonoBehaviour, IFurnitureStateSprite, IPlacedBehaviour
+public class Intaraction_Toggle : MonoBehaviour, IFurnitureStateSprite, IPlacedBehaviour, IFurnitureTap
 {
     private enum eToggleMode
     {
@@ -58,8 +58,8 @@ public class Intaraction_Toggle : MonoBehaviour, IFurnitureStateSprite, IPlacedB
         mSubscription.Disposable = null;
     }
 
-    // 눌러서 바꾼다. 눌러서 바꿀 수 없는 가구면 false.
-    public bool TryToggle()
+    // 눌러서 바꾼다. 눌러서 바꿀 수 없는 가구면 카드를 연다.
+    public bool HandleTap()
     {
         if (mPlacementId < 0 || mMode == eToggleMode.DayPicture)
             return false;

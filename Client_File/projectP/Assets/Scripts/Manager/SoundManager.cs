@@ -1,6 +1,7 @@
 ﻿
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.Audio;
 
@@ -19,11 +20,27 @@ public enum eUISound
     Ring,       // 리뷰 도착
 }
 
+// 축음기로 고르는 배경음악(Datas/Sound, 주소 Bgm/{이름}). 고른 값을 숫자로 저장하므로 새 곡은 뒤에 더한다.
+public enum eBgm
+{
+    None,
+    AdorableAdventures,
+    DreamyDandelion,
+    SunnySymphony,
+    TreasureIsland,
+    WaddlinAway,
+}
+
 [RequireComponent(typeof(AudioSource))]
 public class SoundManager : MonoBehaviour, IManager
 {
     private const string PREF_KEY_BGM_VOLUME = "Option_BgmVolume";
     private const string PREF_KEY_SFX_VOLUME = "Option_SfxVolume";
+    private const string PREF_KEY_BGM = "Option_Bgm";
+
+    // 고를 수 있는 곡(None 제외).
+    public static readonly eBgm[] BgmList = ((eBgm[])Enum.GetValues(typeof(eBgm))).Where(b => b != eBgm.None).ToArray();
+    public static eBgm FirstBgm => BgmList[0];
 
     [SerializeField] private List<AudioClip> mPlaylist = new List<AudioClip>();
 
@@ -33,9 +50,13 @@ public class SoundManager : MonoBehaviour, IManager
     private readonly Dictionary<eUISound, AudioClip> mUIClips = new Dictionary<eUISound, AudioClip>();
     // 이번 프레임에 낼 UI 효과음.
     private eUISound mUISound;
+    // 놓여 있는 축음기 수. 하나도 없으면 음악이 멈추고, 다시 놓으면 고른 곡이 이어진다.
+    private int mBgmPlayerCount;
 
     public float BgmVolume { get; private set; } = 1f;
     public float SfxVolume { get; private set; } = 1f;
+    // 고른 배경음악. None이면 꺼 둔 것이다.
+    public eBgm Bgm { get; private set; }
 
     public void Init()
     {
@@ -54,6 +75,11 @@ public class SoundManager : MonoBehaviour, IManager
         SfxVolume = PlayerPrefs.GetFloat(PREF_KEY_SFX_VOLUME, 1f);
 
         mAudioSource.volume = BgmVolume;
+        mAudioSource.playOnAwake = false;
+        mAudioSource.loop = true;
+
+        var bgm = (eBgm)PlayerPrefs.GetInt(PREF_KEY_BGM, (int)eBgm.None);
+        Bgm = Enum.IsDefined(typeof(eBgm), bgm) ? bgm : eBgm.None;
     }
 
     private void LateUpdate()
@@ -78,6 +104,32 @@ public class SoundManager : MonoBehaviour, IManager
         SfxVolume = Mathf.Clamp01(volume);
 
         PlayerPrefs.SetFloat(PREF_KEY_SFX_VOLUME, SfxVolume);
+    }
+
+    public void SelectBgm(eBgm bgm)
+    {
+        Bgm = bgm;
+        PlayerPrefs.SetInt(PREF_KEY_BGM, (int)bgm);
+        RefreshBgm();
+    }
+
+    // 축음기를 놓거나 치웠을 때.
+    public void ChangeBgmPlayerCount(int delta)
+    {
+        mBgmPlayerCount += delta;
+        RefreshBgm();
+    }
+
+    private void RefreshBgm()
+    {
+        var clip = mBgmPlayerCount > 0 && Bgm != eBgm.None ? GameInstance.Resource.LoadSync<AudioClip>($"Bgm/{Bgm}") : null;
+        if (mAudioSource.clip == clip)
+            return;
+
+        mAudioSource.Stop();
+        mAudioSource.clip = clip;
+        if (clip != null)
+            mAudioSource.Play();
     }
 
     public void Subscribe()

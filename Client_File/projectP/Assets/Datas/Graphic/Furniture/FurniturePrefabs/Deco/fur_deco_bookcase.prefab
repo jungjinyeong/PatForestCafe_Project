@@ -79,5 +79,30 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 474796524760404616, guid: e215f1f11ed23f7499fb1d43009cc876, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4308373684074497631}
   m_SourcePrefab: {fileID: 100100000, guid: e215f1f11ed23f7499fb1d43009cc876, type: 3}
+--- !u!1 &1461704606895606881 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 474796524760404616, guid: e215f1f11ed23f7499fb1d43009cc876, type: 3}
+  m_PrefabInstance: {fileID: 1360039207212392169}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &4308373684074497631
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1461704606895606881}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7fb2a1e2408459e4b861f1d128c01fb6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Intaraction_Bookcase
+  mFillSprites:
+  - {fileID: 21300000, guid: f22d766e13d90e0458aebbc8df9462fb, type: 3}
+  - {fileID: 21300000, guid: 17c659c7bc9b479d853f8c46618c44d8, type: 3}
+  - {fileID: 21300000, guid: 207a13dc40ee4a7098ede849f202a760, type: 3}
+  - {fileID: 21300000, guid: b4f3b2c825e749659f9404fb8f23910e, type: 3}

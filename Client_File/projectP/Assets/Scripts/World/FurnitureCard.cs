@@ -88,18 +88,24 @@ public static class FurnitureCard
         var today = model.Business.Today;
         card.AddLine(Localize.Get("Card_TodayDrink"), Localize.Format("Common_Cup", today.DrinkSold));
         card.AddLine(Localize.Get("Card_Sales"), TextFormat.Gold(today.DrinkGold));
+        AddSoldOutLines(card, soldOut);
+        card.AddButton(Localize.Get("Card_BtnIngredient"), () => LobbyNavigator.OpenStorage(eStorageKind.Raw), eCardButtonStyle.Main);
+    }
+
+    // 품절 메뉴와 첫 메뉴에 모자란 재료(계산대·메뉴판). 재료 줄을 누르면 창고의 그 재료로 간다.
+    public static void AddSoldOutLines(WorldCardContent card, List<int> soldOut)
+    {
         if (soldOut.Count == 0)
         {
             card.AddLine(Localize.Get("Card_SoldOut"), Localize.Get("Common_None"));
+            return;
         }
-        else
-        {
-            int lackTid = model.Drink.GetLackingIngredients(soldOut[0]).FirstOrDefault();
-            string menu = soldOut.Count == 1 ? model.Drink.GetName(soldOut[0]) : Localize.Format("Card_SoldOutMore", model.Drink.GetName(soldOut[0]), soldOut.Count - 1);
-            card.AddLine(Localize.Get("Card_SoldOut"), menu);
-            card.AddLine(Localize.Get("Card_LackRaw"), model.Storage.GetName(lackTid), () => LobbyNavigator.OpenStorage(lackTid));
-        }
-        card.AddButton(Localize.Get("Card_BtnIngredient"), () => LobbyNavigator.OpenStorage(eStorageKind.Raw), eCardButtonStyle.Main);
+
+        var model = GameInstance.Model;
+        int lackTid = model.Drink.GetLackingIngredients(soldOut[0]).FirstOrDefault();
+        string menu = soldOut.Count == 1 ? model.Drink.GetName(soldOut[0]) : Localize.Format("Card_SoldOutMore", model.Drink.GetName(soldOut[0]), soldOut.Count - 1);
+        card.AddLine(Localize.Get("Card_SoldOut"), menu);
+        card.AddLine(Localize.Get("Card_LackRaw"), model.Storage.GetName(lackTid), () => LobbyNavigator.OpenStorage(lackTid));
     }
 
     private static void BuildKiosk(FurnitureTarget target, WorldCardContent card)
@@ -291,7 +297,7 @@ public static class FurnitureCard
         AddMoveButton(target, card);
     }
 
-    // 테이블·의자·장식: 이름과 [옮기기].
+    // 테이블·의자·장식: 이름과 [옮기기]. 내용이 있는 가구(축음기·메뉴판)는 부품이 채운다.
     private static void BuildOther(FurnitureTarget target, WorldCardContent card)
     {
         int floor = GameInstance.Model.Placement.GetFloorOf(target.PlacementId);
@@ -302,6 +308,10 @@ public static class FurnitureCard
             card.Status = used < total ? Localize.Format("Card_SeatFree", total - used) : Localize.Get("Card_SeatFull");
             card.AddLine(Localize.Get("Card_Seat"), Localize.Format("Common_Count", total));
             card.AddLine(Localize.Get("Card_SeatReserved"), Localize.Format("Common_Person", used));
+        }
+        else if (target.Placeable.TryGetComponent(out IFurnitureCard furnitureCard))
+        {
+            furnitureCard.BuildCard(card);
         }
         else
         {
