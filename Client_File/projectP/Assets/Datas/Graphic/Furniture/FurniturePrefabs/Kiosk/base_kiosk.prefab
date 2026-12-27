@@ -46,7 +46,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Waypoint
   mWaypointType: 196610
   mScale: 1
-  mTableId: 0
   mNeighbors: []
 --- !u!1 &5431906486791442549
 GameObject:
@@ -60,7 +59,6 @@ GameObject:
   - component: {fileID: 4138083575757015542}
   - component: {fileID: 8929066084576182697}
   - component: {fileID: 1632552312157349420}
-  - component: {fileID: 8712754576502756589}
   m_Layer: 7
   m_Name: base_kiosk
   m_TagString: Untagged
@@ -162,23 +160,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Intaraction_Kiosk
   mLineSlotStep: {x: 0, y: -0.6, z: 0}
   mGaugeOffset: {x: 0, y: 1.6, z: 0}
-  mGaugeSize: {x: 0.8, y: 0.12}
-  mGaugeBackgroundColor: {r: 0, g: 0, b: 0, a: 0.6}
-  mGaugeFillColor: {r: 0.95, g: 0.75, b: 0.3, a: 1}
---- !u!114 &8712754576502756589
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5431906486791442549}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 414661268a2106c4bb477d89ad6ffe71, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::FurnitureBusinessSprite
-  mOpenSprite: {fileID: 21300000, guid: 1670c523201ca0345999270be9edd435, type: 3}
-  mClosedSprite: {fileID: 21300000, guid: 5a242f6f8eb504f4188b881d872a347e, type: 3}
+  mGaugeSize: {x: 0.875, y: 0.1875}
+  mOnSprite: {fileID: 0}
+  mOffSprite: {fileID: 0}
+  mBadgeOffset: {x: 0, y: 1.72, z: 0}
 --- !u!1 &7021409814885500263
 GameObject:
   m_ObjectHideFlags: 0

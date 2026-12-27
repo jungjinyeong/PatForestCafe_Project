@@ -1,15 +1,25 @@
 using UnityEngine;
 
-// 레시피 연구대 — 특별층(생산 공방) 필수 시설(eFurnitureType.RecipeLab). 층에 마지막 하나는 철거·보관 불가.
-// 레시피 연구실 입구: 로비에서 누르면(배치 모드가 아닐 때) UIPopupRecipeLab을 연다. 클릭 판정은 InputManager가 한다.
-// (가공섬의 레시피 연구소 건물은 그림만 남고 누르는 기능은 꺼져 있다.)
-public class Intaraction_RecipeLab : MonoBehaviour
+// 연구 작업대 — 가진 연구권 수를 말풍선으로 보여 준다. 한 장도 없으면 0이 보인다.
+[RequireComponent(typeof(PlaceableObject))]
+public class Intaraction_RecipeLab : MonoBehaviour, IPlacedBehaviour
 {
-    public void OpenRecipeLab()
+    [Header("Badge")]
+    [SerializeField] private Vector3 mBadgeOffset = new Vector3(0f, 2.1f, 0f);
+
+    private WorldBadge mBadge;
+    private bool mIsPlaced;
+
+    private void Update()
     {
-        if (GameInstance.UI == null)
+        if (!mIsPlaced)
             return;
 
-        GameInstance.UI.Open<UIPopupRecipeLab, UIPopupRecipeLab.Param>(eUIType.PopupRecipeLab, new UIPopupRecipeLab.Param());
+        mBadge ??= WorldBadge.Create(transform, mBadgeOffset);
+        mBadge?.Show(GameIcons.Get("icon_book"), true, eBadgeMark.None, GameInstance.Model.Item.Ticket.ToString());
     }
+
+    public void OnPlaced(int placementId) => mIsPlaced = true;
+
+    public void OnRemoved(int placementId) => mIsPlaced = false;
 }

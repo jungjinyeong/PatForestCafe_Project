@@ -11,9 +11,6 @@ public class PlacedFurnitureRecord
     public int Floor;
     public Vector2Int Cell;
 
-    // Intaraction_DessertStand처럼 배치 후 첫 사용 시점에 종류가 정해지는 가구 전용 필드. 0이면 미지정.
-    public int AssignedDessertTid;
-
     // true면 Tid가 CTable.SubFurnitureRow, false면 CTable.FurnitureRow를 가리킨다.
     public bool IsSub;
 
@@ -62,7 +59,7 @@ public class PlacementUndoEntry
     // 바뀐 바닥 칸의 바뀌기 전 Tid(0 = 비어 있었음). 한 묶음 안에서 처음 바뀐 값만 남긴다.
     public readonly Dictionary<(int floor, Vector2Int cell), int> FloorTilesBefore = new Dictionary<(int floor, Vector2Int cell), int>();
 
-    // 가구 구매는 상점가에서만 하므로(배치 화면은 보관품만 꺼낸다) 되돌리기에 환불 항목이 없다.
+    // 가구는 태블릿 상점에서만 사므로(배치 화면은 보관품만 꺼낸다) 되돌리기에 환불 항목이 없다.
     public bool IsEmpty => AddedIds.Count == 0 && RemovedRecords.Count == 0 && MovedFrom.Count == 0
         && FloorTilesBefore.Count == 0;
 }
@@ -117,6 +114,9 @@ public partial class PlacementModel : IModelBase
     // 가구 크기 체계가 바뀐 구 세이브(SaveManager가 배치 기록을 버림)면 true — 로비 진입 시 열린 층에 기본 배치를 다시 깐다(보유 수는 그대로).
     public bool NeedsLayoutRebuild { get; set; }
 
+    // 빵 진열대가 없던 옛 세이브. 1F에 한 대 놓아 준다(GetMissingRequiredFacilities). 놓은 뒤에는 일반 가구라 치울 수 있다.
+    public bool NeedsFirstStand { get; set; }
+
     // 들고 있기(IsPlacing)를 거치지 않고 배치가 바뀌었을 때(철거/리셋) 발행. 손님 동선 재수집(WaypointGroup)용.
     public System.IObservable<Unit> PlacedLayoutChanged => mPlacedLayoutChanged;
     private readonly Subject<Unit> mPlacedLayoutChanged = new Subject<Unit>();
@@ -128,7 +128,7 @@ public partial class PlacementModel : IModelBase
     // (IsSub, Tid) -> 아트 설정(CSV VisualPath로 로드). 로드 실패(null)도 기록해 경고를 한 번만 남긴다.
     private readonly Dictionary<(bool isSub, int tid), FurnitureVisualData> mDicVisual = new();
 
-    // 배치 화면 '선택 가구'(오른쪽 패널, 트레이 카드 체크 표시).
+    // 가구 패널에서 고른 가구.
     public IReadOnlyReactiveProperty<SelectedFurniture> Selected => mSelected;
     private readonly ReactiveProperty<SelectedFurniture> mSelected = new ReactiveProperty<SelectedFurniture>(SelectedFurniture.None);
 
@@ -138,6 +138,10 @@ public partial class PlacementModel : IModelBase
     private readonly List<PlacementUndoEntry> mUndoStack = new List<PlacementUndoEntry>();
     // 드래그 칠하기·지우기처럼 여러 프레임에 걸친 작업을 한 번에 되돌리도록 모으는 중인 묶음(CloseUndoGroup에서 쌓는다).
     private PlacementUndoEntry mOpenUndoGroup;
+    // 들고 있는 가구가 상점에서 [사서 놓기]로 온 것인지. 자리를 정하는 순간 이 값만큼 골드를 쓴다.
+    private bool mIsBuying;
+    public bool IsBuying => mIsPlacing.Value && mIsBuying;
+
     // 이미 놓인 가구를 집었을 때 집기 전 기록(놓기 확정 시 옮기기 되돌리기 기록으로 쓴다).
     private PlacedFurnitureRecord mHoldingMoveBefore;
 
@@ -162,6 +166,7 @@ public partial class PlacementModel : IModelBase
         mOwnedFurniture.Clear();
         mAppliedPresetFloors.Clear();
         NeedsLayoutRebuild = false;
+        NeedsFirstStand = false;
         mDicVisual.Clear();
     }
 }

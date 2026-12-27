@@ -1,15 +1,19 @@
 ﻿Key,Text,Korean,Desc,Status
-Dessert/Desc/20001,"Baked with butter folded in, it's crispy outside and moist inside.",버터를 품고 구워 겉은 바삭하고 속은 촉촉한 빵이에요.,,
-Dessert/Desc/20002,"A soft, basic bread made with flour and milk.",밀가루와 우유로 만드는 부드러운 기본 빵이에요.,,
-Dessert/Desc/20003,A loaf made extra moist with plenty of milk.,우유를 듬뿍 넣어 더 촉촉한 식빵이에요.,,
-Dessert/Desc/20004,"A bread with flaky, crispy layers and rich butter flavor.",겹겹이 바삭한 버터 풍미의 빵이에요.,,
+DeliveryExtra/Name/1,,소금,,NEW
+DeliveryExtra/Name/2,,꿀,,NEW
+DeliveryExtra/Name/3,,딸기,,NEW
+DeliveryExtra/Name/4,,우유크림,,NEW
 Dessert/Desc/20005,A bun filled with sweet red bean paste.,달콤한 팥앙금이 가득 든 빵이에요.,,
-Dessert/Desc/20006,A sweet bread topped with crunchy streusel.,바삭한 소보로를 올린 달콤한 빵이에요.,,
-Dessert/Desc/20007,Bread brushed with fragrant garlic butter.,향긋한 마늘 버터를 바른 빵이에요.,,
-Dessert/Desc/20008,"A bread with gooey, stretchy cheese.",고소한 치즈가 쭉 늘어나는 빵이에요.,,
-Dessert/Desc/20009,A sweet bread filled with rich chocolate.,진한 초콜릿이 들어간 달콤한 빵이에요.,,
-Dessert/Desc/20010,A bun packed with smooth cream.,부드러운 크림이 가득한 빵이에요.,,
-Dessert/Desc/20011,Chewy dough with raisins and cinnamon added.,쫄깃한 반죽에 건포도와 시나몬을 더했어요.,,
+Dessert/Desc/20006,A sweet bread topped with crunchy streusel.,땅콩버터로 만든 소보루를 바삭하게 올렸어요.,,CHANGED
+Dessert/Desc/20012,,커스터드크림이 가득 든 부드러운 빵이에요.,,NEW
+Dessert/Desc/20001,"Baked with butter folded in, it's crispy outside and moist inside.",버터를 품고 구워 겉은 바삭하고 속은 촉촉한 빵이에요.,,
+Dessert/Desc/20013,,소금빵 속에 딸기크림을 채웠어요.,,NEW
+Dessert/Desc/20014,,고소한 치즈가 쭉 늘어나는 소금빵이에요.,,NEW
+Dessert/Desc/20015,,쫄깃한 베이글에 크림치즈를 듬뿍 발랐어요.,,NEW
+Dessert/Desc/20016,,블루베리잼이 콕콕 박힌 쫄깃한 베이글이에요.,,NEW
+Dessert/Desc/20003,A loaf made extra moist with plenty of milk.,우유크림을 듬뿍 넣어 더 촉촉한 식빵이에요.,,CHANGED
+Dessert/Desc/20017,,겉은 바삭하고 속은 쫄깃한 긴 빵이에요.,,NEW
+Dessert/Desc/20018,,향긋한 마늘버터를 발라 구운 바게트예요.,,NEW
 Drink/Name/10001,Iced Americano,아이스 아메리카노,,
 Drink/Name/10002,Hot Americano,핫 아메리카노,,
 Drink/Name/10003,Iced Hazelnut Latte,아이스 헤이즐넛 라떼,,
@@ -84,13 +88,26 @@ Drink/Desc/15002,"A popular bubble tea of brown sugar syrup, milk and chewy pear
 Drink/Desc/15003,A sweet bubble tea of strawberry milk with chewy pearls.,딸기 우유에 쫀득한 펄을 더한 달콤한 버블티예요.,,
 Drink/Desc/15004,A bubble tea of sweet mango milk full of chewy pearls.,달콤한 망고 우유에 쫀득한 펄이 가득한 버블티예요.,,
 Drink/Desc/15005,"A purple bubble tea of nutty, sweet taro milk with pearls.",고소하고 달콤한 타로 맛 우유에 펄을 넣은 보랏빛 버블티예요.,,
-Floor/Desc/1,Deep Underground Shop,생산 공방,,CHANGED
+Floor/Name/1,,조리실,,NEW
+Floor/Name/2,,B2,,NEW
+Floor/Name/3,,B1,,NEW
+Floor/Name/4,,1F,,NEW
+Floor/Name/5,,T1,,NEW
+Floor/Name/6,,T2,,NEW
+Floor/Name/7,,T3,,NEW
+Floor/Name/8,,B3,,NEW
+Floor/Name/9,,밭,,NEW
+Floor/Name/10,,목장,,NEW
+Floor/Desc/1,Deep Underground Shop,가공과 연구,,CHANGED
 Floor/Desc/2,Underground Storage Shop,깊은 지하 매장,,CHANGED
 Floor/Desc/3,Underground Shop,지하 매장,,
 Floor/Desc/4,Main Lobby,메인 로비,,
 Floor/Desc/5,Terrace,테라스,,
 Floor/Desc/6,Upper Terrace,윗층 테라스,,
 Floor/Desc/7,Sky Terrace,하늘 테라스,,
+Floor/Desc/8,,가장 깊은 매장,,NEW
+Floor/Desc/9,,작물·나무·차,,NEW
+Floor/Desc/10,,동물,,NEW
 Furniture/Name/30002,Wallpaper (Temp),벽지(임시),,
 Furniture/Name/30003,Garden Stone Floor (Natural),정원석 바닥(자연),,
 Furniture/Name/30005,Forest Path Stone Floor 1,숲길 돌바닥 1,,
@@ -391,8 +408,11 @@ Furniture/Name/390280,,정수기,,NEW
 Furniture/Name/390290,,창문,,NEW
 Furniture/Name/390300,,스탠드 조명,,NEW
 Furniture/Name/390310,,자판기,,NEW
-Furniture/Name/390320,,유제품 가공 기계,,NEW
-Furniture/Name/390330,,꿀 가공 기계,,NEW
+Furniture/Name/390320,,버터·크림 공방,,NEW
+Furniture/Name/390330,,치즈공방,,NEW
+Furniture/Name/390340,,맷돌 공방,,NEW
+Furniture/Name/390350,,음료 픽업대,,NEW
+Furniture/Name/390360,,포장마차,,NEW
 Furniture/Desc/30002,,,,
 Furniture/Desc/30003,,,,
 Furniture/Desc/30005,,,,
@@ -695,6 +715,9 @@ Furniture/Desc/390300,,,,
 Furniture/Desc/390310,,,,
 Furniture/Desc/390320,,,,
 Furniture/Desc/390330,,,,
+Furniture/Desc/390340,,,,
+Furniture/Desc/390350,,,,
+Furniture/Desc/390360,,,,
 Ingredient/Name/100001,Water,물,,
 Ingredient/Name/100002,Milk,우유,,
 Ingredient/Name/100003,Coffee Beans,원두,,
@@ -724,44 +747,63 @@ Ingredient/Name/100026,Mint,민트,,
 Ingredient/Name/100027,Honey,꿀,,
 Ingredient/Name/100028,Coconut,코코넛,,
 Ingredient/Name/100029,Rose,장미,,
-Ingredient/Name/200001,Flour,밀가루,,
-Ingredient/Name/200002,Butter,버터,,
-Ingredient/Name/200003,Salt,소금,,
-Ingredient/Name/200004,Sugar,설탕,,
-Ingredient/Name/200005,Egg,계란,,
-Ingredient/Name/200007,Red Bean Paste,팥앙금,,
-Ingredient/Name/200008,Cheese,치즈,,
-Ingredient/Name/200009,Chocolate,초콜릿,,
-Ingredient/Name/200010,Garlic,마늘,,
-Ingredient/Name/200011,Cream Cheese,크림치즈,,
-Ingredient/Name/200012,Raisins,건포도,,
-Ingredient/Name/200013,Cinnamon,시나몬,,
-Ingredient/Name/200101,Fine Flour,고운 밀가루,,
-Ingredient/Name/200102,Cultured Butter,발효 버터,,
-Ingredient/Name/200103,Sea Salt,천일염,,
-Ingredient/Name/200104,Brown Sugar,황설탕,,
-Ingredient/Name/200105,Fertile Egg,유정란,,
-Ingredient/Name/200106,Fresh Milk,신선 우유,,
-Ingredient/Name/200107,Chunky Red Bean Paste,통팥앙금,,
-Ingredient/Name/200108,Cheddar Cheese,체다 치즈,,
-Ingredient/Name/200109,Dark Chocolate,다크 초콜릿,,
-Ingredient/Name/200110,New-Crop Garlic,햇마늘,,
-Ingredient/Name/200111,Fresh Cream Cheese,생크림치즈,,
-Ingredient/Name/200112,Green Grape Raisins,청포도 건포도,,
-Ingredient/Name/200113,Cinnamon Stick,시나몬 스틱,,
-Ingredient/Name/200201,Golden Flour,황금 밀가루,,
-Ingredient/Name/200202,Gourmet Butter,고메 버터,,
-Ingredient/Name/200203,Pink Salt,핑크 솔트,,
-Ingredient/Name/200204,Dark Brown Sugar,흑설탕,,
-Ingredient/Name/200205,Free-Range Egg,동물복지 계란,,
-Ingredient/Name/200206,Premium Milk,고급 우유,,
-Ingredient/Name/200207,Local Red Bean Paste,국산 팥앙금,,
-Ingredient/Name/200208,Aged Cheese,숙성 치즈,,
-Ingredient/Name/200209,Premium Chocolate,고급 초콜릿,,
-Ingredient/Name/200210,Black Garlic,흑마늘,,
-Ingredient/Name/200211,Premium Cream Cheese,프리미엄 크림치즈,,
-Ingredient/Name/200212,Organic Raisins,유기농 건포도,,
-Ingredient/Name/200213,Ceylon Cinnamon,실론 시나몬,,
+Ingredient/Name/100030,,팥,,NEW
+Ingredient/Name/100031,,땅콩,,NEW
+Ingredient/Name/100032,,달걀,,NEW
+Ingredient/Name/100033,,마늘,,NEW
+Ingredient/Name/110001,,버터,,NEW
+Ingredient/Name/110002,,우유크림,,NEW
+Ingredient/Name/110003,,커스터드크림,,NEW
+Ingredient/Name/110004,,딸기크림,,NEW
+Ingredient/Name/110005,,마늘버터,,NEW
+Ingredient/Name/110006,,치즈,,NEW
+Ingredient/Name/110007,,크림치즈,,NEW
+Ingredient/Name/110008,,팥앙금,,NEW
+Ingredient/Name/110009,,땅콩버터,,NEW
+Ingredient/Name/110010,,블루베리잼,,NEW
+Ingredient/GrowerName/100001,,,,
+Ingredient/GrowerName/100002,,젖소,,NEW
+Ingredient/GrowerName/100003,,커피나무,,NEW
+Ingredient/GrowerName/100004,,,,
+Ingredient/GrowerName/100005,,,,
+Ingredient/GrowerName/100006,,,,
+Ingredient/GrowerName/100007,,,,
+Ingredient/GrowerName/100008,,,,
+Ingredient/GrowerName/100009,,홍차나무,,NEW
+Ingredient/GrowerName/100010,,녹차나무,,NEW
+Ingredient/GrowerName/100011,,레몬나무,,NEW
+Ingredient/GrowerName/100012,,자몽나무,,NEW
+Ingredient/GrowerName/100013,,오렌지나무,,NEW
+Ingredient/GrowerName/100014,,포도나무,,NEW
+Ingredient/GrowerName/100015,,딸기,,NEW
+Ingredient/GrowerName/100016,,바나나나무,,NEW
+Ingredient/GrowerName/100017,,블루베리,,NEW
+Ingredient/GrowerName/100018,,망고나무,,NEW
+Ingredient/GrowerName/100019,,,,
+Ingredient/GrowerName/100020,,,,
+Ingredient/GrowerName/100021,,,,
+Ingredient/GrowerName/100022,,,,
+Ingredient/GrowerName/100023,,,,
+Ingredient/GrowerName/100024,,타로,,NEW
+Ingredient/GrowerName/100025,,복숭아나무,,NEW
+Ingredient/GrowerName/100026,,민트,,NEW
+Ingredient/GrowerName/100027,,벌통,,NEW
+Ingredient/GrowerName/100028,,야자나무,,NEW
+Ingredient/GrowerName/100029,,장미,,NEW
+Ingredient/GrowerName/100030,,팥,,NEW
+Ingredient/GrowerName/100031,,땅콩,,NEW
+Ingredient/GrowerName/100032,,닭,,NEW
+Ingredient/GrowerName/100033,,마늘,,NEW
+Ingredient/GrowerName/110001,,,,
+Ingredient/GrowerName/110002,,,,
+Ingredient/GrowerName/110003,,,,
+Ingredient/GrowerName/110004,,,,
+Ingredient/GrowerName/110005,,,,
+Ingredient/GrowerName/110006,,,,
+Ingredient/GrowerName/110007,,,,
+Ingredient/GrowerName/110008,,,,
+Ingredient/GrowerName/110009,,,,
+Ingredient/GrowerName/110010,,,,
 Ingredient/Desc/100001,Water that keeps a drink's taste clear and clean.,음료의 맛을 맑고 깔끔하게 풀어 주는 물이에요.,,
 Ingredient/Desc/100002,"Milk that adds a cozy, smooth texture.",포근하고 부드러운 질감을 더해 주는 우유예요.,,
 Ingredient/Desc/100003,Coffee beans roasted nutty for a deep aroma.,고소하게 볶아 깊은 향을 더하는 커피 원두예요.,,
@@ -791,71 +833,30 @@ Ingredient/Desc/100026,Fresh mint leaves that wake up your mouth.,입안을 시�
 Ingredient/Desc/100027,Thick honey with a gentle floral finish.,꽃향이 은은하게 남는 진득한 꿀이에요.,,
 Ingredient/Desc/100028,"Nutty, smooth coconut milk.",고소하고 부드러운 코코넛 밀크예요.,,
 Ingredient/Desc/100029,Rose syrup that adds a soft floral scent.,은은한 꽃향을 더하는 장미 시럽이에요.,,
-Ingredient/Desc/200001,The grain flour at the heart of any bread dough.,빵 반죽의 기본이 되는 곡물 가루예요.,,
-Ingredient/Desc/200002,Basic butter that adds a rich aroma.,풍부한 향을 더하는 기본 버터예요.,,
-Ingredient/Desc/200003,Basic salt that brings out sweetness.,단맛을 살려 주는 기본 소금이에요.,,
-Ingredient/Desc/200004,Basic sugar that adds a clean sweetness.,깔끔한 단맛을 더하는 기본 설탕이에요.,,
-Ingredient/Desc/200005,An egg that makes the dough fluffy.,반죽을 폭신하게 잡아 주는 계란이에요.,,
-Ingredient/Desc/200007,"Basic red bean paste, simmered sweet.",달콤하게 졸인 기본 팥앙금이에요.,,
-Ingredient/Desc/200008,Basic cheese that turns savory when melted.,녹으면 고소한 기본 치즈예요.,,
-Ingredient/Desc/200009,Basic sweet chocolate.,달콤한 기본 초콜릿이에요.,,
-Ingredient/Desc/200010,Basic garlic that adds aroma.,향을 더하는 기본 마늘이에요.,,
-Ingredient/Desc/200011,Basic smooth cream cheese.,부드러운 기본 크림치즈예요.,,
-Ingredient/Desc/200012,Basic sweet raisins.,달콤한 기본 건포도예요.,,
-Ingredient/Desc/200013,Basic fragrant cinnamon powder.,향긋한 기본 시나몬 가루예요.,,
-Ingredient/Desc/200101,Its fine grain makes the dough soft.,입자가 고와 반죽을 부드럽게 만들어요.,,
-Ingredient/Desc/200102,Butter with a gentle tang and deep aroma.,은은한 산미와 깊은 향이 나는 버터예요.,,
-Ingredient/Desc/200103,Sun-dried salt with a clean taste.,햇볕에 말린 깔끔한 맛의 소금이에요.,,
-Ingredient/Desc/200104,Adds a gentle aroma and deep sweetness.,은은한 향과 깊은 단맛을 더해요.,,
-Ingredient/Desc/200105,A fresh egg with a rich yolk.,노른자가 진한 신선한 계란이에요.,,
-Ingredient/Desc/200106,"Milk with a lively, fresh flavor.",신선한 풍미가 살아 있는 우유예요.,,
-Ingredient/Desc/200107,Red bean paste with whole beans to bite into.,팥알이 씹히는 통팥앙금이에요.,,
-Ingredient/Desc/200108,Cheddar cheese with a rich flavor.,진한 맛의 체다 치즈예요.,,
-Ingredient/Desc/200109,Chocolate with a high cacao content.,카카오 함량이 높은 초콜릿이에요.,,
-Ingredient/Desc/200110,"Fragrant garlic, freshly harvested.",갓 수확한 향긋한 마늘이에요.,,
-Ingredient/Desc/200111,Cream cheese made softer with fresh cream.,생크림을 더해 더 부드러운 크림치즈예요.,,
-Ingredient/Desc/200112,Raisins made from refreshing green grapes.,상큼한 청포도로 만든 건포도예요.,,
-Ingredient/Desc/200113,Cinnamon ground whole for a strong aroma.,통으로 갈아 향이 진한 시나몬이에요.,,
-Ingredient/Desc/200201,Flour finely milled from carefully selected grain.,엄선한 곡물을 곱게 제분한 밀가루예요.,,
-Ingredient/Desc/200202,Premium butter that makes layers extra crisp.,결을 바삭하게 살려 주는 고급 버터예요.,,
-Ingredient/Desc/200203,Premium salt rich in minerals.,미네랄이 풍부한 고급 소금이에요.,,
-Ingredient/Desc/200204,Sugar with a rich molasses aroma.,진한 당밀 향이 살아 있는 설탕이에요.,,
-Ingredient/Desc/200205,Premium eggs from healthily raised hens.,건강하게 기른 닭의 고급 계란이에요.,,
-Ingredient/Desc/200206,"Milk with a rich, creamy flavor.",진하고 고소한 풍미의 우유예요.,,
-Ingredient/Desc/200207,Bean paste carefully cooked from local red beans.,국산 팥으로 정성껏 쑨 앙금이에요.,,
-Ingredient/Desc/200208,Cheese aged long for a deep aroma.,오래 숙성해 깊은 향이 나는 치즈예요.,,
-Ingredient/Desc/200209,Premium chocolate that melts smoothly.,부드럽게 녹는 고급 초콜릿이에요.,,
-Ingredient/Desc/200210,Aged black garlic with a hint of sweetness.,숙성해 단맛이 도는 흑마늘이에요.,,
-Ingredient/Desc/200211,"Rich, silky premium cream cheese.",진하고 매끄러운 고급 크림치즈예요.,,
-Ingredient/Desc/200212,Raisins dried from organic grapes.,유기농 포도로 말린 건포도예요.,,
-Ingredient/Desc/200213,"Premium cinnamon, gentle and sweet.",은은하고 달큰한 고급 시나몬이에요.,,
-IngredientFacility/Name/1001,Ranch,목장,,
-IngredientFacility/Name/1002,Dairy Workshop,유제품 공방,,
-IngredientFacility/Name/1003,Farm,농장,,
-IngredientFacility/Name/1004,Tea Garden,차 재배,,
-IngredientFacility/Name/1005,Coffee Farm,커피 농장,,
-IngredientFacility/Name/1006,Apiary,양봉장,,
-IngredientFacility/Desc/1001,A ranch where you tend cows and hens to get milk and eggs.,젖소와 닭을 돌보며 우유와 계란을 얻는 목장이에요.,,
-IngredientFacility/Desc/1002,A workshop that makes butter and cheese from fresh milk.,신선한 우유로 버터와 치즈를 만드는 공방이에요.,,
-IngredientFacility/Desc/1003,A farm that grows fruit and grain.,과일과 곡물을 기르는 농장이에요.,,
-IngredientFacility/Desc/1004,A tea field that grows fragrant tea leaves.,향긋한 찻잎을 기르는 차 밭이에요.,,
-IngredientFacility/Desc/1005,A farm that picks coffee cherries and roasts them into beans.,커피 열매를 따서 원두로 볶는 농장이에요.,,
-IngredientFacility/Desc/1006,An apiary that makes honey gathered by bees and sweet syrups.,꿀벌이 모은 꿀과 달콤한 시럽을 만드는 양봉장이에요.,,
+Ingredient/Desc/100030,,붉게 영근 팥이에요. 푹 삶아 앙금을 만들어요.,,NEW
+Ingredient/Desc/100031,,껍질 속에 두 알씩 들어 있는 고소한 땅콩이에요.,,NEW
+Ingredient/Desc/100032,,아침마다 닭이 낳아 주는 따끈한 달걀이에요.,,NEW
+Ingredient/Desc/100033,,알싸한 향이 구우면 달큰해지는 마늘이에요.,,NEW
+Ingredient/Desc/110001,,우유를 저어 굳힌 고소한 버터예요.,,NEW
+Ingredient/Desc/110002,,우유로 만든 폭신한 크림이에요.,,NEW
+Ingredient/Desc/110003,,우유와 달걀을 천천히 끓여 만든 크림이에요.,,NEW
+Ingredient/Desc/110004,,딸기를 섞어 분홍빛이 도는 크림이에요.,,NEW
+Ingredient/Desc/110005,,마늘을 다져 섞은 향긋한 버터예요.,,NEW
+Ingredient/Desc/110006,,천천히 숙성한 고소한 치즈예요.,,NEW
+Ingredient/Desc/110007,,살짝 새콤하고 부드러운 크림치즈예요.,,NEW
+Ingredient/Desc/110008,,팥을 삶아 달콤하게 졸인 앙금이에요.,,NEW
+Ingredient/Desc/110009,,땅콩을 곱게 갈아 만든 버터예요.,,NEW
+Ingredient/Desc/110010,,블루베리를 뭉근히 졸인 잼이에요.,,NEW
 Item/ItemName/1001,Gold,골드,,
-Item/ItemName/1002,Recipe Development Book,레시피 개발북,,
+Item/ItemName/1002,Recipe Development Book,연구권,,CHANGED
+KitchenFacility/Name/1,,버터·크림 공방,,NEW
+KitchenFacility/Name/2,,치즈공방,,NEW
+KitchenFacility/Name/3,,맷돌 공방,,NEW
+KitchenFacility/Desc/1,,우유를 저어 버터와 크림을 만들어요.,,NEW
+KitchenFacility/Desc/2,,우유를 굳혀 치즈를 만들어요.,,NEW
+KitchenFacility/Desc/3,,팥과 땅콩을 곱게 갈아요.,,NEW
 MenuItem/Name/10001,Iced Americano,아이스 아메리카노,,
 MenuItem/Name/10002,Hot Americano,핫 아메리카노,,
-MenuItem/Name/20001,Salt Bread,소금빵,,
-MenuItem/Name/20002,White Bread,식빵,,
-MenuItem/Name/20003,Milk Bread,우유식빵,,
-MenuItem/Name/20004,Croissant,크루아상,,
-MenuItem/Name/20005,Red Bean Bun,단팥빵,,
-MenuItem/Name/20006,Streusel Bread,소보로빵,,
-MenuItem/Name/20007,Garlic Bread,마늘빵,,
-MenuItem/Name/20008,Cheese Bread,치즈빵,,
-MenuItem/Name/20009,Chocolate Bread,초코빵,,
-MenuItem/Name/20010,Cream Bun,크림빵,,
-MenuItem/Name/20011,Raisin Bagel,건포도 베이글,,
 MenuItem/Name/10003,Iced Hazelnut Latte,아이스 헤이즐넛 라떼,,
 MenuItem/Name/10004,Hot Hazelnut Latte,핫 헤이즐넛 라떼,,
 MenuItem/Name/10005,Iced Vanilla Latte,아이스 바닐라 라떼,,
@@ -891,23 +892,113 @@ MenuItem/Name/15002,Brown Sugar Bubble Tea,흑당 버블티,,
 MenuItem/Name/15003,Strawberry Bubble Tea,딸기 버블티,,
 MenuItem/Name/15004,Mango Bubble Tea,망고 버블티,,
 MenuItem/Name/15005,Taro Bubble Tea,타로 버블티,,
+MenuItem/Name/20001,Salt Bread,소금빵,,
+MenuItem/Name/20003,Milk Bread,우유식빵,,
+MenuItem/Name/20005,Red Bean Bun,단팥빵,,
+MenuItem/Name/20006,Streusel Bread,소보루빵,,CHANGED
+MenuItem/Name/20012,,슈크림빵,,NEW
+MenuItem/Name/20013,,딸기 소금빵,,NEW
+MenuItem/Name/20014,,치즈 소금빵,,NEW
+MenuItem/Name/20015,,플레인 베이글,,NEW
+MenuItem/Name/20016,,블루베리 베이글,,NEW
+MenuItem/Name/20017,,바게트,,NEW
+MenuItem/Name/20018,,마늘바게트,,NEW
+News/Title/1,,오늘의 인기 음료,,NEW
+News/Title/2,,오늘의 인기 음료,,NEW
+News/Title/11,,봄 소식,,NEW
+News/Title/12,,여름 소식,,NEW
+News/Title/13,,가을 소식,,NEW
+News/Title/14,,겨울 소식,,NEW
+News/Title/21,,똘이의 하루,,NEW
+News/Title/22,,찍찍이의 비밀,,NEW
+News/Title/23,,둘기의 배달 일지,,NEW
+News/Title/24,,냥력사무소 이야기,,NEW
+News/Title/25,,젖소의 취미,,NEW
+News/Title/26,,숲길 청소,,NEW
+News/Title/27,,우체통 지킴이,,NEW
+News/Body/1,,{0}가 가장 많이 팔렸어요. 재료를 넉넉히 두세요.,,NEW
+News/Body/2,,아직 판 음료가 없어요. 첫 손님을 기다려요.,,NEW
+News/Body/11,,숲길에 꽃이 활짝 피었어요. 딸기밭을 구경하러 온 이웃이 많대요.,,NEW
+News/Body/12,,햇볕이 뜨거운 계절이에요. 시원한 음료를 찾는 손님이 많아요.,,NEW
+News/Body/13,,바람이 선선해졌어요. 따뜻한 음료를 찾는 손님이 조금 늘었어요.,,NEW
+News/Body/14,,눈이 소복이 쌓였어요. 따뜻한 음료가 가장 잘 팔리는 계절이에요.,,NEW
+News/Body/21,,새 의자를 다듬느라 톱밥이 산처럼 쌓였대요.,,NEW
+News/Body/22,,창고 깊은 곳에 치즈를 숨겨 두었다는 소문이 있어요.,,NEW
+News/Body/23,,오늘은 바람이 좋아서 평소보다 두 배 빨리 날았대요.,,NEW
+News/Body/24,,점심시간에는 모두 낮잠을 자니 노크를 살살 해 주세요.,,NEW
+News/Body/25,,노래를 틀어 주면 꼬리로 박자를 맞춘대요.,,NEW
+News/Body/26,,똘이와 이웃들이 함께 낙엽을 쓸었어요. 길이 훤해졌네요.,,NEW
+News/Body/27,,편지를 넣기 전에 우체통을 두 번 두드리는 손님이 있대요.,,NEW
 Season/Name/1,Spring,봄,,
 Season/Name/2,Summer,여름,,
 Season/Name/3,Autumn,가을,,
 Season/Name/4,Winter,겨울,,
-Staff/Name/1,Barista,일반 바리스타,,
+Staff/Name/1,Barista,하나,,CHANGED
+Staff/Name/2,,다솜,,NEW
+Staff/Name/3,,여름,,NEW
+Staff/Name/4,,이루,,NEW
+Staff/Name/5,,두리,,NEW
+Staff/Name/6,,세찌,,NEW
+Staff/Name/7,,네찌,,NEW
+Staff/Name/8,,보리,,NEW
+Staff/Name/9,,나비,,NEW
+Staff/Name/10,,모카,,NEW
+Staff/Name/11,,구름,,NEW
+Staff/Name/12,,호두,,NEW
+Staff/Name/13,,달래,,NEW
+Staff/Name/14,,까미,,NEW
+Staff/Name/15,,유자,,NEW
+Staff/Career/1,,동네 텃밭 1년,,NEW
+Staff/Career/2,,동네 빵집 2년,,NEW
+Staff/Career/3,,텃밭 가꾸기 3년,,NEW
+Staff/Career/4,,처음이에요,,NEW
+Staff/Career/5,,과수원 2년,,NEW
+Staff/Career/6,,양 떼 돌보기 1년,,NEW
+Staff/Career/7,,치즈 가게 1년,,NEW
+Staff/Career/8,,보리밭 4년,,NEW
+Staff/Career/9,,목장 견습 6개월,,NEW
+Staff/Career/10,,카페 주방 2년,,NEW
+Staff/Career/11,,처음이에요,,NEW
+Staff/Career/12,,방앗간 3년,,NEW
+Staff/Career/13,,산나물 캐기 2년,,NEW
+Staff/Career/14,,간식 공방 1년,,NEW
+Staff/Career/15,,닭장 청소 1년,,NEW
+Staff/Comment/1,,오늘도 열심히 할게요!,,NEW
+Staff/Comment/2,,빵 냄새가 좋아서 지원했어요!,,NEW
+Staff/Comment/3,,아침 일찍 일어나는 건 자신 있어요.,,NEW
+Staff/Comment/4,,소를 정말 좋아해요. 배우면서 할게요!,,NEW
+Staff/Comment/5,,나무 타는 건 제일 잘해요.,,NEW
+Staff/Comment/6,,동물 친구들과 금방 친해져요.,,NEW
+Staff/Comment/7,,조용히 젓는 일이 좋아요.,,NEW
+Staff/Comment/8,,햇볕 냄새 나는 하루가 좋아요.,,NEW
+Staff/Comment/9,,꿀벌이랑도 말이 통해요. 아마도요.,,NEW
+Staff/Comment/10,,거품 내는 소리를 들으면 행복해요.,,NEW
+Staff/Comment/11,,느긋하지만 빠뜨리진 않아요.,,NEW
+Staff/Comment/12,,맷돌은 저한테 맡겨 주세요.,,NEW
+Staff/Comment/13,,흙 만지는 게 제일 편해요.,,NEW
+Staff/Comment/14,,간은 꼭 두 번 봐요.,,NEW
+Staff/Comment/15,,달걀은 살살 다룰게요.,,NEW
 SubFurniture/Name/40001,Test Prop (Temp),테스트 소품(임시),,
 SubFurniture/Desc/40001,,,,
+Weather/Name/1,,맑음,,NEW
+Weather/Name/2,,흐림,,NEW
+Weather/Name/3,,비,,NEW
+Weather/Name/4,,눈,,NEW
+Weather/Desc/1,,창가에 햇살이 가득 들어와요.,,NEW
+Weather/Desc/2,,구름이 낮게 깔린 조용한 날이에요.,,NEW
+Weather/Desc/3,,빗소리를 들으며 쉬기 좋은 날이에요.,,NEW
+Weather/Desc/4,,숲길에 눈이 소복이 쌓였어요.,,NEW
 Common_Confirm,OK,확인,버튼: 확인,
 Common_Cancel,Cancel,취소,버튼: 취소,
 Common_Close,Close,닫기,버튼: 닫기,
 Option_Title,Settings,설정,설정창 제목,
 Option_Language,Language,언어,설정창: 언어 항목 이름,
-Option_LanguageNotice,Changing the language restarts the game.,언어를 바꾸면 게임이 다시 시작돼요.,설정창: 언어 항목 아래 안내,
+Option_LanguageNotice,Changing the language restarts the game.,"언어를 바꾸면
+게임이 다시 시작돼요.",설정창: 언어 항목 아래 안내,CHANGED
 Option_LanguageChangeTitle,Change Language,언어 변경,언어 변경 확인 팝업 제목,
 Option_LanguageChangeMessage,"Switch to {0} and restart the game?
-Your progress will be saved.","{0}(으)로 바꾸고 게임을 다시 시작할까요?
-진행 상황은 저장돼요.",언어 변경 확인 팝업 본문. {0} = 고른 언어 이름,
+Your progress will be saved.","{0}으로(로) 바꾸고 게임을 다시 시작할까요?
+진행 상황은 저장돼요.",언어 변경 확인 팝업 본문. {0} = 고른 언어 이름,CHANGED
 Option_Restart,Restart,다시 시작,언어 변경 확인 팝업: 확인 버튼,
 Common_Back,Back,돌아가기,버튼,
 Common_CountPiece,{0},{0}개,개수 단위 {0}=수량,
@@ -992,8 +1083,7 @@ Placement_Size,Size,크기,선택 가구 항목,
 Placement_UsePlace,Where,사용 장소,선택 가구 항목,
 Placement_Owned,Owned,보유,선택 가구 항목,
 Placement_SelectEmpty,"Pick furniture from the list below
-or click a placed item","아래 목록에서 가구를 고르거나
-놓인 가구를 눌러 보세요",선택 가구 없음 안내,
+or click a placed item",옮길 가구를 눌러 주세요,선택 가구 없음 안내,CHANGED
 Placement_Retrieve,Pick Up,회수,버튼,
 Placement_StorageBox,Storage,보관함,버튼,
 Common_ComingSoon,"This service isn't ready yet.
@@ -1089,7 +1179,7 @@ DrinkType_Juice,juice,주스,음료 종류,
 DrinkType_Smoothie,smoothie,스무디,음료 종류,
 DrinkType_BubbleTea,bubble tea,버블티,음료 종류,
 Shop_Title,Shopping Street,상점가,상점가 제목,
-Shop_Bought,Bought 1 {0}.,{0} 1개를 샀어요.,알림 {0}=품목,
+Shop_Bought,Bought {1} × {0}.,{0} {1}개를 샀어요.,알림 {0}=품목 {1}=개수,
 Shop_RecipeLearned,Learned the {0} recipe! You can bake it in the oven.,{0} 레시피를 배웠어요! 오븐에서 구울 수 있어요.,알림 {0}=메뉴,
 Shop_RecipeOwned,Owned,보유 중,레시피 상점 보유,
 Shop_CarpenterGreeting,Shall we make your shop even nicer?,가게를 더 멋지게 꾸며 볼까요?,상점가 대사,
@@ -1203,7 +1293,7 @@ Custom ingredients only add traits, regardless of recipe.
 Ice for ICE drinks is added automatically.","왼쪽 레시피를 누르면 기본 재료가 채워져요.
 커스텀 재료는 레시피와 무관하게 속성만 더해요.
 ICE 음료의 얼음은 자동으로 들어가요.",제작 화면 안내,
-Delivery_Title,Dulgi Delivery,둘기딜리버리,배달 제목,
+Delivery_Title,Dulgi Delivery,둘기 딜리버리,배달 제목,CHANGED
 Delivery_OrderNo,Dulgi Delivery #{0:00},둘기딜리버리 #{0:00},주문 번호 {0}=번호,
 Delivery_Topping,└ Add {0},└ {0} 추가,주문 요청 {0}=재료,
 Delivery_Include,+ With {0},+ 포함 {0},주문 요청 {0}=태그,
@@ -1213,7 +1303,7 @@ Delivery_EmptySlot,+ Empty Slot,+ 빈 슬롯,배달 빈 칸,
 Delivery_NeedRecipe,Orders arrive once you've discovered a recipe,발견한 레시피가 있어야 주문이 들어와요,배달 안내,
 Delivery_Deliver,Deliver,배달 진행,버튼,
 Delivery_Waiting,Waiting for orders,주문 대기 중,배달 빈 주문,
-RecipeLab_Title,Recipe Lab,레시피 연구소,연구소 제목,
+RecipeLab_Title,Recipe Lab,레시피 연구,연구소 제목,CHANGED
 RecipeLab_Subtitle,A lab for developing drink recipes,음료 레시피를 개발하는 연구소,연구소 부제,
 RecipeLab_NpcName,Kkuri,꾸리,NPC 이름,
 RecipeLab_NpcTitle,"Kkuri, Lab Assistant",연구소 직원 꾸리,NPC 이름,
@@ -1221,8 +1311,8 @@ RecipeLab_NpcDefault,"“When you're ready, put the ingredients up. I'll analyze
 RecipeLab_NpcAnalyzing,"“Okay, let me check the combination step by step!”","“좋아, 이제 조합을 하나씩 검증해 볼게!”",NPC 대사,
 RecipeLab_NpcAlreadyKnown,"“That's the recipe for {0}, which we already made. Better rethink it?”",“이건 이미 개발된 {0}의 레시피야. 다시 검토가 필요하겠는걸?”,NPC 대사 {0}=음료,
 RecipeLab_Discovered,Recipes found {0}/{1},발견한 레시피 {0}/{1},연구소 {0}=발견 {1}=전체,
-RecipeLab_TicketCount,Recipe tickets: {0},레시피 개발권 {0}장,연구소 {0}=수량,
-RecipeLab_NoTicket,You have no recipe tickets.,레시피 개발권이 없어요.,알림,
+RecipeLab_TicketCount,Recipe tickets: {0},연구권 {0}장,연구소 {0}=수량,CHANGED
+RecipeLab_NoTicket,You have no recipe tickets.,연구권이 없어요,알림,CHANGED
 RecipeLab_ShortageHint,"You sense a new recipe, but you need more {0}.",새 레시피의 기운이 느껴지지만 {0}이(가) 부족해요.,알림 {0}=재료,
 RecipeLab_AlreadyTitle,{0} is already a registered recipe.,{0}은(는) 이미 등록된 레시피예요.,연구 결과 {0}=음료,
 RecipeLab_AlreadyMessage,You can check it again in the collection and the crafting list.,도감과 제작 목록에서 다시 확인할 수 있어요.,연구 결과,
@@ -1260,13 +1350,13 @@ RecipeLab_IngredientTags,Traits,재료 속성,연구소 라벨,
 RecipeLab_Reset,Reset,초기화,버튼: 투입한 재료 전부 비우기,
 RecipeLab_Replay,Replay Pour,투입 다시 보기,버튼: 투입 연출 재생,
 RecipeLab_InputCount,{0} / {1},{0} / {1},투입 횟수 {0}=현재 {1}=최대,
-RecipeLab_InputFull,You can add up to {0} ingredients.,재료는 최대 {0}번까지 넣을 수 있어요.,알림 {0}=최대 횟수,
+RecipeLab_InputFull,You can add up to {0} ingredients.,재료는 {0}번까지 넣을 수 있어요,알림 {0}=최대 횟수,CHANGED
 RecipeLab_TempLocked,Temperature can't change after adding ingredients. Please reset.,재료를 넣은 뒤에는 온도를 바꿀 수 없어요. 초기화해 주세요.,알림,
 RecipeLab_NoteTitle,Recipe Notes,Recipe Notes,연구 노트 제목,
 RecipeLab_NoteEmpty,Pick today's ingredients,오늘의 재료를 골라 보세요,연구 노트 빈 상태,
 RecipeLab_NoteQuestion,What will it taste like…,어떤 맛일까…,연구 노트 하단 문구,
-RecipeLab_StampSuccess,Success!,개발 성공!,연구 노트 도장,
-RecipeLab_StampFail,Failed,개발 실패,연구 노트 도장,
+RecipeLab_StampSuccess,Success!,발견!,연구 노트 도장,CHANGED
+RecipeLab_StampFail,Failed,다시 해 봐요,연구 노트 도장,CHANGED
 RecipeLab_BadgeNew,★ New Recipe,★ 새 레시피 발견,연구 결과 배지(최초 발견),
 RecipeLab_BadgeKnown,√ Known Recipe,√ 기록된 레시피,연구 결과 배지(재발견),
 Quality_Low,Common,하급,품질 등급,
@@ -1280,7 +1370,7 @@ Oven_ExpectedQuality,Expected quality {0},예상 품질 {0},반죽 예상 품질
 Oven_NoExtra,No extra ingredients,추가 재료 없음,반죽 추가 재료 없음,
 Oven_Quantity,{0} (max {1}),{0}개 (최대 {1}),반죽 수량 {0}=수량 {1}=최대,
 Oven_OwnedCount,Owned {0},보유 {0}개,재료 선택 보유 {0}=수량,
-Oven_Tray,Tray {0},트레이 {0},트레이 이름 {0}=번호,
+Oven_Tray,Tray {0},트레이 {0} / {1},트레이 수 {0}=지금 {1}=최대,CHANGED
 Oven_TrayEmpty,Empty,비어 있음,트레이 상태,
 Oven_TrayReady,Ready,설정 완료,트레이 상태,
 Oven_TrayBaking,Baking {0}s,굽는 중 {0}초,트레이 상태 {0}=남은 초,
@@ -1352,6 +1442,7 @@ Placement_SizeCells,{0}×{1},{0}×{1}칸,가구 크기 {0}=가로 {1}=세로,
 Placement_PlaceStore,Shop,매장,사용 장소,
 Placement_PlaceTerrace,Terrace,테라스,사용 장소,
 Placement_PlaceBoth,Shop · Terrace,매장 · 테라스,사용 장소,
+Placement_PlaceKitchen,,조리실,사용 장소,NEW
 Placement_StorageComingSoon,Storage expansion is coming soon,창고 확장은 준비 중이에요,준비 중 안내,
 Placement_Count,Placed {0}/{1},배치 {0} / {1},배치 수 {0}=놓은 수 {1}=최대,
 Placement_CountNoMax,Placed {0},배치 {0},배치 수 {0}=놓은 수,
@@ -1381,5 +1472,547 @@ Placement_FloorFull,You can place up to {0} items on this floor,이 층에는 �
 Placement_Confirm,Confirm,확정,배치 확인 버튼,
 Lobby_Unlock,Unlock,해금,층 해금 버튼,
 Option_LanguageLocked,"You can't change the language while the shop is open.
-Change it while preparing or after closing.","영업 중에는 언어를 바꿀 수 없어요.
-영업 준비 중이나 영업 종료 후에 바꿔 주세요.",설정창: 영업 중 언어 변경 불가 안내,
+Change it while preparing or after closing.","영업 중에는
+언어를 바꿀 수 없어요.",설정창: 영업 중 언어 변경 불가 안내,CHANGED
+Common_Case,,{0}건,건 단위 {0}=수량,NEW
+Common_Count,,{0}개,개수 단위 {0}=수량,NEW
+Common_CountOf,,{0} / {1},수량 {0}=지금 {1}=전체,NEW
+Common_Cup,,{0}잔,잔 단위 {0}=수량,NEW
+Common_Person,,{0}명,사람 수 {0}=수량,NEW
+Common_Sheet,,{0}장,장 단위 {0}=수량,NEW
+Common_Today,,오늘,항목 이름,NEW
+Common_Ticket,,연구권,새 음료 연구에 쓰는 표,NEW
+Common_Unlock,,열기,버튼: 잠긴 칸·시설 열기,NEW
+Common_LackGold,,{0} 모자라요,버튼이 꺼진 까닭 {0}=모자란 골드,NEW
+Common_NoStock,,창고에 없어요,알림,NEW
+Common_Farm,,밭,장소,NEW
+Common_Ranch,,목장,장소,NEW
+Common_Kitchen,,조리실,장소,NEW
+Farm_SlotName,,{0} {1}번,밭·목장 칸 이름 {0}=장소 {1}=번호,NEW
+Farm_EmptyName,,빈 {0},심지 않은 칸의 이름표 {0}=장소,NEW
+Drink_PrefixIce,,아이스,차가운 음료 이름 앞말(배달에서 뗀다),NEW
+Drink_PrefixHot,,핫,따뜻한 음료 이름 앞말(배달에서 뗀다),NEW
+Topbar_Stage,,{0}단계,카페 단계 {0}=단계,NEW
+Topbar_StatePreparing,,영업 시작,버튼: 준비 중에 눌러 문을 연다,NEW
+Topbar_StateOpen,,영업 중,영업 상태,NEW
+Topbar_StateClosing,,정리 중,영업 상태,NEW
+Topbar_StateClosed,,정산 보기,버튼: 영업이 끝난 뒤,NEW
+Topbar_StageTitle,,카페 {0}단계,카드 제목 {0}=단계,NEW
+Topbar_StageMax,,마지막 단계예요,카드 상태,NEW
+Topbar_StageNext,,{1}단계까지 {0} 남았어요,카드 상태 {0}=남은 경험치 {1}=다음 단계,NEW
+Topbar_OpenSlots,,밭·목장 칸,다음 단계에 열리는 것,NEW
+Topbar_OpenFacility,,조리실 시설,다음 단계에 열리는 것,NEW
+Topbar_OpenStaff,,함께 일할 직원,다음 단계에 열리는 것,NEW
+Topbar_Change,,{0} → {1},바뀌는 수 {0}=지금 {1}=다음,NEW
+Topbar_NextSeason,,다음 계절까지,카드 항목,NEW
+Topbar_Days,,{0}일,날 수 {0}=일,NEW
+Topbar_BusinessHours,,영업 시간,카드 항목,NEW
+Topbar_SeasonSale,,음료 판매가 +{0}%,계절 효과 {0}=퍼센트,NEW
+Topbar_SeasonIce,,ICE 음료가 잘 팔려요,계절 효과,NEW
+Topbar_SeasonHot,,HOT 음료가 잘 팔려요,계절 효과,NEW
+Topbar_SeasonEven,,"HOT, ICE가 고루 팔려요",계절 효과,NEW
+Topbar_CloseAt,,{0}에 문을 닫아요,카드 상태 {0}=시각,NEW
+Topbar_ClosingInfo,,남은 손님을 배웅하는 중,카드 상태,NEW
+Topbar_TimeLeft,,남은 시간,카드 항목,NEW
+Topbar_TodayGuest,,오늘 손님,카드 항목,NEW
+Topbar_Gold,,오늘의 골드,카드 제목,NEW
+Topbar_WageShort,,모자란 급여는 다음 날로 넘어가요,카드 상태,NEW
+Topbar_TodayWage,,쌓인 급여,카드 항목,NEW
+Topbar_UnpaidWage,,밀린 급여,카드 항목,NEW
+Side_Alert,,알림,메뉴,NEW
+Side_Storage,,창고,메뉴,NEW
+Side_Shop,,상점,메뉴,NEW
+Side_Quest,,의뢰,메뉴,NEW
+Side_Staff,,직원,메뉴,NEW
+Side_Furniture,,가구,메뉴,NEW
+Side_Book,,책장,메뉴,NEW
+Side_Tablet,,태블릿,메뉴,NEW
+Side_Floor,,층 이동,메뉴,NEW
+Side_Option,,설정,메뉴,NEW
+Side_QuestTitle,,배달 요청,패널 제목,NEW
+Side_SpineIngredient,,재료,책등,NEW
+Side_SpineDessert,,디저트,책등,NEW
+Side_SpineDrink,,음료,책등,NEW
+Side_SpineFacility,,시설,책등,NEW
+Side_SpineGuest,,단골 손님 일기,책등,NEW
+Side_BookFoot,,읽을 책을 골라 주세요.,책장 안내,NEW
+Side_PlaceHead,,특별층과 카페 뒤,층 이동 소제목,NEW
+Side_PlaceKitchen,,조리실,장소 버튼,NEW
+Side_PlaceFarm,,밭,장소 버튼,NEW
+Side_PlaceRanch,,목장,장소 버튼,NEW
+Alert_None,,지금은 할 일이 없어요,알림 없음,NEW
+Alert_StorageFull,,{0} 창고가 가득 찼어요,알림 {0}=재료·빵 이름,NEW
+Alert_IngredientShort,,{0}이(가) 없어 음료 {1}개가 품절이에요,알림 {0}=재료 {1}=품절된 음료 수,NEW
+Alert_OvenShort,,{0}이(가) 모자라 오븐이 쉬어요,알림 {0}=가공품,NEW
+Alert_KitchenShort,,{0}이(가) 모자라 {1}이(가) 쉬어요,알림 {0}=원재료 {1}=시설,NEW
+Alert_NoStaff,,{0}에 직원이 없어요,알림 {0}=일할 자리,NEW
+Alert_NewOrder,,새 배달 요청이 {0}건 있어요,알림 {0}=건수,NEW
+Alert_OvenDone,,{0} {1}개가 완성됐어요,알림 {0}=빵 {1}=개수,NEW
+Alert_Review,,{0} 리뷰 {1}.0점,알림 {0}=음료 {1}=별점,NEW
+Alert_StockIn,,재료 {0}개가 들어왔어요,알림 {0}=개수,NEW
+Alert_TodaySold,,오늘 판매,알림 패널 아래 줄,NEW
+Alert_TodaySoldValue,,음료 {0} · 빵 {1},오늘 판매 {0}=음료 {1}=빵,NEW
+Weather_Today,,오늘 {0},날씨 {0}=날씨 이름,NEW
+Weather_Tomorrow,,내일,날씨,NEW
+News_Head,,마을 소식지,소식지 제목,NEW
+Card_TodayGold,,오늘 매출,카드 항목,NEW
+Card_TodayDrink,,오늘 음료,카드 항목,NEW
+Card_TodayBread,,오늘 빵,카드 항목,NEW
+Card_Sales,,매출,카드 항목,NEW
+Card_SoldOut,,품절,카드 항목,NEW
+Card_SoldOutMore,,{0} 외 {1}개,품절 음료 {0}=첫 음료 {1}=나머지 수,NEW
+Card_LackRaw,,모자란 재료,카드 항목: 품절 까닭,NEW
+Card_CounterAllSoldOut,,모든 음료가 품절이에요,계산대 상태,NEW
+Card_CounterMaking,,음료 {0}잔 만드는 중,계산대 상태 {0}=잔 수,NEW
+Card_CounterIdle,,주문을 기다려요,계산대 상태,NEW
+Card_KioskEmpty,,진열된 빵이 없어요,키오스크 상태,NEW
+Card_KioskNoStand,,이 층에 진열대가 없어요,키오스크 상태,NEW
+Card_KioskSelling,,빵을 자동으로 파는 중,키오스크 상태,NEW
+Card_Displayed,,진열된 빵,카드 항목,NEW
+Card_StandEmpty,,진열된 빵이 없어요,진열대 상태,NEW
+Card_StandCount,,빵 {0} / {1}개,진열대 상태 {0}=놓인 수 {1}=자리,NEW
+Card_StandBread,,{0} {1}개,진열대 항목 {0}=빵 {1}=개수,NEW
+Card_OvenTitle,,오븐 {0},오븐 이름 {0}=번호,NEW
+Card_OvenEmpty,,구울 빵을 골라 주세요,오븐 상태,NEW
+Card_OvenLack,,{0}이(가) 모자라서 쉬는 중,오븐 상태 {0}=가공품,NEW
+Card_OvenBaking,,{0} 굽는 중 · {1},오븐 상태 {0}=빵 {1}=남은 시간,NEW
+Card_OvenWaitOpen,,영업을 시작하면 구워요,오븐 상태,NEW
+Card_OvenBatch,,한 번에,카드 항목,NEW
+Card_OvenTray,,{0}개 (트레이 {1}/{2}),굽는 수 {0}=개수 {1}=트레이 {2}=최대,NEW
+Card_TrayConfirm,,{0}를 써서 트레이를 한 칸 늘릴까요?,확인 {0}=비용,NEW
+Card_StorageFull,,{0} 창고가 가득 찼어요,상태 {0}=이름,NEW
+Card_Price,,판매가,카드 항목,NEW
+Card_StairInfo,,다른 층으로 갈 수 있어요,계단실 상태,NEW
+Card_CurrentFloor,,지금,카드 항목,NEW
+Card_ExitInfo,,손님이 드나드는 곳,출입구 상태,NEW
+Card_GuestCount,,지금 손님,카드 항목,NEW
+Card_MailNew,,새 배달 요청 {0}건,우편함 상태 {0}=건수,NEW
+Card_MailNone,,새 편지가 없어요,우편함 상태,NEW
+Card_MailAccepted,,진행 중,카드 항목,NEW
+Card_LabInfo,,새 음료를 찾는 곳,연구대 상태,NEW
+Card_KitchenWorking,,{0} 만드는 중 · {1},조리실 상태 {0}=가공품 {1}=남은 시간,NEW
+Card_KitchenLack,,{0}이(가) 모자라서 쉬는 중,조리실 상태 {0}=원재료,NEW
+Card_KitchenTarget,,목표를 채워 쉬는 중,조리실 상태,NEW
+Card_KitchenStock,,{0} / 목표 {1},조리실 항목 {0}=재고 {1}=목표,NEW
+Card_NoStaff,,직원이 없어서 쉬는 중,조리실 상태,NEW
+Card_ProductDetail,,{0}개 · {1} {2},만들 것 목록 {0}=재고 {1}=원재료 {2}=원재료 재고,NEW
+Card_Worker,,담당,카드 항목,NEW
+Card_Locked,,아직 잠겨 있어요,상태,NEW
+Card_Makes,,만드는 것,카드 항목,NEW
+Card_MakesMore,,{0} 외 {1}개,만드는 것 {0}=첫 가공품 {1}=나머지 수,NEW
+Card_UnlockCost,,여는 비용,카드 항목,NEW
+Card_Need,,필요한 것,카드 항목,NEW
+Card_ShopSelling,,파는 중,자판기·포장마차 상태,NEW
+Card_ShopEmpty,,재고가 없어요,자판기·포장마차 상태,NEW
+Card_ShopStock,,재고,카드 항목,NEW
+Card_ShopToday,,{0}개 · {1},오늘 판매 {0}=개수 {1}=골드,NEW
+Card_RefillDone,,재고를 가득 채웠어요,알림,NEW
+Card_RefillFull,,벌써 가득해요,버튼이 꺼진 까닭,NEW
+Card_SeatFree,,{0}자리 비어 있음,좌석 상태 {0}=빈자리,NEW
+Card_SeatFull,,자리가 다 찼어요,좌석 상태,NEW
+Card_Seat,,좌석,카드 항목,NEW
+Card_SeatReserved,,예약,카드 항목,NEW
+Card_StallWaiting,,기다리는 손님,카드 항목(포장마차),NEW
+Card_FurnitureInfo,,가게를 꾸며 주는 가구,가구 상태,NEW
+Card_SlotTitle,,{0} · {1},칸 카드 제목 {0}=칸 {1}=기르는 것,NEW
+Card_SlotGrowing,,{0} 뒤 +{1},칸 상태 {0}=남은 시간 {1}=나는 수,NEW
+Card_SlotReady,,다 자랐어요,칸 상태,NEW
+Card_SlotPaused,,창고가 가득 차서 쉬는 중,칸 상태,NEW
+Card_SlotOrder,,{0}번 칸을 먼저 열어 주세요,잠긴 까닭 {0}=먼저 열 칸,NEW
+Card_UsedFor,,쓰는 곳,카드 항목,NEW
+Card_Caring,,돌보는 중 {0},버튼 {0}=남은 시간,NEW
+Card_CareWait,,{0} 뒤 돌보기,버튼 {0}=남은 시간,NEW
+Card_BtnCare,,돌보기,버튼,NEW
+Card_BtnHarvest,,거두기 +{0},버튼 {0}=나는 수,NEW
+Card_BtnChangeSeed,,바꾸기,버튼,NEW
+Card_BtnStorage,,창고 보기,버튼,NEW
+Card_BtnStaff,,직원 배정,버튼,NEW
+Card_BtnIngredient,,재료 보기,버튼,NEW
+Card_BtnBread,,빵 보기,버튼,NEW
+Card_BtnStand,,진열대 놓기,버튼,NEW
+Card_BtnOven,,오븐 보기,버튼,NEW
+Card_BtnPickBread,,빵 고르기,버튼,NEW
+Card_BtnChangeBread,,빵 바꾸기,버튼,NEW
+Card_BtnTray,,트레이 +1,버튼,NEW
+Card_BtnGoKitchen,,조리실로 가기,버튼,NEW
+Card_BtnGoPlace,,{0}으로(로) 가기,버튼 {0}=장소,NEW
+Card_BtnOrder,,배달 요청 보기,버튼,NEW
+Card_BtnLab,,연구하기,버튼,NEW
+Card_BtnBuyTicket,,연구권 사기,버튼,NEW
+Card_BtnProduct,,만들 것,버튼,NEW
+Card_BtnTarget,,목표,버튼,NEW
+Card_BtnRefill,,재고 채우기,버튼,NEW
+Card_BtnMove,,옮기기,버튼,NEW
+Card_BtnCustom,,커스텀,버튼,NEW
+Facility_Counter,,계산대,시설,NEW
+Facility_Kiosk,,키오스크,시설,NEW
+Facility_PickupTable,,음료 픽업대,시설,NEW
+Facility_DessertTable,,진열대,시설,NEW
+Facility_Oven,,오븐,시설,NEW
+Facility_RecipeLab,,연구 작업대,시설,NEW
+Facility_Mailbox,,우편함,시설,NEW
+Facility_Stairwell,,계단실,시설,NEW
+Facility_Exit,,출입구,시설,NEW
+Facility_VendingMachine,,자판기,시설,NEW
+Facility_FoodStall,,포장마차,시설,NEW
+Facility_ProcessingMachine,,가공 시설,시설,NEW
+Facility_DiningTable,,테이블,시설,NEW
+Facility_Stool,,의자,시설,NEW
+Storage_TabRaw,,원재료,탭,NEW
+Storage_TabProcessed,,가공품,탭,NEW
+Storage_TabBread,,빵,탭,NEW
+Storage_Max,,한 칸에 최대 {0}개,안내 {0}=최대,NEW
+Storage_CountFull,,{0} / {1} 가득 참,수량 {0}=지금 {1}=최대,NEW
+Storage_Source,,들어오는 곳,항목,NEW
+Storage_SourceSlots,,{0} {1}번,들어오는 곳 {0}=장소 {1}=칸 번호들,NEW
+Storage_NoSource,,아직 없음,들어오는 곳 없음,NEW
+Storage_NoUse,,없음,쓰는 곳 없음,NEW
+Storage_UseMore,,{0} 외 {1},쓰는 메뉴 {0}=첫 메뉴 {1}=나머지 수,NEW
+Storage_SoldAt,,놓인 곳,항목(빵),NEW
+Storage_StandFloors,,{0} 진열대,놓인 곳 {0}=층,NEW
+Storage_BtnOven,,굽는 오븐 보기,버튼,NEW
+Storage_BtnRecipe,,레시피 보기,버튼,NEW
+Storage_BtnUser,,{0} 보기,버튼 {0}=장소·시설,NEW
+Storage_BtnBuy,,찍찍이에게 사기,버튼,NEW
+Storage_BtnRaise,,{0}에 들이기,버튼 {0}=목장,NEW
+Storage_BtnPlant,,{0}에 심기,버튼 {0}=밭,NEW
+Quest_Accepted,,진행 중 {0},소제목 {0}=건수,NEW
+Quest_New,,새 요청 {0},소제목 {0}=건수,NEW
+Quest_BtnMake,,만들러 가기,버튼,NEW
+Quest_BtnAccept,,수락하기,버튼,NEW
+Quest_EmptyAccepted,,수락한 배달이 없어요,빈 목록,NEW
+Quest_EmptyNew,,영업 중에 새 요청이 와요,빈 목록,NEW
+Quest_Stamp,,연구권 도장,항목,NEW
+Quest_StampValue,,{0} / {1},도장 {0}=모은 수 {1}=연구권 1장에 필요한 수,NEW
+Delivery_Temp,,온도,주문 항목,NEW
+Delivery_Extra,,추가,주문 항목,NEW
+Delivery_ExtraSmall,,{0} 조금,추가 재료 {0}=재료,NEW
+Delivery_ExtraLarge,,{0} 많이,추가 재료 {0}=재료,NEW
+Staff_NameLevel,,{0} Lv{1},직원 이름 {0}=이름 {1}=레벨,NEW
+Staff_NamePending,,{0} 이동 예정,일할 자리 {0}=자리,NEW
+Staff_PostSlots,,"{0} {1}, {2}번",일할 자리 {0}=장소 {1}{2}=칸 번호,NEW
+Staff_Rest,,쉬는 중,자리,NEW
+Staff_RestNoWage,,쉬는 중 · 급여 없음,상태,NEW
+Staff_StopLack,,{0} 모자라 쉬는 중,상태 {0}=재료,NEW
+Staff_StopEmpty,,빈칸이라 쉬는 중,상태,NEW
+Staff_StopFull,,{0} 가득 차 쉬는 중,상태 {0}=재료,NEW
+Staff_TodayWage,,"오늘 급여
+{0}",패널 아래 {0}=골드,NEW
+Staff_Question,,"{0}, 어디로 보낼까요?",소제목 {0}=직원,NEW
+Staff_Swap,,↔ {0},자리 바꾸기 {0}=그 자리의 직원,NEW
+Staff_Recommend,,추천,빈자리 표시,NEW
+Staff_Stay,,그대로,지금 있는 자리(고르면 이동 예정을 취소),NEW
+Staff_MakeRest,,쉬게 하기,자리,NEW
+Staff_BtnSend,,보내기,버튼,NEW
+Staff_BtnHire,,직원 뽑기,버튼,NEW
+Staff_PickPost,,보낼 곳을 골라 주세요,버튼이 꺼진 까닭,NEW
+Staff_LevelMax,,마지막 레벨,버튼,NEW
+Staff_BtnLevelUp,,레벨업 {0},버튼 {0}=비용,NEW
+Staff_LevelUpConfirm,,"{0}를 써서 레벨을 올릴까요?
+시급도 함께 올라요.",확인 {0}=비용 {1}=다음 레벨,NEW
+Staff_LevelUpDone,,레벨이 올랐어요!,알림,NEW
+Staff_ToastRest,,{0}은(는) 쉬어요,알림 {0}=직원,NEW
+Staff_ToastMove,,"{0}, {1}으로(로) 출발!",알림 {0}=직원 {1}=자리,NEW
+Staff_ToastPending,,"{0}, 하던 일을 마치면 {1}으로(로) 가요",알림 {0}=직원 {1}=자리,NEW
+Staff_ToastRestPending,,"{0}, 하던 일을 마치면 쉬어요",알림 {0}=직원,NEW
+Staff_ToastStay,,"{0}, 지금 자리에 그대로 있어요",알림 {0}=직원,NEW
+Staff_BubbleFull,,{0}을(를) 넣을 곳이 없어서 쉬고 있어요…,말풍선 {0}=재료,NEW
+Staff_BubbleLack,,{0}이(가) 모자라서 쉬고 있어요…,말풍선 {0}=재료,NEW
+Staff_BubbleRest,,목표만큼 만들어서 쉬고 있어요.,말풍선,NEW
+Staff_BubbleWork,,{0} 맡고 있어요!,말풍선 {0}=자리,NEW
+Staff_BtnShow,,직원 보기,말풍선 버튼,NEW
+Staff_TodayWork,,{0}시간 · {1},오늘 일한 시간과 급여 {0}=시간 {1}=금액,NEW
+Placement_OwnedHead,,가진 가구,소제목,NEW
+Placement_TabFurniture,,가구,탭,NEW
+Placement_TabWall,,벽,탭,NEW
+Placement_TabFloor,,바닥,탭,NEW
+Placement_TabPaper,,벽지,탭,NEW
+Placement_EmptyList,,가진 것이 없어요,빈 목록,NEW
+Placement_BtnDone,,배치 끝내기,버튼,NEW
+Placement_BtnReset,,초기화,버튼,NEW
+Placement_BtnConfirm,,놓기,버튼,NEW
+Placement_BtnRotate,,회전,버튼,NEW
+Placement_OwnedLabel,,보유,항목,NEW
+Placement_PlaceLabel,,사용 장소,항목,NEW
+Placement_OvenLabel,,설치 / 최대,항목(오븐),NEW
+Placement_CafeOnly,,매장이나 테라스에서 놓을 수 있어요,알림,NEW
+Placement_HasSub,,올려 둔 소품을 먼저 치워 주세요,알림,NEW
+Placement_Fixed,,옮길 수 없는 시설이에요,알림,NEW
+Placement_OvenBaking,,굽는 중에는 옮길 수 없어요,알림,NEW
+Placement_OvenFull,,오븐은 {0}대까지 놓을 수 있어요,알림 {0}=최대,NEW
+Placement_SeatUsed,,손님이 떠난 뒤 옮길 수 있어요,알림,NEW
+Placement_NeedKiosk,,빵을 팔려면 층마다 한 대는 있어야 해요,알림,NEW
+Placement_NeedFacility,,층마다 꼭 있어야 하는 시설이에요,알림,NEW
+Floor_LockLater,,나중에 열려요,잠긴 까닭,NEW
+Floor_LockStage,,카페 {0}단계에 열려요,잠긴 까닭 {0}=단계,NEW
+Floor_LockOrder,,{0}을(를) 먼저 열어 주세요,잠긴 까닭 {0}=층,NEW
+Option_Bgm,,배경음,설정 항목,NEW
+Option_Sfx,,효과음,설정 항목,NEW
+Option_Screen,,화면,설정 항목,NEW
+Option_ScreenFull,,전체 화면으로,버튼,NEW
+Option_ScreenWindow,,창 화면으로,버튼,NEW
+Option_Save,,저장,설정 항목,NEW
+Option_SaveAuto,,{0}초마다 자동,저장 안내 {0}=초,NEW
+Option_BtnSave,,지금 저장,버튼,NEW
+Option_SaveDone,,저장했어요,알림,NEW
+Tablet_AppZzik,,찍찍이,앱,NEW
+Tablet_AppTtol,,똘이,앱,NEW
+Tablet_AppHire,,냥력사무소,앱,NEW
+Tablet_AppChat,,문자,앱,NEW
+Tablet_TalkZzik,,찍찍! 농장에 필요한 건 다 있어.,한마디,NEW
+Tablet_TalkTtol,,뚝딱! 가게를 어떻게 바꿔 볼까?,한마디,NEW
+Tablet_TalkChat,,똘이 · 밭과 목장 관리,한마디,NEW
+Tablet_TalkHire,,새 이력서가 {0}장 왔다냥.,한마디 {0}=장 수,NEW
+Tablet_TalkHireEmpty,,오늘은 이력서가 없다냥.,한마디,NEW
+Shop_NameZzik,,찍찍이,파는 이,NEW
+Shop_TabIngredient,,재료,탭,NEW
+Shop_TabRecipe,,빵 레시피,탭,NEW
+Shop_TabTicket,,연구권,탭,NEW
+Shop_TabFarm,,밭 시설,탭,NEW
+Shop_TabFurniture,,가구,탭,NEW
+Shop_TabFacility,,시설 업그레이드,탭,NEW
+Shop_TabFloor,,층 해금,탭,NEW
+Shop_CategoryAll,,전체,가구 분류,NEW
+Shop_CategoryDisplay,,진열대,가구 분류,NEW
+Shop_CategoryTable,,테이블·의자,가구 분류,NEW
+Shop_CategoryLight,,조명,가구 분류,NEW
+Shop_CategoryDeco,,장식,가구 분류,NEW
+Shop_CategoryFloorWall,,바닥·벽지,가구 분류,NEW
+Shop_Price,,가격,항목,NEW
+Shop_Now,,지금,항목,NEW
+Shop_NeedStage,,필요한 단계,항목,NEW
+Shop_BtnBuy,,사기,버튼,NEW
+Shop_BtnBuyCount,,{0}개 사기,버튼 {0}=개수,NEW
+Shop_BtnBuyTicket,,1장 사기,버튼,NEW
+Shop_BtnBuyPlace,,사서 놓기,버튼,NEW
+Shop_BtnApply,,바꾸기,버튼(가진 바닥·벽지),NEW
+Shop_BtnExtend,,늘리기,버튼,NEW
+Shop_BtnUnlock,,해금하기,버튼,NEW
+Shop_Complete,,완료,버튼(더 열 것이 없음),NEW
+Shop_Known,,배움,버튼(이미 배운 빵),NEW
+Shop_Owned,,가짐,버튼(이미 산 씨앗),NEW
+Shop_SayIngredient,,급할 때 한 묶음씩 사 가!,찍찍이 한마디,NEW
+Shop_SayOnlyHere,,이건 나한테서만 살 수 있어.,찍찍이 한마디,NEW
+Shop_SayKnown,,벌써 배운 빵이야.,찍찍이 한마디,NEW
+Shop_SayRecipe,,사면 오븐에서 바로 고를 수 있어.,찍찍이 한마디,NEW
+Shop_RecipeNeed,,재료,항목,NEW
+Shop_ConfirmRecipe,,"{1}를 써서
+{0} 레시피를 배울까요?",확인 {0}=빵 {1}=값,NEW
+Shop_RecipeDone,,{0} 레시피를 배웠어요!,알림 {0}=빵,NEW
+Shop_SayTicket,,새 음료를 연구할 때 한 장씩 써.,찍찍이 한마디,NEW
+Shop_HaveTicket,,가진 연구권,항목,NEW
+Shop_SlotName,,{0} {1}번 칸,상품 {0}=장소 {1}=번호,NEW
+Shop_SlotNameAll,,{0} 칸,상품 {0}=장소,NEW
+Shop_SlotCount,,{0} / {1}칸,지금 {0}=열린 칸 {1}=전체,NEW
+Shop_SlotDone,,모든 칸을 열었어요,버튼이 꺼진 까닭,NEW
+Shop_SlotOpened,,{0} {1}번 칸이 열렸어요!,알림 {0}=장소 {1}=번호,NEW
+Shop_SayFarmSlot,,심을 자리가 한 칸 늘어나.,찍찍이 한마디,NEW
+Shop_SayRanchSlot,,동물 자리가 한 칸 늘어나.,찍찍이 한마디,NEW
+Shop_SeedName,,{0} 씨앗,상품 {0}=작물,NEW
+Shop_AnimalName,,{0} 맞이하기,상품 {0}=동물,NEW
+Shop_SeedPlace,,기르는 곳,항목,NEW
+Shop_SaySeed,,한 번 사면 계속 심을 수 있어.,찍찍이 한마디,NEW
+Shop_SayAnimal,,한 번 데려오면 계속 키울 수 있어.,찍찍이 한마디,NEW
+Shop_SaySeedOwned,,벌써 네 거야. 언제든 골라 봐.,찍찍이 한마디,NEW
+Shop_SeedDone,,이제 {0}을(를) 고를 수 있어요!,알림 {0}=작물·동물,NEW
+Shop_ConfirmGold,,{0}를 쓸까요?,확인 {0}=값,NEW
+Shop_SayFurniture,,손님들이 좋아할 거야.,똘이 한마디,NEW
+Shop_SayFloorWall,,지금 보고 있는 층에 깔아 줄게.,똘이 한마디,NEW
+Shop_ConfirmFloorWall,,"{0}를 써서
+지금 보는 층을 바꿀까요?",확인 {0}=값,NEW
+Shop_FloorWallDone,,새로 바꿨어요!,알림,NEW
+Shop_OvenName,,오븐 {0}번째 자리,상품 {0}=번호,NEW
+Shop_OvenCount,,{0} / {1}대,지금 {0}=놓은 수 {1}=최대,NEW
+Shop_OvenAll,,오븐 자리를 모두 열었어요,버튼이 꺼진 까닭,NEW
+Shop_OvenDone,,오븐이 한 대 왔어요. 가구에서 놓아 주세요!,알림,NEW
+Shop_SayOven,,오븐을 한 대 더 놓게 해 줄게.,똘이 한마디,NEW
+Shop_SayTerrace,,하늘이 더 잘 보이는 층이야.,똘이 한마디,NEW
+Shop_SayBasement,,땅을 파서 매장을 넓혀 줄게.,똘이 한마디,NEW
+Shop_FloorOpened,,열린 층이에요,버튼이 꺼진 까닭,NEW
+Shop_FloorDone,,{0}이(가) 열렸어요!,알림 {0}=층,NEW
+Hire_PaperHead,,이력서,제목,NEW
+Hire_Name,,이름,항목,NEW
+Hire_Wish,,희망,항목,NEW
+Hire_WishShort,,{0} 희망,목록 {0}=일,NEW
+Hire_JobFarm,,밭,희망하는 일,NEW
+Hire_JobRanch,,목장,희망하는 일,NEW
+Hire_JobKitchen,,조리실,희망하는 일,NEW
+Hire_Level,,레벨,항목,NEW
+Hire_Wage,,시급,항목,NEW
+Hire_Career,,경력,항목,NEW
+Hire_StaffCount,,직원 {0} / {1}명,직원 수 {0}=지금 {1}=최대,NEW
+Hire_Full,,자리가 다 찼어요,버튼이 꺼진 까닭,NEW
+Hire_BtnHire,,채용 {0},버튼 {0}=비용,NEW
+Hire_BtnReject,,돌려보내기,버튼,NEW
+Hire_Confirm,,{0}를 써서 {1}을(를) 채용할까요?,확인 {0}=비용 {1}=이름,NEW
+Hire_Done,,{0}이(가) 함께 일하게 됐어요!,알림 {0}=이름,NEW
+Hire_NextInfo,,새 이력서는 내일 아침에 와요.,빈 목록,NEW
+Chat_Greeting,,안녕! 오늘은 밭을 먼저 둘러봤어.,똘이,NEW
+Chat_BtnSend,,보내기,버튼,NEW
+Chat_RequestPlant,,{0}에 {1}을(를) 심어 줘,내 말 {0}=칸 {1}=작물,NEW
+Chat_RequestRaise,,{0}에 {1}을(를) 키워 줘,내 말 {0}=칸 {1}=동물,NEW
+Chat_AskState,,{0}은(는) 잘 자라고 있어?,내 말 {0}=칸,NEW
+Chat_ReplyOk,,알겠어! {0}은(는) 나한테 맡겨.,똘이 {0}=작물·동물,NEW
+Chat_ReplyFull,,창고가 가득 차서 잠깐 쉬고 있어.,똘이,NEW
+Chat_ReplyReady,,{0}은(는) 다 됐어! 거두러 와 줘.,똘이 {0}=작물·동물,NEW
+Chat_ReplyGrowing,,"응, {0}이(가) 잘 자라고 있어!",똘이 {0}=작물·동물,NEW
+Chat_NoticeEmpty,,{0} {1}번이 비어 있네. 뭘로 채울까?,똘이 {0}=장소 {1}=번호들,NEW
+Chat_NoticeFull,,{0} {1}번은 창고가 가득 차서 쉬고 있어.,똘이 {0}=장소 {1}=번호들,NEW
+Chat_ReplaceConfirm,,"자라던 1번 분량이 사라져요.
+바꿀까요?",확인,NEW
+Chat_SlotName,,{0}번 {1},칸 이름 {0}=번호 {1}=작물·동물,NEW
+Chat_SlotNone,,빈칸,칸 이름,NEW
+Chat_SlotEmpty,,비었어요,칸 상태,NEW
+Chat_SlotReady,,수확 대기,칸 상태,NEW
+Chat_SlotPaused,,창고 가득,칸 상태,NEW
+Chat_SlotGrowing,,자라는 중,칸 상태,NEW
+Guest_Enter,,오늘은 뭘 마실까?,말풍선,NEW
+Guest_LookBread,,{0} 있어요?,말풍선 {0}=빵,NEW
+Guest_PayBread,,{0} 계산할게요.,말풍선 {0}=빵,NEW
+Guest_OrderDrink,,{0} 한 잔 주세요.,말풍선 {0}=음료,NEW
+Guest_WaitDrink,,픽업 기다려요!,말풍선,NEW
+Guest_Terrace,,조용해서 좋네요.,말풍선,NEW
+Guest_GoStall,,포장마차에 갈래요.,말풍선,NEW
+Guest_GoVending,,자판기에서 하나 살래요.,말풍선,NEW
+Guest_Leave,,잘 마셨어요!,말풍선,NEW
+Guest_SoldOut,,다 팔렸네요. 다음에 또 올게요!,말풍선,NEW
+Guest_LeaveEmpty,,다음에 또 올게요!,말풍선(음료를 못 받고 나감),NEW
+Guest_Name,,손님,이름표,NEW
+Guest_NameBread,,빵을 사는 손님,이름표,NEW
+Guest_NameOrder,,주문하는 손님,이름표,NEW
+Guest_NameWait,,음료를 기다리는 손님,이름표,NEW
+Oven_Current,,고른 빵: {0},오븐 상태 {0}=빵,NEW
+Oven_Unknown,,아직 몰라요,모르는 빵,NEW
+Oven_UnknownInfo,,"아직 배우지 않은 빵이에요.
+찍찍이가 레시피를 팔아요.",모르는 빵 설명,NEW
+Oven_Need,,트레이 1칸에,항목,NEW
+Oven_Bake,,한 번에,항목,NEW
+Oven_BakeValue,,{0}개 · {1},한 번에 굽는 수 {0}=개수 {1}=시간,NEW
+Oven_BtnBake,,이 빵 굽기,버튼,NEW
+Oven_AlreadySet,,이미 고른 빵이에요,버튼이 꺼진 까닭,NEW
+Oven_BtnRecipe,,레시피 보러 가기,버튼,NEW
+Oven_ToastNext,,다음 굽기부터 {0}을(를) 구워요,알림 {0}=빵,NEW
+Oven_ToastSet,,이제 {0}을(를) 구워요,알림 {0}=빵,NEW
+Skin_Title,,{0} 커스텀,제목 {0}=시설,NEW
+Skin_Using,,쓰는 중,상태,NEW
+Skin_Owned,,가짐,상태,NEW
+Skin_OwnedInfo,,가지고 있어요,안내,NEW
+Skin_BtnApply,,바꾸기,버튼,NEW
+Skin_BtnBuy,,구입하기,버튼,NEW
+Book_TitleIngredient,,재료,책 제목,NEW
+Book_TitleDessert,,디저트,책 제목,NEW
+Book_TitleDrink,,음료,책 제목,NEW
+Book_TitleFacility,,시설,책 제목,NEW
+Book_TitleGuest,,단골 손님 일기,책 제목,NEW
+Book_TabRaw,,일반재료,탭,NEW
+Book_TabProcessed,,가공재료,탭,NEW
+Book_Empty,,아직 적힌 이야기가 없어요.,빈 책,NEW
+Book_Unknown,,아직 찾지 못했어요.,모르는 것,NEW
+Book_UnknownBread,,찍찍이가 레시피를 팔아요.,모르는 빵,NEW
+Book_UnknownHint,,"아직 찾지 못했어요.
+힌트: {0}",모르는 음료 {0}=알아낸 재료,NEW
+Book_Source,,나는 곳,항목,NEW
+Book_Use,,쓰는 메뉴,항목,NEW
+Book_Material,,재료,항목,NEW
+Book_Price,,판매가,항목,NEW
+Book_Sold,,판 수,항목,NEW
+Book_Placed,,놓은 수,항목,NEW
+Book_PlacedCount,,{0}대,놓은 수 {0}=수량,NEW
+Book_FacilityCounter,,음료 주문을 받고 음료를 만들어요.,시설 설명,NEW
+Book_FacilityKiosk,,진열대의 빵을 계산해요.,시설 설명,NEW
+Book_FacilityPickupTable,,다 만든 음료를 올려 두는 곳이에요.,시설 설명,NEW
+Book_FacilityDessertTable,,구운 빵을 손님에게 보여 줘요.,시설 설명,NEW
+Book_FacilityOven,,가공품으로 빵을 구워요.,시설 설명,NEW
+Book_FacilityRecipeLab,,재료를 섞어 새 음료를 찾아요.,시설 설명,NEW
+Book_FacilityMailbox,,배달 요청이 들어와요.,시설 설명,NEW
+Book_FacilityStairwell,,다른 층으로 갈 수 있어요.,시설 설명,NEW
+Book_FacilityExit,,손님이 드나드는 문이에요.,시설 설명,NEW
+Book_FacilityVendingMachine,,테라스 손님에게 시원한 음료를 팔아요.,시설 설명,NEW
+Book_FacilityFoodStall,,테라스 손님에게 따뜻한 간식을 팔아요.,시설 설명,NEW
+Delivery_HeadIngredient,,재료,소제목,NEW
+Delivery_HeadStrength,,세기,소제목,NEW
+Delivery_HeadPickup,,픽업대,소제목,NEW
+Delivery_TabBase,,기본,탭,NEW
+Delivery_TabExtra,,추가,탭,NEW
+Delivery_Small,,조금,추가 재료 양,NEW
+Delivery_Large,,많이,추가 재료 양,NEW
+Delivery_Blend,,블렌더,세기 항목,NEW
+Delivery_Tamp,,탬핑,세기 항목,NEW
+Delivery_Low,,약,세기,NEW
+Delivery_Mid,,중,세기,NEW
+Delivery_High,,강,세기,NEW
+Delivery_HintBlend1,,가볍고,주문 힌트(블렌더 약),NEW
+Delivery_HintBlend2,,부드럽고,주문 힌트(블렌더 중),NEW
+Delivery_HintBlend3,,풍성하고,주문 힌트(블렌더 강),NEW
+Delivery_HintTamp1,,연하게,주문 힌트(탬핑 약),NEW
+Delivery_HintTamp2,,고소하게,주문 힌트(탬핑 중),NEW
+Delivery_HintTamp3,,진하게,주문 힌트(탬핑 강),NEW
+Delivery_EmptyOrder,,진행 중인 배달이 없어요,빈 목록,NEW
+Delivery_SendHere,,여기로 보내기,주문서,NEW
+Delivery_PickDrinkInfo,,음료를 고르면 재료가 채워져요,알림,NEW
+Delivery_SlotEnd,,이 음료는 여기까지예요. 더 넣을 것은 추가에 있어요,알림,NEW
+Delivery_SlotStock,,{0} · 창고에 {1}개,알림 {0}=재료 {1}=수량,NEW
+Delivery_PickDrink,,음료를 먼저 골라 주세요,알림,NEW
+Delivery_CupFull,,픽업대를 먼저 비워 주세요,알림,NEW
+Delivery_Lack,,{0}이(가) 모자라요,알림 {0}=재료,NEW
+Delivery_PickOrder,,보낼 주문서를 눌러 주세요,안내,NEW
+Delivery_NoCup,,비어 있어요,픽업대,NEW
+Delivery_BtnSend,,보내기,버튼,NEW
+Delivery_BtnDiscard,,버리기,버튼,NEW
+Delivery_NothingToSend,,보낼 음료가 없어요,알림,NEW
+Delivery_NoOrder,,주문서를 골라 주세요,알림,NEW
+Delivery_Sent,,구구! 다녀올게요!,둘기,NEW
+Delivery_ReviewHead,,리뷰가 도착했어요!,리뷰 제목,NEW
+Delivery_ReviewPerfect,,딱 원하던 맛이에요!,리뷰 3점,NEW
+Delivery_ReviewTemp,,온도가 조금 달라요.,리뷰 2점,NEW
+Delivery_ReviewExtra,,추가 재료가 달라요.,리뷰 2점,NEW
+Delivery_ReviewBlend,,부드러운 정도가 달라요.,리뷰 1점,NEW
+Delivery_ReviewTamp,,진한 정도가 달라요.,리뷰 1점,NEW
+Delivery_ReviewBoth,,맛이 조금 달라요.,리뷰 1점,NEW
+Delivery_ReviewWrongDrink,,주문한 음료가 아니에요…,리뷰 1점,NEW
+RecipeLab_BtnClear,,비우기,버튼,NEW
+RecipeLab_BtnMake,,만들기,버튼,NEW
+RecipeLab_Short_100004,Hazelnut,헤이즐넛,연구 화면 좁은 칸 이름(헤이즐넛시럽),
+RecipeLab_Short_100005,Vanilla,바닐라,연구 화면 좁은 칸 이름(바닐라시럽),
+RecipeLab_Short_100006,Caramel,카라멜,연구 화면 좁은 칸 이름(카라멜시럽),
+RecipeLab_Short_100007,Chocolate,초콜릿,연구 화면 좁은 칸 이름(초콜릿시럽),
+RecipeLab_Short_100019,Yogurt,요거트,연구 화면 좁은 칸 이름(플레인요거트),
+RecipeLab_Short_100021,Br. Sugar,흑당,연구 화면 좁은 칸 이름(흑당시럽),
+RecipeLab_BtnBook,,책에서 보기,버튼,NEW
+RecipeLab_BtnContinue,,계속 연구하기,버튼,NEW
+RecipeLab_Cost,,연구권 1장과 재료 {0}개를 써요,안내 {0}=재료 수,NEW
+RecipeLab_AlreadyKnown,,벌써 아는 음료예요,버튼이 꺼진 까닭,NEW
+RecipeLab_LackStock,,재료가 모자라요,버튼이 꺼진 까닭,NEW
+RecipeLab_NoteKnown,,{0}! 벌써 아는 맛이에요.,노트 {0}=음료,NEW
+RecipeLab_NoteTried,,전에 해 봤어요,노트,NEW
+RecipeLab_FoundTitle,,{0}! 새 음료를 찾았어요,결과 {0}=음료,NEW
+RecipeLab_FoundBody,,"판매가 {0}
+지금부터 자동으로 팔아요",결과 {0}=값,NEW
+RecipeLab_MissTitle,,김이 빠졌어요…,결과,NEW
+RecipeLab_Returned,,돌려받은 재료: {0},결과 {0}=재료들,NEW
+RecipeLab_Hint,,힌트: {0}은(는) 맞아요!,결과 {0}=재료,NEW
+RecipeLab_HintTemp,,재료는 다 맞아요! 온도를 바꿔 볼까요?,결과,NEW
+RecipeLab_HintAmount,,재료는 다 맞아요! 양을 바꿔 볼까요?,결과,NEW
+RecipeLab_HintNone,,힌트: 다른 재료를 넣어 볼까요?,결과,NEW
+Settle_Head,,숲속 카페 영수증,제목,NEW
+Settle_Date,,{0} 영업 끝!,날짜 {0}=계절과 날짜,NEW
+Settle_Drink,,음료 {0}잔,판매 {0}=수량,NEW
+Settle_Bread,,빵 {0}개,판매 {0}=수량,NEW
+Settle_Terrace,,테라스,판매,NEW
+Settle_Delivery,,배달 {0}건,판매 {0}=건수,NEW
+Settle_NoSale,,오늘 매출,판매가 없을 때,NEW
+Settle_Wage,,"급여 {0}명, {1}시간",급여 {0}=사람 {1}=시간,NEW
+Settle_Person,,{0} · {1}시간,급여 자세히 {0}=직원 {1}=시간,NEW
+Settle_CarriedIn,,그중 어제 밀린 급여,항목,NEW
+Settle_CarriedOut,,다음 날로 넘어간 급여,항목,NEW
+Settle_Net,,오늘 남은 돈,항목,NEW
+Settle_TipStorageFull,,"{0}이(가) 가득 차서 쉬었어요.
+창고를 볼까요?",도움말 {0}=재료,NEW
+Settle_TipIngredientShort,,"{0}이(가) 모자랐어요.
+어디서 나는지 볼까요?",도움말 {0}=재료,NEW
+Settle_TipProcessShort,,"{0}이(가) 모자라 쉬었어요.
+조리실을 볼까요?",도움말 {0}=재료,NEW
+Settle_TipNoStaff,,"{0}에 직원이 없었어요.
+한 명 보내 볼까요?",도움말 {0}=자리,NEW
+Settle_BtnLook,,가게 둘러보기,버튼,NEW
+Settle_BtnNextDay,,다음 날 준비,버튼,NEW

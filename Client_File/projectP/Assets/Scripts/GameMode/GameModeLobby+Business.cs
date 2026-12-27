@@ -1,107 +1,44 @@
-using System;
 using UniRx;
-using UnityEngine;
 
-// 하루 영업 흐름(BusinessModel.State)에 맞춰 손님 스폰·자동 마감·정산·시계를 진행한다.
-// 영업 준비 → 시계를 개점 시각에 멈춤 / 영업 중 → 시계 재개 + 스폰
-// / 마감 중 → 스폰 중단 + 남은 손님 퇴장 대기 / 영업 종료 → 시계 멈춤 + 저장 + 정산 팝업. 가구 배치는 어느 상태에서나 할 수 있다.
-// 정산 [확인] → 다음 날 영업 준비, 탑바 [영업 시작] → 영업 중. 영업 중 탑바 [조기 마감] → 마감 중.
+// 하루 흐름(BusinessModel.State)을 화면과 잇는다. 정리 중에 매장이 비면 하루를 마치고 정산 영수증을 연다.
+// 시계와 손님 방문은 BusinessModel이, 손님 만들기는 SpawnManager가 맡는다.
 public partial class GameModeLobby
 {
-    private readonly CompositeDisposable mBusinessDisposables = new CompositeDisposable();
-    private readonly SerialDisposable mClosingDisposable = new SerialDisposable();
-
     private void BindBusiness()
     {
-        mBusinessDisposables.Clear();
-
         var business = GameInstance.Model.Business;
+
+        // 나가는 손님이 같은 프레임에 자리와 줄을 정리할 수 있게 한 프레임 뒤에 마친다.
+        business.State.CombineLatest(GameInstance.Spawn.ActiveCount, (state, guests) => state == eBusinessState.Closing && guests == 0)
+            .DistinctUntilChanged()
+            .Where(isDone => isDone)
+            .DelayFrame(1)
+            .Subscribe(_ => business.CompleteClose())
+            .AddTo(this);
 
         business.State
-            .Subscribe(OnBusinessStateChanged)
-            .AddTo(mBusinessDisposables);
-
-        // 게임 시계가 마감 시각을 넘는 순간 영업 중이면 자동 마감. 마감 24시는 자정에 0으로 돌아가는 순간이다
-        // (영업 준비 진입 시 SetHour처럼 시계를 되돌리는 경우와 구분하려고 자정 부근만 본다).
-        int closeHour = BusinessModel.CloseHour;
-        GameInstance.Time.CurrentHour
-            .Pairwise()
-            .Where(p => closeHour >= 24
-                ? p.Previous >= 23f && p.Current < 1f
-                : p.Previous < closeHour && p.Current >= closeHour)
-            .Subscribe(_ => business.RequestClose())
-            .AddTo(mBusinessDisposables);
-
-        mBusinessDisposables.AddTo(this);
-        mClosingDisposable.AddTo(this);
+            .Where(state => state == eBusinessState.Closed)
+            .Subscribe(_ => LobbyNavigator.OpenSettlement())
+            .AddTo(this);
     }
 
-    private void OnBusinessStateChanged(eBusinessState state)
-    {
-        switch (state)
-        {
-            case eBusinessState.Preparing:
-                mClosingDisposable.Disposable = null;
-                GameInstance.Time.SetHour(BusinessModel.OpenHour);
-                GameInstance.Time.Pause();
-                break;
-
-            case eBusinessState.Open:
-                mClosingDisposable.Disposable = null;
-                GameInstance.Time.Resume();
-                GameInstance.Spawn.StartAutoSpawn();
-                break;
-
-            case eBusinessState.Closing:
-                GameInstance.Spawn.StopAutoSpawn();
-                WaitGuestsLeave();
-                break;
-
-            case eBusinessState.Closed:
-                mClosingDisposable.Disposable = null;
-                GameInstance.Time.Pause();
-                GameInstance.Save.Save();
-                GameInstance.UI.Open<UIPopupSettlement, UIPopupSettlement.Param>(eUIType.PopupSettlement, new UIPopupSettlement.Param());
-                break;
-        }
-    }
-
-    private void WaitGuestsLeave()
-    {
-        var allLeft = GameInstance.Spawn.ActiveCount
-            .Where(count => count <= 0)
-            .Take(1)
-            .AsUnitObservable();
-
-        // 손님이 길에 끼여 퇴장하지 못해도 마감이 끝나도록 하는 안전장치(GameTime.csv ClosingTimeoutSeconds).
-        var timeout = Observable.Timer(TimeSpan.FromSeconds(BusinessModel.ClosingTimeoutSeconds))
-            .Do(_ =>
-            {
-                Logger.Warning("[GameModeLobby] 마감 대기 시간 초과 — 남은 손님을 정리합니다.");
-                GameInstance.Spawn.DespawnAll();
-            })
-            .AsUnitObservable();
-
-        mClosingDisposable.Disposable = allLeft.Amb(timeout)
-            .Take(1)
-            .Subscribe(_ => GameInstance.Model.Business.CompleteClose());
-    }
-
-    // 정산 팝업 [확인]에서 호출 — 다음 날 영업 준비로 넘어가 저장한다(재실행해도 같은 날 준비부터).
-    public static void ConfirmSettlement()
-    {
-        if (GameInstance.Model.Business.StartNextDay())
-            GameInstance.Save.Save();
-    }
-
-    // 탑바 [영업 시작]에서 호출. 정산 팝업을 [확인] 없이 닫은 영업 종료 상태라면 다음 날 준비를 거쳐 바로 연다.
-    public static void StartBusiness()
+    // 상단 바의 상태 버튼: 준비 중이면 영업을 시작하고, 마감했으면 닫아 둔 정산을 다시 연다. 영업 중과 정리 중에는 하는 일이 없다.
+    public static void OnClickBusinessState()
     {
         var business = GameInstance.Model.Business;
-        if (business.State.Value == eBusinessState.Closed)
-            ConfirmSettlement();
+        if (business.State.Value == eBusinessState.Preparing)
+            business.OpenBusiness();
+        else if (business.State.Value == eBusinessState.Closed)
+            LobbyNavigator.OpenSettlement();
+    }
 
-        if (business.OpenBusiness())
-            GameInstance.UI.Close(eUIType.PopupSettlement);
+    // 정산의 [다음 날 준비]. 저장하고 08:00 영업 준비로 간다.
+    public static void PrepareNextDay()
+    {
+        if (!GameInstance.Model.Business.StartNextDay())
+            return;
+        GameInstance.Sound.PlayUI(eUISound.Done);
+        GameInstance.UI.Close(eUIType.PopupSettlement);
+        GameInstance.Save.Save();
     }
 }

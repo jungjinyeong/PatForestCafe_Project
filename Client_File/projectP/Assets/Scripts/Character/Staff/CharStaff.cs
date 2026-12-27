@@ -1,78 +1,125 @@
-// 주문받는 NPC(바리스타/점원) — 카운터에 고정 배치되는 정적 캐릭터.
-// CharNpc와 달리 이동/AI 로직이 없다. 손님이 걸어와 상호작용하는 지점은
-// 이 오브젝트의 자식으로 붙는 Trigger_Order Waypoint가 맡고, 실제 상호작용 처리는
-// 기존 CharNpc/Waypoint 로직이 그대로 담당한다(웨이포인트 소유자가 가구에서 이 NPC로
-// 바뀌어도 CharNpc는 웨이포인트 타입만 보고 동작하므로 별도 코드 변경이 필요 없다).
-// 애니메이션은 이 오브젝트가 원래 갖고 있는 Unity Animator 컨트롤러가 자체 기본 상태로
-// 재생하므로 별도 재생 로직이 필요 없다(Animator2D 래퍼 미사용).
-//
-// 2026-08: 음료 픽업 속도(CTable.StaffRow.WorkSpeed) + 픽업 진행 게이지바 추가.
-// 게이지(WorldGaugeBar)와 FIFO 대기(TimedServiceQueue)는 키오스크(Intaraction_Kiosk)와 같은 공통 클래스를 쓴다.
-using System;
+using UniRx;
 using UnityEngine;
 
-public class CharStaff : CharBase, IPaymentFacility
+// 밭·목장·조리실에서 일하는 직원의 모습. 맡은 자리 옆에 서 있고, 누르면 하는 일을 말풍선으로 말한다.
+// 맡은 칸이 모두 창고가 가득 차 쉬면 졸음 표시를 띄운다.
+public class CharStaff : CharBase, IWorldTarget
 {
-    private const float BaseDrinkPickupSeconds = 2f;
+    private const float REFRESH_INTERVAL = 0.5f;
 
-    [Header("ID")]
-    [SerializeField] private int mTid = 1;
+    [SerializeField] private Vector3 mBadgeOffset = new Vector3(0f, 1.1f, 0f);
+    [SerializeField] private float mWalkSpeed = 1.2f;
 
-    [Header("Line")]
-    [Tooltip("카운터 앞 대기 줄의 칸 간격·방향(결제 웨이포인트 기준).")]
-    [SerializeField] private Vector3 mLineSlotStep = new Vector3(0f, -0.6f, 0f);
+    private StaffData mStaff;
+    private WorldBadge mBadge;
+    private float mRefreshLeft;
+    private string mAnimName;
 
-    [Header("Pickup Gauge")]
-    [SerializeField] private Vector3 mGaugeOffset = new Vector3(0f, 1.2f, 0f);
-    [SerializeField] private Vector2 mGaugeSize = new Vector2(0.8f, 0.12f);
-    [SerializeField] private Color mGaugeBackgroundColor = new Color(0f, 0f, 0f, 0.6f);
-    [SerializeField] private Color mGaugeFillColor = new Color(0.3f, 0.85f, 0.4f, 1f);
+    public Transform TargetTransform => this != null ? transform : null;
+    public Bounds TargetBounds => mSpriteRenderer != null ? mSpriteRenderer.bounds : new Bounds(transform.position, Vector3.one);
 
-    private CTable.StaffRow mStaffRow;
-    private TimedServiceQueue mPickupQueue;
-    private ServiceLineSet mLines;
-
-    public float WorkSpeed => mStaffRow != null && mStaffRow.WorkSpeed > 0f ? mStaffRow.WorkSpeed : 1f;
-
-    private void OnDestroy()
+    private void Update()
     {
-        mPickupQueue?.Dispose();
+        mRefreshLeft -= Time.unscaledDeltaTime;
+        if (mStaff == null || mRefreshLeft > 0f)
+            return;
+        mRefreshLeft = REFRESH_INTERVAL;
+
+        if (IsResting())
+        {
+            mBadge ??= WorldBadge.Create(transform, mBadgeOffset);
+            mBadge?.Show(GameIcons.Get("world_sleep"));
+        }
+        else
+        {
+            mBadge?.Hide();
+        }
     }
 
-    public void Init()
+    public void SetStaff(StaffData staff)
     {
-        mStaffRow = GameInstance.Table.Get<CTable.StaffRow>(mTid);
-        if (mStaffRow == null)
-            Logger.Warning($"[CharStaff] StaffRow를 찾을 수 없습니다. Tid={mTid}");
-
-        EnsureQueue();
+        mStaff = staff;
+        mRefreshLeft = 0f;
     }
 
-    // 음료 픽업을 요청한다. 이미 픽업 중이면(동시 도착) 대기열에서 차례를 기다린다(FIFO).
-    // isValid: 기다리는 사이 손님이 떠났는지 확인(떠났으면 건너뜀). CharNpc가 Trigger_Order 도착 시 호출한다.
-    public void BeginPickup(Action onComplete, Func<bool> isValid = null)
+    // 그 자리로 걸어간다. 도착해 있으면 서 있는다. 걷기는 연출일 뿐 수확은 기다리지 않는다.
+    public void WalkTo(Vector3 position)
     {
-        EnsureQueue();
-        mPickupQueue.Enqueue(onComplete, isValid);
+        var next = Vector3.MoveTowards(transform.position, position, mWalkSpeed * Time.deltaTime);
+        bool isWalking = next != transform.position;
+        if (isWalking && mSpriteRenderer != null && Mathf.Abs(next.x - transform.position.x) > 0.0001f)
+            mSpriteRenderer.flipX = next.x < transform.position.x;
+        transform.position = next;
+        Play(isWalking ? CharAnimName.WALK : CharAnimName.IDLE);
     }
 
-    public ServiceLine GetLine(Waypoint front)
+    public string TargetName => mStaff != null ? mStaff.Name : string.Empty;
+    public SpriteRenderer TargetRenderer => mSpriteRenderer;
+    public bool HasClaim => false;
+    public void SetPressed(bool isPressed) { }
+    public bool HandleTap() => false;
+    public bool BuildCard(WorldCardContent card) => false;
+
+    public string GetBubbleText()
     {
-        if (mLines == null)
-            mLines = new ServiceLineSet(mLineSlotStep);
-        return mLines.Get(front);
+        if (mStaff == null)
+            return null;
+
+        var storage = GameInstance.Model.Storage;
+        var post = mStaff.Post.Value;
+        if (IsResting())
+        {
+            var paused = GetPausedSlot();
+            return paused != null ? Localize.Format("Staff_BubbleFull", storage.GetName(paused.ItemTid.Value)) : Localize.Get("Staff_BubbleRest");
+        }
+
+        var facility = StaffModel.IsKitchen(post) ? GameInstance.Model.Kitchen.GetByPost(post) : null;
+        if (facility != null && facility.State.Value == eKitchenState.LackRaw)
+            return Localize.Format("Staff_BubbleLack", storage.GetName(facility.LackTid));
+        return Localize.Format("Staff_BubbleWork", StaffModel.GetPostName(post));
     }
 
-    public void BeginService(Action onComplete, Func<bool> isValid)
+    // 맡은 일이 모두 멈췄으면(창고 가득, 재료 부족) 다른 곳으로 보낼 수 있게 직원 패널로 가는 버튼을 붙인다.
+    public WorldCardButton GetBubbleButton()
     {
-        BeginPickup(onComplete, isValid);
+        if (mStaff == null || StaffModel.GetStopReason(mStaff.Post.Value) == null)
+            return null;
+        var staff = mStaff;
+        return new WorldCardButton { Text = Localize.Get("Staff_BtnShow"), OnClick = () => LobbyNavigator.OpenStaff(staff) };
     }
 
-    private void EnsureQueue()
+    // 맡은 밭·목장 칸이 모두 가득 차 쉬고 있거나, 맡은 가공 시설이 목표 재고에 닿았는지.
+    private bool IsResting()
     {
-        if (mPickupQueue != null) return;
+        var post = mStaff.Post.Value;
+        if (StaffModel.IsKitchen(post))
+            return GameInstance.Model.Kitchen.GetByPost(post)?.State.Value == eKitchenState.TargetReached;
 
-        var gauge = new WorldGaugeBar(transform, mGaugeOffset, mGaugeSize, mGaugeBackgroundColor, mGaugeFillColor);
-        mPickupQueue = new TimedServiceQueue(gauge, () => BaseDrinkPickupSeconds / WorkSpeed);
+        bool hasPaused = false;
+        foreach (var slot in GameInstance.Model.Farm.GetSlotsByPost(post))
+        {
+            if (slot.State.Value == eFarmSlotState.Growing || slot.State.Value == eFarmSlotState.Ready)
+                return false;
+            hasPaused |= slot.State.Value == eFarmSlotState.Paused;
+        }
+        return hasPaused;
+    }
+
+    private void Play(string animName)
+    {
+        if (mAnimName == animName || mAnimator2D == null)
+            return;
+        mAnimName = animName;
+        mAnimator2D.PlayAnimation(animName);
+    }
+
+    private FarmSlotData GetPausedSlot()
+    {
+        foreach (var slot in GameInstance.Model.Farm.GetSlotsByPost(mStaff.Post.Value))
+        {
+            if (slot.State.Value == eFarmSlotState.Paused)
+                return slot;
+        }
+        return null;
     }
 }

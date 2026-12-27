@@ -39,7 +39,8 @@ public class UIRecipeNote : MonoBehaviour
     [Header("Page")]
     [SerializeField] private TextMeshProUGUI mTextTemp;
     [SerializeField] private GameObject mEmptyRoot;          // "오늘의 재료를 골라 보세요"
-    [SerializeField] private GameObject mQuestionRoot;       // "?" + "어떤 맛일까…" (연구 중에는 숨김)
+    [SerializeField] private GameObject mQuestionRoot;       // 아래쪽 한 줄 자리(연구 중에는 숨김)
+    [SerializeField] private TextMeshProUGUI mTextQuestion;  // "어떤 맛일까…" / "전에 해 봤어요" / 이미 아는 음료 이름
     [SerializeField] private UIRecipeNoteLine mLineTemplate;
     [SerializeField] private RectTransform mLineRoot;
     [SerializeField] private RectTransform mPencil;
@@ -173,6 +174,8 @@ public class UIRecipeNote : MonoBehaviour
         else HidePencil();
     }
 
+    public void SetMessage(string message) => mTextQuestion.SetTextEx(message);
+
     // 다음 DrawPage에서 모든 줄의 재료 이름을 다시 설정한다(언어 변경용).
     public void InvalidateLines()
     {
@@ -274,7 +277,7 @@ public class UIRecipeNote : MonoBehaviour
         }
     }
 
-    // 완성 음료(DrinkPortrait 그림)가 오버슈트하며 커지고 연기·반짝임이 퍼진다. drink == null이면 연기만(개발 실패).
+    // 완성 음료(DrinkPortrait 그림)가 오버슈트하며 커지고 연기·반짝임이 퍼진다. drink == null이면 연기만(빗나감).
     public void DrawBurst(Sprite drink, float p)
     {
         foreach (var item in mGatherItems) item.gameObject.SetActive(false);

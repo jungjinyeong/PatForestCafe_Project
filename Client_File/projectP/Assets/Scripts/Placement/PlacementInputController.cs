@@ -102,7 +102,7 @@ public class PlacementInputController : MonoBehaviour
         mToggleGrid = mMap.FindAction(ACTION_TOGGLE_GRID, true);
         mPoint = mMap.FindAction(ACTION_POINT, true);
 
-        // 상점가 [가구 구입]은 배치 모드가 아니어도 곧바로 들고 있기에 들어가므로, 들고 있는 동안에도 입력을 받는다.
+        // 태블릿 상점에서 가구를 사면 배치 모드가 아니어도 곧바로 들고 있기에 들어가므로, 들고 있는 동안에도 입력을 받는다.
         GameInstance.Model.Placement.IsEditMode
             .CombineLatest(GameInstance.Model.Placement.IsPlacing, (isEditMode, isPlacing) => isEditMode || isPlacing)
             .DistinctUntilChanged()
@@ -209,7 +209,10 @@ public class PlacementInputController : MonoBehaviour
         if (mCancel.WasPressedThisFrame())
         {
             if (placement.IsPlacing.Value)
+            {
+                GameInstance.Sound.PlayUI(eUISound.Close);
                 placement.Cancel();
+            }
             else if (placement.IsDemolishMode.Value)
                 placement.SetDemolishMode(false);
         }
@@ -261,7 +264,10 @@ public class PlacementInputController : MonoBehaviour
         {
             mIsDemolishDragTiles = hover == null && tileArea != null;
             if (hover != null && placement.Demolish(hover))
+            {
+                GameInstance.Sound.PlayUI(eUISound.Close);
                 hover = null;
+            }
             else if (mIsDemolishDragTiles && placement.EraseFloorTile(tileArea, tileCell))
                 tileArea = null;
         }
@@ -317,8 +323,10 @@ public class PlacementInputController : MonoBehaviour
             return;
 
         var target = PlaceableObject.FindTopmostAt(worldPos);
-        if (target != null)
-            target.BeginPickUp();
+        if (target == null)
+            return;
+        GameInstance.Sound.PlayUI(eUISound.Tap);
+        target.BeginPickUp();
     }
 
     // 들고 있을 때: 항상 커서를 따라오고, UI 밖에서 LMB를 누르면 그 칸에 놓는다(놓을 수 없는 칸이면 계속 들고 있음).
@@ -336,8 +344,8 @@ public class PlacementInputController : MonoBehaviour
             return;
         }
 
-        if (mPlace.WasPressedThisFrame() && !IsPointerOverUI() && placement.IsValidPosition.Value)
-            placement.Confirm();
+        if (mPlace.WasPressedThisFrame() && !IsPointerOverUI() && placement.Confirm())
+            GameInstance.Sound.PlayUI(eUISound.Get);
     }
 
     // 새로 꺼낸 대량 설치 가구(바닥타일/벽지)를 들고 있을 때(마우스): 들고 있는 미리보기는 커서에 남겨 두고 칸마다 놓는다(바닥타일은 칠함).

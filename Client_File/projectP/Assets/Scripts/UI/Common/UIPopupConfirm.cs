@@ -4,7 +4,7 @@ using UniRx;
 using UnityEngine;
 using Extension;
 
-// 범용 확인 팝업(프리팹 UI_Popup_Confirm). 제목·본문·버튼 문구와 확인 콜백을 Param으로 받는다.
+// 범용 확인 팝업(프리팹 UI_Popup_Confirm). 제목·본문·버튼 문구와 확인 콜백을 Param으로 받는다. 제목이 없으면 본문만 보인다.
 // 취소/✕/배경 클릭은 아무것도 하지 않고 닫는다.
 public class UIPopupConfirm : UIWndBase, IUIParam<UIPopupConfirm.Param>
 {
@@ -40,6 +40,7 @@ public class UIPopupConfirm : UIWndBase, IUIParam<UIPopupConfirm.Param>
     {
         mOnOk = param.OnOk;
         mTextTitle.SetTextEx(param.Title);
+        mTextTitle.gameObject.SetActive(!string.IsNullOrEmpty(param.Title));
         mTextMessage.SetTextEx(param.Message);
         mTextOk.SetTextEx(string.IsNullOrEmpty(param.OkText) ? Localize.Get("Common_Confirm") : param.OkText);
         mTextCancel.SetTextEx(string.IsNullOrEmpty(param.CancelText) ? Localize.Get("Common_Cancel") : param.CancelText);

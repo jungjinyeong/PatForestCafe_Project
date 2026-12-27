@@ -1,0 +1,56 @@
+Tid,Key,Value,@V5,@Desc
+int,string,float,string,string
+@아이디,@이름(코드가 읽는 키),@값,@기획서 v5 숫자(비우면 v5에 없음),@쓰는 곳
+1,ProductionTimeRate,1,1,밭·목장·조리실·오븐·돌보기·보너스 시간에 모두 곱함(0.5 = 절반으로 빨라짐). v5는 영업 12분 기준이라 하루 720초(영업 6분)에서 v5 수지를 맞추려면 0.5
+2,CropCycle,30,30,작물 한 주기(초)
+3,AnimalCycle,60,60,동물 한 주기(초)
+4,TeaCycle,60,60,차 한 주기(초)
+5,TreeCycle,90,90,나무 한 주기(초)
+6,CropYield,1,1,작물 기본 수확량
+7,AnimalYield,1,1,동물 기본 수확량
+8,TeaYield,2,2,차 기본 수확량
+9,TreeYield,3,3,나무 기본 수확량
+10,CareSpeed,2,2,돌보기 배속
+11,CareTime,60,60,돌보기 시간(초)
+12,CareCooldown,300,300,돌보기 다시 누르기까지(초 / 누른 때부터)
+13,ProcessTime,45,45,가공 1회(초)
+14,BonusCooldown,300,300,가공 보너스 다시 받기까지(초)
+15,TargetDefault,40,40,가공 목표 재고 기본값
+16,TargetStep,10,,목표 재고 버튼 한 번에 바뀌는 수
+17,RawReserve,16,16,가공할 때 남겨 두는 원재료 수
+18,DrinkTime,5,5,계산대 음료 한 잔 제조(초)
+19,BakeTime,90,90,오븐 굽기 1회(초)
+20,BreadPerTray,2,2,트레이 1칸에 굽는 빵 수
+21,StorageMax,999,999,창고 한 칸 최대
+22,StandSlots,6,6,진열대 한 대에 놓이는 빵 수
+23,ReviewDelay,10,10,배달을 보내고 리뷰가 오기까지(초)
+24,ReviewTime,6,6,리뷰 알림이 떠 있는 시간(초)
+25,OrderIntervalHours,2,2,새 배달 요청 간격(게임 시간)
+26,OrderMax,3,3,새 요청 + 진행 중 최대
+27,CupMax,3,3,커피머신 픽업대 최대 잔 수
+28,BuyBundle,10,10,찍찍이 재료 묶음 수
+29,ResumeMax,3,3,이력서 최대 장수
+30,NewsPageCount,3,3,소식지 쪽 수
+31,AlertMax,5,5,알림 패널 할 일 최대 줄 수
+32,BubbleTime,3,3,말풍선이 떠 있는 시간(초)
+33,LongPress,0.5,0.5,가구를 길게 눌러 배치 모드로 가는 시간(초)
+34,MoveTime,0.4,0.4,층 이동 화면 전환(초)
+35,AutoSaveInterval,60,60,자동 저장 간격(초)
+36,PrepHour,8,8,영업 준비 때 표시하는 시각
+37,StartGold,100000,,새 게임 시작 골드
+38,StartTicket,1,,새 게임 시작 연구권
+39,StartStaff,1,1~2,새 게임 시작 직원 수
+40,ExpPerDrink,1,,음료 1잔 판매 경험치
+41,ExpPerBread,1,,빵 1개 판매 경험치
+42,ExpPerStar,10,,배달 별 1개당 경험치
+43,DeliveryRewardRate,1,,배달 수익 = 음료 판매가 × 별 수 × 이 값
+44,StampPerReward,10,,스탬프 몇 개마다 보상
+45,StampRewardTicket,1,,스탬프 보상 연구권 수
+46,VendingStock,20,20,자판기·포장마차 최대 재고
+47,VendingPrice,2000,,자판기 1회 판매가
+48,StallPrice,3000,,포장마차 1회 판매가
+49,PickupStuckTime,60,,손님이 이 시간 넘게 아무것도 못 하면 그 손님만 나가게 함(초)
+50,TerraceRepeatRate,0.2,,방금 쓴 테라스 가구를 다시 고를 가중치
+51,CounterTime,2,,계산대에서 주문 하나를 받는 시간(초)
+52,KioskTime,4,,키오스크에서 빵 하나를 결제하는 시간(초)
+53,TerraceRate,0.5,,음료를 산 손님이 테라스로 갈 확률(빈 좌석이 있을 때)

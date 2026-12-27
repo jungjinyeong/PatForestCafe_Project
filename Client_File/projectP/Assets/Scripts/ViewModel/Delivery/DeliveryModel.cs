@@ -1,46 +1,45 @@
 using System;
+using System.Collections.Generic;
 using UniRx;
 
-// 둘기딜리버리 주문서(최대 MAX_ORDER_COUNT장)와 커피머신 완성 음료 픽업대(PICKUP_SLOT_COUNT칸) 상태.
+// 둘기 딜리버리. 영업 중 게임 2시간마다 요청이 오고(새 요청 + 진행 중 최대 3건), 수락하면 커피머신에 주문서가 걸린다.
+// 제한 시간·거절·벌점은 없다. 만든 음료는 픽업대(최대 3잔, 마감까지)에 두었다가 보내면 10초 뒤 리뷰가 온다.
 public partial class DeliveryModel : IModelBase
 {
-    public const int MAX_ORDER_COUNT = 3;
-    public const int PICKUP_SLOT_COUNT = 3;
+    public const int LEVEL_COUNT = 3;
 
-    public ReactiveCollection<DeliveryOrderData> Orders { get; } = new ReactiveCollection<DeliveryOrderData>();
+    private readonly ReactiveCollection<DeliveryOrderData> mOrders = new ReactiveCollection<DeliveryOrderData>();
+    private readonly ReactiveCollection<DeliveryCupData> mCups = new ReactiveCollection<DeliveryCupData>();
+    private readonly List<DeliveryReviewData> mReviewQueue = new List<DeliveryReviewData>();
+    private int mNextOrderNo = 1;
 
-    // null = 빈 칸.
-    public ReactiveProperty<PickupDrinkData>[] PickupSlots { get; } = CreatePickupSlots();
+    public IReadOnlyReactiveCollection<DeliveryOrderData> Orders => mOrders;
+    public IReadOnlyReactiveCollection<DeliveryCupData> Cups => mCups;
 
-    // 이 시각(Unix 초) 이후 빈 주문 자리를 채운다. 0이면 즉시.
-    public long NextRefillUnixSeconds { get; private set; }
-    public int NextOrderNo { get; private set; } = 1;
+    // 별 하나에 스탬프 하나. 다 모으면 연구권을 받고 남은 만큼 이어서 센다.
+    public IReadOnlyReactiveProperty<int> Stamps => mStamps;
+    private readonly ReactiveProperty<int> mStamps = new ReactiveProperty<int>(0);
 
-    private IDisposable mRefillDisposable;
+    // 새 요청이 왔을 때 / 리뷰가 도착했을 때.
+    public IObservable<DeliveryOrderData> OrderArrived => mOrderArrived;
+    private readonly Subject<DeliveryOrderData> mOrderArrived = new Subject<DeliveryOrderData>();
+    public IObservable<DeliveryReviewData> ReviewArrived => mReviewArrived;
+    private readonly Subject<DeliveryReviewData> mReviewArrived = new Subject<DeliveryReviewData>();
 
-    public void Init()
-    {
-        // GameInstance.Init() 체인 안에서 호출되지만, 첫 틱은 1초 뒤라 SaveManager.Load()로
-        // 도감/주문 복원이 끝난 뒤에 보충이 시작된다.
-        mRefillDisposable = Observable.Interval(TimeSpan.FromSeconds(1))
-            .Subscribe(_ => TickRefill());
-    }
+    // 요청·컵이 바뀔 때(의뢰 패널·커피머신 갱신).
+    public IObservable<Unit> Changed => mChanged;
+    private readonly Subject<Unit> mChanged = new Subject<Unit>();
+
+    public void Init() { }
 
     public void Dispose()
     {
-        mRefillDisposable?.Dispose();
-        mRefillDisposable = null;
-
-        Orders.Clear();
-        foreach (var slot in PickupSlots)
-            slot.Value = null;
-    }
-
-    private static ReactiveProperty<PickupDrinkData>[] CreatePickupSlots()
-    {
-        var slots = new ReactiveProperty<PickupDrinkData>[PICKUP_SLOT_COUNT];
-        for (int i = 0; i < slots.Length; i++)
-            slots[i] = new ReactiveProperty<PickupDrinkData>(null);
-        return slots;
+        mOrders.Dispose();
+        mCups.Dispose();
+        mReviewQueue.Clear();
+        mStamps.Dispose();
+        mOrderArrived.Dispose();
+        mReviewArrived.Dispose();
+        mChanged.Dispose();
     }
 }

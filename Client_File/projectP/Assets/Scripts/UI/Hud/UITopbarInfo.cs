@@ -1,184 +1,180 @@
-using System.Collections.Generic;
+using System;
+using CTable;
+using Extension;
 using TMPro;
 using UniRx;
 using UnityEngine;
-using UnityEngine.UI;
-using Extension;
 
+// 상단 바: 카페 단계와 경험치, 날짜와 시각, 영업 상태 버튼, 골드. 누르면 아래에 설명 카드가 펼쳐진다.
 public class UITopbarInfo : UIHUDBase
 {
-    [SerializeField] private SerializableDictionary<CTable.eMoneyType, UIWealthItem> mWealthItems = new();
+    private const float REFRESH_SECONDS = 0.2f;
 
-    // 카페 레벨/경험치. 프리팹에 배선되기 전일 수 있어 전부 null 체크한다.
-    [SerializeField] private TextMeshProUGUI mTextCafeLevel;
-    [SerializeField] private TextMeshProUGUI mTextCafeExp;
-    [SerializeField] private Image mImageExpGauge;      // Image.type = Filled
-    [SerializeField] private UIButtonEx mBtnCafeLevel;  // 누르면 경험치 안내 토글
-    [SerializeField] private GameObject mExpGuideRoot;
-    [SerializeField] private UIButtonEx mBtnExpGuideClose;
+    [Header("Stage")]
+    [SerializeField] private UIButtonEx mBtnStage;
+    [SerializeField] private TextMeshProUGUI mTextStage;
+    [SerializeField] private UIGauge mGaugeExp;
 
-    // 날짜/시계 + 영업 상태. 영업 상태 자체가 버튼이다(로비 UX 개편: 별도 영업 버튼 없음).
-    // 영업 중 = 조기 마감 확인, 영업 종료(정산 후)·영업 준비 = 영업 시작 확인, 마감 중 = 반응 없음.
-    [SerializeField] private TextMeshProUGUI mTextDayClock;
-    [SerializeField] private TextMeshProUGUI mTextShopStatus;
-    [SerializeField] private UIButtonEx mBtnShopStatus;
-    [SerializeField] private Color mColorOpen = new Color(0.45f, 0.7f, 0.4f);
-    [SerializeField] private Color mColorClosed = new Color(0.62f, 0.52f, 0.46f);
+    [Header("Date")]
+    [SerializeField] private UIButtonEx mBtnDate;
+    [SerializeField] private TextMeshProUGUI mTextDate;
+    [SerializeField] private TextMeshProUGUI mTextClock;
+
+    [Header("Business State")]
+    [SerializeField] private UIButtonEx mBtnState;
+    [SerializeField] private TextMeshProUGUI mTextState;
+    [Tooltip("영업 준비 중의 노란 바탕.")]
+    [SerializeField] private GameObject mBgReady;
+    [Tooltip("영업 중의 초록 바탕.")]
+    [SerializeField] private GameObject mBgOpen;
+    [Tooltip("정리 중과 마감 뒤의 회색 바탕.")]
+    [SerializeField] private GameObject mBgClosed;
+    [Tooltip("영업 중에만 보이는, 하루가 지난 만큼 차는 막대.")]
+    [SerializeField] private UIGauge mGaugeDay;
+
+    [Header("Gold")]
+    [SerializeField] private UIButtonEx mBtnGold;
+    [SerializeField] private TextMeshProUGUI mTextGold;
+
+    [SerializeField] private UITopbarCard mCard;
+
+    private static BusinessModel Business => GameInstance.Model.Business;
 
     public override void Init()
     {
         base.Init();
+        mCard.Init();
 
-        SubscribeWealthInfos();
-        SubscribeCafeLevel();
-        SubscribeBusiness();
+        mBtnStage.OnSubscribeOnClick(() => ShowCard(mBtnStage, BuildStageCard)).AddTo(this);
+        mBtnDate.OnSubscribeOnClick(() => ShowCard(mBtnDate, BuildDateCard)).AddTo(this);
+        mBtnState.OnSubscribeOnClick(OnClickState).AddTo(this);
+        mBtnGold.OnSubscribeOnClick(ShowGoldCard).AddTo(this);
+
+        // 배치 모드에서는 같은 줄에 배치 버튼이 뜬다.
+        GameInstance.Model.Placement.IsEditMode.Where(isEditMode => isEditMode).Subscribe(_ => CloseCard()).AddTo(this);
+        // 골드가 바뀌면 바로 보여 주고, 썼을 때는 동전 소리가 난다.
+        GameInstance.Model.Item.GetWealth(eMoneyType.Gold).Count.Pairwise().Subscribe(gold =>
+        {
+            RefreshGold();
+            if (gold.Current < gold.Previous)
+                GameInstance.Sound.PlayUI(eUISound.Coin);
+        }).AddTo(this);
+        this.RepeatWhileActive(REFRESH_SECONDS, Refresh);
+        Refresh();
     }
 
-    private void OnClickBusiness()
+    public void ShowGoldCard() => ShowCard(mBtnGold, BuildGoldCard);
+
+    public void CloseCard() => mCard.Close();
+    public bool IsCardOpen => mCard.IsOpen;
+
+    private void ShowCard(UIButtonEx anchor, Action<WorldCardContent> build) => mCard.Toggle((RectTransform)anchor.transform, build);
+
+    private void OnClickState()
     {
-        var business = GameInstance.Model.Business;
-        if (business.State.Value == eBusinessState.Open)
+        if (Business.IsOffHours)
         {
-            GameInstance.UI.Open<UIPopupConfirm, UIPopupConfirm.Param>(eUIType.PopupConfirm, new UIPopupConfirm.Param
-            {
-                Title = Localize.Get("Lobby_CloseConfirmTitle"),
-                Message = Localize.Get("Lobby_CloseConfirmMessage"),
-                OkText = Localize.Get("Lobby_CloseEarly"),
-                CancelText = Localize.Get("Lobby_KeepOpen"),
-                OnOk = () => GameInstance.Model.Business.RequestClose(),
-            });
+            CloseCard();
+            GameModeLobby.OnClickBusinessState();
+            Refresh();
         }
-        else if (business.IsOffHours)
+        else
         {
-            // 영업 종료(정산 후)·영업 준비.
-            GameInstance.UI.Open<UIPopupConfirm, UIPopupConfirm.Param>(eUIType.PopupConfirm, new UIPopupConfirm.Param
-            {
-                Title = Localize.Get("Lobby_OpenConfirmTitle"),
-                Message = Localize.Get("Lobby_OpenConfirmMessage"),
-                OkText = Localize.Get("Lobby_StartBusiness"),
-                CancelText = Localize.Get("Lobby_KeepPreparing"),
-                OnOk = GameModeLobby.StartBusiness,
-            });
-        }
-    }
-
-    private void OnClickCafeLevel()
-    {
-        if (mExpGuideRoot != null)
-            mExpGuideRoot.SetActive(!mExpGuideRoot.activeSelf);
-    }
-
-    private void OnClickExpGuideClose()
-    {
-        if (mExpGuideRoot != null)
-            mExpGuideRoot.SetActive(false);
-    }
-
-    private void SubscribeWealthInfos()
-    {
-        foreach (var item in mWealthItems)
-        {
-            var wealth = GameInstance.Model.Item.GetWealth(item.Key);
-            var wealthItem = item.Value;
-
-            if (wealth == null)
-            {
-                wealthItem.UpdateWealthInfos(0);
-                continue;
-            }
-
-            wealth.Count
-                .Subscribe(amount => wealthItem.UpdateWealthInfos(amount))
-                .AddTo(this);
+            ShowCard(mBtnState, BuildStateCard);
         }
     }
 
-    private void SubscribeCafeLevel()
+    private void Refresh()
     {
-        if (mExpGuideRoot != null)
-            mExpGuideRoot.SetActive(false);
-        // UnityEngine.Object의 fake null 때문에 ?. 대신 != null로 검사한다.
-        if (mBtnCafeLevel != null)
-            mBtnCafeLevel.OnSubscribeOnClick(OnClickCafeLevel).AddTo(this);
-        if (mBtnExpGuideClose != null)
-            mBtnExpGuideClose.OnSubscribeOnClick(OnClickExpGuideClose).AddTo(this);
+        var model = GameInstance.Model;
+        mTextStage.SetTextEx(Localize.Format("Topbar_Stage", model.Cafe.Stage.Value));
+        mGaugeExp.SetRatio(model.Cafe.ExpRatio);
+        mTextDate.SetTextEx(Business.GetDateText());
+        mTextClock.SetTextEx(TextFormat.Clock(GameInstance.Time.CurrentHour.Value));
 
-        var cafe = GameInstance.Model.Cafe;
-        cafe.Level.CombineLatest(cafe.Exp, (level, exp) => Unit.Default)
-            .Subscribe(_ => RefreshCafeLevel())
-            .AddTo(this);
+        var state = Business.State.Value;
+        mTextState.SetTextEx(Localize.Get("Topbar_State" + state));
+        mBgReady.SetActive(state == eBusinessState.Preparing);
+        mBgOpen.SetActive(state == eBusinessState.Open);
+        mBgClosed.SetActive(state == eBusinessState.Closing || state == eBusinessState.Closed);
+        mTextState.color = state == eBusinessState.Preparing ? UIColors.TEXT : UIColors.WHITE;
+        mGaugeDay.gameObject.SetActive(state == eBusinessState.Open);
+        mGaugeDay.SetRatio(Business.DayRatio);
+
+        RefreshGold();
     }
 
-    private void SubscribeBusiness()
+    private void RefreshGold()
     {
-        if (mBtnShopStatus != null)
-            mBtnShopStatus.OnSubscribeOnClick(OnClickBusiness).AddTo(this);
-
-        var business = GameInstance.Model.Business;
-
-        // 게임 분 단위가 바뀔 때만 다시 그린다.
-        business.Day.CombineLatest(GameInstance.Time.CurrentHour.Select(h => Mathf.FloorToInt(h * 60f)).DistinctUntilChanged(),
-                (day, minutes) => (day, minutes))
-            .Subscribe(v => mTextDayClock.SetTextEx($"{FormatDate(business, v.day)}   {FormatClock(v.minutes)}"))
-            .AddTo(this);
-
-        business.State.CombineLatest(GameInstance.Spawn.ActiveCount, (state, guests) => (state, guests))
-            .Subscribe(v => RefreshShopStatus(v.state, v.guests))
-            .AddTo(this);
+        mTextGold.SetTextEx(GameInstance.Model.Item.Gold.ToString("N0"));
+        mTextGold.color = IsShortOfWage ? UIColors.ORANGE_LIGHT : UIColors.WHITE;
     }
 
-    private void RefreshShopStatus(eBusinessState state, int guests)
-    {
-        switch (state)
-        {
-            case eBusinessState.Open:
-                mTextShopStatus.SetTextEx(Localize.Get("Lobby_StateOpen"));
-                break;
-            case eBusinessState.Closing:
-                mTextShopStatus.SetTextEx(Localize.Format("Lobby_StateClosing", guests));
-                break;
-            case eBusinessState.Preparing:
-                mTextShopStatus.SetTextEx(Localize.Get("Lobby_StatePreparing"));
-                break;
-            default:
-                mTextShopStatus.SetTextEx(Localize.Get("Lobby_StateClosed"));
-                break;
-        }
+    // 오늘 줄 급여보다 골드가 적으면 골드가 주황색이 된다.
+    private static bool IsShortOfWage => GameInstance.Model.Item.Gold < WageToPay;
+    private static long WageToPay => GameInstance.Model.Staff.GetTodayWage() + GameInstance.Model.Staff.GetUnpaidWage();
 
-        if (mTextShopStatus != null)
-            mTextShopStatus.color = state == eBusinessState.Open ? mColorOpen : mColorClosed;
+    #region 카드
 
-        // 마감 중에는 누를 수 있는 동작이 없으므로 버튼을 비활성화해 눌리는 것처럼 보이지 않게 한다.
-        if (mBtnShopStatus != null)
-            mBtnShopStatus.interactable = state != eBusinessState.Closing;
-    }
-
-    // "1일 · 봄" (계절 테이블이 없으면 "3일차")
-    private static string FormatDate(BusinessModel business, int day)
-    {
-        var season = business.GetSeason(day);
-        return season != null ? Localize.Format("Lobby_DateSeason", business.GetDayInSeason(day), season.Name) : Localize.Format("Lobby_DayCount", day);
-    }
-
-    // 하루 분(0~1439) → "10:24 AM"
-    private static string FormatClock(int minutes)
-    {
-        int hour = (minutes / 60) % 24;
-        int minute = minutes % 60;
-        string ampm = hour < 12 ? "AM" : "PM";
-        int hour12 = hour % 12 == 0 ? 12 : hour % 12;
-        return $"{hour12:00}:{minute:00} {ampm}";
-    }
-
-    private void RefreshCafeLevel()
+    private static void BuildStageCard(WorldCardContent card)
     {
         var cafe = GameInstance.Model.Cafe;
-        int required = cafe.RequiredExp;
+        var now = cafe.StageRow;
+        var next = cafe.NextStageRow;
+        card.Title = Localize.Format("Topbar_StageTitle", cafe.Stage.Value);
+        if (now == null || next == null)
+        {
+            card.Status = Localize.Get("Topbar_StageMax");
+            return;
+        }
 
-        mTextCafeLevel.SetTextEx($"Lv. {cafe.Level.Value}");
-        mTextCafeExp.SetTextEx(cafe.IsMaxLevel ? "MAX" : $"{cafe.Exp.Value} / {required}");
-
-        if (mImageExpGauge != null)
-            mImageExpGauge.fillAmount = cafe.IsMaxLevel ? 1f : (float)cafe.Exp.Value / required;
+        card.Status = Localize.Format("Topbar_StageNext", (next.NeedExp - cafe.Exp.Value).ToString("N0"), next.Tid);
+        card.AddLine(Localize.Get("Topbar_OpenSlots"), GetChangeText(now.FarmSlotMax, next.FarmSlotMax));
+        card.AddLine(Localize.Get("Topbar_OpenFacility"), GetChangeText(now.FacilityMax, next.FacilityMax));
+        card.AddLine(Localize.Get("Topbar_OpenStaff"), GetChangeText(now.StaffMax, next.StaffMax));
     }
+
+    private static string GetChangeText(int from, int to) => Localize.Format("Topbar_Change", from, to);
+
+    private static void BuildDateCard(WorldCardContent card)
+    {
+        var season = Business.CurrentSeason;
+        card.Title = Business.GetDateText();
+        card.Status = season != null ? GetSeasonEffectText(season) : string.Empty;
+        card.AddLine(Localize.Get("Topbar_NextSeason"), Localize.Format("Topbar_Days", BusinessModel.SeasonDays - Business.GetDayInSeason(Business.Day.Value) + 1));
+        card.AddLine(Localize.Get("Topbar_BusinessHours"), $"{TextFormat.Clock(BusinessModel.OpenHour)} ~ {TextFormat.Clock(BusinessModel.CloseHour)}");
+    }
+
+    // "판매가가 10% 올라요. 아이스 음료가 인기예요."
+    private static string GetSeasonEffectText(SeasonRow season)
+    {
+        int percent = Mathf.RoundToInt((season.SaleRate - 1f) * 100f);
+        string popular = Localize.Get(season.IceDrinkRate > season.HotDrinkRate ? "Topbar_SeasonIce"
+            : season.IceDrinkRate < season.HotDrinkRate ? "Topbar_SeasonHot" : "Topbar_SeasonEven");
+        return percent > 0 ? $"{Localize.Format("Topbar_SeasonSale", percent)}\n{popular}" : popular;
+    }
+
+    private static void BuildStateCard(WorldCardContent card)
+    {
+        bool isOpen = Business.State.Value == eBusinessState.Open;
+        card.Title = Localize.Get(isOpen ? "Topbar_StateOpen" : "Topbar_StateClosing");
+        card.Status = isOpen ? Localize.Format("Topbar_CloseAt", TextFormat.Clock(BusinessModel.CloseHour)) : Localize.Get("Topbar_ClosingInfo");
+        if (isOpen)
+            card.AddLine(Localize.Get("Topbar_TimeLeft"), TextFormat.Seconds((BusinessModel.CloseHour - GameInstance.Time.CurrentHour.Value) / BusinessModel.HoursPerSecond));
+        card.AddLine(Localize.Get("Card_GuestCount"), Localize.Format("Common_Person", GameInstance.Spawn.ActiveCount.Value));
+        card.AddLine(Localize.Get("Topbar_TodayGuest"), Localize.Format("Common_Person", Business.Today.Visitors));
+    }
+
+    private static void BuildGoldCard(WorldCardContent card)
+    {
+        var staff = GameInstance.Model.Staff;
+        card.Title = Localize.Get("Topbar_Gold");
+        card.IsWarning = IsShortOfWage;
+        card.Status = card.IsWarning ? Localize.Get("Topbar_WageShort") : string.Empty;
+        card.AddLine(Localize.Get("Card_TodayGold"), TextFormat.Gold(Business.Today.Gold));
+        card.AddLine(Localize.Get("Topbar_TodayWage"), TextFormat.Gold(staff.GetTodayWage()));
+        card.AddLine(Localize.Get("Topbar_UnpaidWage"), TextFormat.Gold(staff.GetUnpaidWage()));
+    }
+
+    #endregion
 }

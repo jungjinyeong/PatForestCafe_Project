@@ -130,13 +130,38 @@ public static class Localize
             return format;
         try
         {
-            return string.Format(format, args);
+            return ApplyParticles(string.Format(format, args));
         }
         catch (FormatException)
         {
             Logger.Warning($"[Localize] 형식이 맞지 않습니다: {key} = {format}");
             return format;
         }
+    }
+
+    // 앞 글자의 받침에 맞춰 조사를 고른다. 원문에 "을(를)", "은(는)", "이(가)", "과(와)", "으로(로)"라고 적어 두면 된다.
+    // 번역문에는 이 표기가 없으므로 다른 언어는 그대로 지나간다.
+    private static readonly System.Text.RegularExpressions.Regex PARTICLE_PATTERN =
+        new System.Text.RegularExpressions.Regex(@"(.)(을\(를\)|은\(는\)|이\(가\)|과\(와\)|으로\(로\))", System.Text.RegularExpressions.RegexOptions.Compiled);
+
+    private static string ApplyParticles(string text)
+    {
+        if (text.IndexOf('(') < 0)
+            return text;
+
+        return PARTICLE_PATTERN.Replace(text, match =>
+        {
+            char last = match.Groups[1].Value[0];
+            string particle = match.Groups[2].Value;
+            int open = particle.IndexOf('(');
+            string withFinal = particle.Substring(0, open);
+            string withoutFinal = particle.Substring(open + 1, particle.Length - open - 2);
+
+            int final = last >= '가' && last <= '힣' ? (last - '가') % 28 : 0;
+            // "으로"는 ㄹ 받침(8) 뒤에서 "로"가 된다.
+            bool useFinal = final != 0 && !(withFinal == "으로" && final == 8);
+            return last + (useFinal ? withFinal : withoutFinal);
+        });
     }
 
     private static void ApplyLanguage(eLanguage language)
@@ -185,7 +210,8 @@ public static class Localize
             string[] row = rows[i];
             if (keyCol >= row.Length || string.IsNullOrEmpty(row[keyCol]))
                 continue;
-            target[row[keyCol]] = textCol < row.Length ? row[textCol] : string.Empty;
+            // 표의 줄바꿈은 \r\n이다. \r은 글자로 남으므로 뺀다.
+            target[row[keyCol]] = textCol < row.Length ? row[textCol].Replace("\r", string.Empty) : string.Empty;
         }
     }
 

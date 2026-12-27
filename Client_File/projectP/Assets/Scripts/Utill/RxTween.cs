@@ -29,6 +29,12 @@ public static class RxTween
         });
     }
 
+    // 도트 화면용. 진행률을 steps장으로 끊어 0, 1/steps, 2/steps … 1로 넘긴다.
+    public static IObservable<Unit> RunSteps(float seconds, int steps, Action<float> onStep)
+    {
+        return Run(seconds, progress => onStep?.Invoke(Mathf.Floor(progress * steps) / steps));
+    }
+
     public static IObservable<Unit> Wait(float seconds)
     {
         return Observable.Timer(TimeSpan.FromSeconds(seconds), Scheduler.MainThreadIgnoreTimeScale).AsUnitObservable();

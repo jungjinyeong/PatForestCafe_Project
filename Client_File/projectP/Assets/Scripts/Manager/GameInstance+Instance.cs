@@ -92,6 +92,12 @@ public partial class GameInstance
     }
     private static TimeManager mTimeMgr;
 
+    public static SimulationManager Simulation
+    {
+        get { return mSimulationMgr; }
+    }
+    private static SimulationManager mSimulationMgr;
+
     public static ConfigData Config
     {
         get

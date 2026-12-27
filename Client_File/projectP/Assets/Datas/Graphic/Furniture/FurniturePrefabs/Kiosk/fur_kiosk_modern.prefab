@@ -8,6 +8,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 1632552312157349420, guid: 69e347e2993693941bf6601abce58514, type: 3}
+      propertyPath: mOnSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: 884bf666aa1382d478cb96dd5ff96f77, type: 3}
+    - target: {fileID: 1632552312157349420, guid: 69e347e2993693941bf6601abce58514, type: 3}
+      propertyPath: mOffSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: d4f8d4f3338a1b54b9a7686adcdb240f, type: 3}
     - target: {fileID: 5399563496322217059, guid: 69e347e2993693941bf6601abce58514, type: 3}
       propertyPath: m_Size.x
       value: 1

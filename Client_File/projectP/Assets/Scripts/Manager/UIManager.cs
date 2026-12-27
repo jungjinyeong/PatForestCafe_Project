@@ -12,33 +12,39 @@ public enum eUIType
     RootIntro = eUILayerType.Menu << 16,
     RootLobby,
     RootLogin,
-    RootIngredientIsland,
+    RootIngredientIsland,     // 미사용. 번호가 밀리면 UIManager.prefab 등록이 어긋나므로 남겨 둔다.
 
-    PopupOption = eUILayerType.Popup << 16,
-    PopupDrinkRecipeProduction,
-    PopupOrderDetail,
-    PopupDessertSelect,
-    PopupOfflineIncome,
-    PopupCollection,
-    PopupUpgrade,             // 미사용(로비 오른쪽 패널 [업그레이드] 탭 UISideUpgradeView로 옮김). 번호가 밀리지 않도록 남겨 둔다.
-    PopupDessertMinigame,
-    PopupDessertProduction,
-    PopupIngredientShop,      // 미사용(상점가 서브 패널로 통합). 지우면 뒤 항목 번호가 밀려 UIManager.prefab 등록이 어긋나므로 남겨 둔다.
-    PopupWorkshop,
-    PopupFloorUnlock,
-    PopupWarehouse,
-    PopupStaff,
-    PopupShopStreet,
-    PopupShopFurniture,
-    PopupJobOffice,
-    PopupDelivery,
+    // 아래에서 '미사용'은 v5 화면으로 바뀌며 없어진 창이다.
+    PopupOption = eUILayerType.Popup << 16, // 미사용
+    PopupDrinkRecipeProduction, // 미사용
+    PopupOrderDetail,           // 미사용
+    PopupDessertSelect,         // 미사용
+    PopupOfflineIncome,         // 미사용
+    PopupCollection,            // 미사용
+    PopupUpgrade,               // 미사용
+    PopupDessertMinigame,       // 미사용
+    PopupDessertProduction,     // 미사용
+    PopupIngredientShop,        // 미사용
+    PopupWorkshop,              // 미사용
+    PopupFloorUnlock,           // 미사용
+    PopupWarehouse,             // 미사용
+    PopupStaff,                 // 미사용
+    PopupShopStreet,            // 미사용
+    PopupShopFurniture,         // 미사용
+    PopupJobOffice,             // 미사용
+    PopupDelivery,              // 미사용
     PopupRecipeLab,
-    PopupFurnitureList,       // 미사용(로비 오른쪽 패널 [가구 배치] 탭 UISidePlacementView로 옮김). 번호가 밀리지 않도록 남겨 둔다.
+    PopupFurnitureList,         // 미사용
     PopupPlacementConfirm,
-    PopupComingSoon,
-    PopupDessertRecipeShop,
+    PopupComingSoon,            // 미사용
+    PopupDessertRecipeShop,     // 미사용
     PopupConfirm,
     PopupSettlement,
+    PopupTablet,
+    PopupSkin,
+    PopupBook,
+    PopupBreadSelect,
+    PopupCoffeeMachine,
 
     HudController = eUILayerType.AlwaysOnTop << 16,
     Loading,
@@ -341,6 +347,19 @@ public class UIManager : MonoBehaviour
             return path;
 
         return null;
+    }
+
+    public bool IsPopupOpen(eUIType uiType) => mUiContains.TryGetValue(uiType, out var ui) && ui != null && ui.gameObject.activeInHierarchy;
+
+    // 팝업을 모두 닫는다. except 하나는 열린 채로 둔다. 가구를 들고 있는 동안의 확정·취소 버튼은 배치 모드가 스스로 닫는다.
+    public void CloseAllPopups(eUIType except = eUIType.Min)
+    {
+        foreach (var wnd in mUIWndStack.m_uiStack.ToArray())
+        {
+            var type = wnd != null ? wnd.GetUIType() : eUIType.Min;
+            if (type != except && type != eUIType.PopupPlacementConfirm && GetLayerType(type) == eUILayerType.Popup)
+                Close(type);
+        }
     }
 
     // 팝업 레이어 창이 하나라도 열려 있는지 — 로비 카메라 줌처럼 팝업이 떠 있을 때 막아야 하는 입력에서 쓴다.

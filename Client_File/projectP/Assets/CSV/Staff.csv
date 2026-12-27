@@ -1,4 +1,18 @@
-Tid,Name,WorkSpeed
-int,<string>,float
-@아이디,@직원명,@작업속도배율
-1,일반 바리스타,1
+Tid,Name,WishJob,Career,Comment,Look
+int,<string>,Enum(eStaffJob),<string>,<string>,string
+@아이디(1 = 새 게임 시작 직원),@이름,@희망하는 일,@경력,@한마디,@모습(StaffLookData 이름)
+1,하나,Farm,동네 텃밭 1년,오늘도 열심히 할게요!,cat_cream
+2,다솜,Kitchen,동네 빵집 2년,빵 냄새가 좋아서 지원했어요!,cat_calico
+3,여름,Farm,텃밭 가꾸기 3년,아침 일찍 일어나는 건 자신 있어요.,cat_gray
+4,이루,Ranch,처음이에요,소를 정말 좋아해요. 배우면서 할게요!,cat_white
+5,두리,Farm,과수원 2년,나무 타는 건 제일 잘해요.,cat_brown
+6,세찌,Ranch,양 떼 돌보기 1년,동물 친구들과 금방 친해져요.,cat_black
+7,네찌,Kitchen,치즈 가게 1년,조용히 젓는 일이 좋아요.,cat_gray
+8,보리,Farm,보리밭 4년,햇볕 냄새 나는 하루가 좋아요.,cat_brown
+9,나비,Ranch,목장 견습 6개월,꿀벌이랑도 말이 통해요. 아마도요.,cat_calico
+10,모카,Kitchen,카페 주방 2년,거품 내는 소리를 들으면 행복해요.,cat_black
+11,구름,Ranch,처음이에요,느긋하지만 빠뜨리진 않아요.,cat_white
+12,호두,Kitchen,방앗간 3년,맷돌은 저한테 맡겨 주세요.,cat_cream
+13,달래,Farm,산나물 캐기 2년,흙 만지는 게 제일 편해요.,cat_white
+14,까미,Kitchen,간식 공방 1년,간은 꼭 두 번 봐요.,cat_black
+15,유자,Ranch,닭장 청소 1년,달걀은 살살 다룰게요.,cat_cream

@@ -1,167 +1,145 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
-using UnityEngine;
+using CTable;
 using UniRx;
 
-// 층 잠금 진행도. 층 ID는 Floor.csv(CTable.FloorRow)의 Tid이고 씬의 WaypointGroup.Order와 같다(아래→위 1~7: 특별 공방 B2 B1 1F T1 T2 T3).
-// 매장층(FloorType=Store)과 테라스층(FloorType=Terrace)은 각자 UnlockOrder 순서로 따로 해금한다. UnlockOrder 0 = 처음부터 열림(1F, T1, 특별 공방).
-// 특별층(FloorType=Special)은 손님이 오지 않는 생산 공방(레시피 연구대·가공 기계)이고 해금 트랙이 없다.
-// 테이블이 없으면 아래 기본값(Floor.csv와 같은 내용)을 쓴다.
+// 층과 장소. ID는 Floor.csv Tid이고 씬의 WaypointGroup.Order와 같다. 카페 층(매장·테라스)은 똘이에게서 해금하고,
+// 조리실·밭·목장은 손님이 오지 않으며 처음부터 열려 있다.
 public class FloorModel : IModelBase
 {
-    public class FloorInfo
-    {
-        public int Id;
-        public string Name;
-        // 층 이동 목록에 이름 옆으로 붙는 설명(예: "메인 로비"). Floor.csv Desc.
-        public string Desc;
-        public CTable.eFloorType Type;
-        public int UnlockOrder;
-        public int UnlockCost;
-    }
-
-    // Floor.csv가 없을 때만 사용하는 기본 층 구성.
-    private static readonly FloorInfo[] mDefaultFloors =
-    {
-        new FloorInfo { Id = 1, Name = "특별 공방", Desc = "생산 공방", Type = CTable.eFloorType.Special, UnlockOrder = 0, UnlockCost = 0 },
-        new FloorInfo { Id = 2, Name = "B2", Desc = "깊은 지하 매장", Type = CTable.eFloorType.Store, UnlockOrder = 2, UnlockCost = 2000 },
-        new FloorInfo { Id = 3, Name = "B1", Desc = "지하 매장", Type = CTable.eFloorType.Store, UnlockOrder = 1, UnlockCost = 500 },
-        new FloorInfo { Id = 4, Name = "1F", Desc = "메인 로비", Type = CTable.eFloorType.Store, UnlockOrder = 0, UnlockCost = 0 },
-        new FloorInfo { Id = 5, Name = "T1", Desc = "테라스", Type = CTable.eFloorType.Terrace, UnlockOrder = 0, UnlockCost = 0 },
-        new FloorInfo { Id = 6, Name = "T2", Desc = "윗층 테라스", Type = CTable.eFloorType.Terrace, UnlockOrder = 1, UnlockCost = 4000 },
-        new FloorInfo { Id = 7, Name = "T3", Desc = "하늘 테라스", Type = CTable.eFloorType.Terrace, UnlockOrder = 2, UnlockCost = 8000 },
-    };
-
-    private readonly List<FloorInfo> mFloors = new List<FloorInfo>();
+    private readonly List<FloorRow> mFloors = new List<FloorRow>();
     private readonly HashSet<int> mUnlockedFloors = new HashSet<int>();
 
-    // 층 ID 순(아래→위).
-    public IReadOnlyList<FloorInfo> Floors => mFloors;
+    // 층 이동 패널에 보이는 순서(Floor.csv SortOrder).
+    public IReadOnlyList<FloorRow> Floors => mFloors;
     public IEnumerable<int> UnlockedFloors => mUnlockedFloors;
 
-    // 처음 화면에 보여줄 층 = 처음부터 열린 매장층(1F).
+    // 처음 화면에 보여 줄 층 = 처음부터 열린 매장층(1F).
     public int DefaultViewFloor { get; private set; }
 
-    // 해금 상태가 바뀔 때마다 발행(층 해금 팝업 갱신 등).
+    // 해금 상태가 바뀔 때마다 발행(상점·층 이동 패널 갱신).
     public IReadOnlyReactiveProperty<int> UnlockedCount => mUnlockedCount;
     private readonly ReactiveProperty<int> mUnlockedCount = new ReactiveProperty<int>(0);
 
     // 플레이 중 층을 새로 해금했을 때 그 층 ID를 발행한다(세이브 복원 때는 발행하지 않음). 층 기본 배치 적용(UIRootLobby)용.
-    public System.IObservable<int> FloorUnlocked => mFloorUnlocked;
+    public IObservable<int> FloorUnlocked => mFloorUnlocked;
     private readonly Subject<int> mFloorUnlocked = new Subject<int>();
 
-    // 로비 카메라가 지금 보고 있는 층(LobbyFloorCameraController가 갱신). 가구 구매 시 이 층에 스폰한다.
+    // 지금 보고 있는 곳(LobbyFloorCameraController가 갱신). 가구를 사면 이 층에 놓는다.
     public IReadOnlyReactiveProperty<int> ViewingFloor => mViewingFloor;
     private readonly ReactiveProperty<int> mViewingFloor = new ReactiveProperty<int>(0);
+
+    // 마지막으로 본 카페 층. 조리실·밭·목장에서 카페로 돌아갈 때 쓴다.
+    public int LastCafeFloor { get; private set; }
 
     public void Init()
     {
         mFloors.Clear();
+        var table = GameInstance.Table?.GetTable<FloorRow>();
+        if (table != null)
+            mFloors.AddRange(table.All.Values.OrderBy(r => r.SortOrder));
 
-        var group = GameInstance.Table?.GetTable<CTable.FloorRow>();
-        if (group != null && group.All.Count > 0)
-        {
-            foreach (var row in group.All.Values)
-            {
-                mFloors.Add(new FloorInfo
-                {
-                    Id = row.Tid,
-                    Name = string.IsNullOrEmpty(row.Name) ? row.Tid.ToString() : row.Name,
-                    Desc = row.Desc ?? string.Empty,
-                    Type = row.FloorType,
-                    UnlockOrder = row.UnlockOrder,
-                    UnlockCost = (int)System.Math.Clamp(row.UnlockCost, 0L, int.MaxValue),
-                });
-            }
-        }
-        else
-        {
-            Logger.Warning("[FloorModel] Floor 테이블이 없어 기본 층 구성을 사용합니다.");
-            mFloors.AddRange(mDefaultFloors);
-        }
-
-        mFloors.Sort((a, b) => a.Id.CompareTo(b.Id));
-
-        var defaultView = mFloors.Where(f => f.Type == CTable.eFloorType.Store).OrderBy(f => f.UnlockOrder).FirstOrDefault();
-        DefaultViewFloor = defaultView != null ? defaultView.Id : (mFloors.Count > 0 ? mFloors[0].Id : 0);
+        DefaultViewFloor = mFloors.Where(f => f.FloorType == eFloorType.Store).OrderBy(f => f.UnlockOrder).FirstOrDefault()?.Tid ?? 0;
+        LastCafeFloor = DefaultViewFloor;
         mViewingFloor.Value = DefaultViewFloor;
 
-        ResetUnlocks();
-    }
-
-    public FloorInfo GetFloor(int floor)
-    {
-        foreach (var info in mFloors)
+        mUnlockedFloors.Clear();
+        foreach (var row in mFloors)
         {
-            if (info.Id == floor)
-                return info;
+            if (row.UnlockOrder <= 0)
+                mUnlockedFloors.Add(row.Tid);
         }
-        return null;
+        mUnlockedCount.Value = mUnlockedFloors.Count;
     }
 
+    public FloorRow GetFloor(int floor) => mFloors.Find(f => f.Tid == floor);
     public bool Exists(int floor) => GetFloor(floor) != null;
-
     public string GetName(int floor) => GetFloor(floor)?.Name ?? floor.ToString();
-
+    public eFloorType GetFloorType(int floor) => GetFloor(floor)?.FloorType ?? eFloorType.Store;
     public bool IsUnlocked(int floor) => mUnlockedFloors.Contains(floor);
-    // 손님이 디저트를 사러 가는 매장층인지(테라스·특별층이 아님). 테이블에 없는 층은 false.
-    public bool IsStoreFloor(int floor) => GetFloor(floor)?.Type == CTable.eFloorType.Store;
-    public CTable.eFloorType GetFloorType(int floor) => GetFloor(floor)?.Type ?? CTable.eFloorType.Store;
+
+    // 손님이 빵과 음료를 사러 가는 매장층인지.
+    public bool IsStoreFloor(int floor) => GetFloor(floor)?.FloorType == eFloorType.Store;
+    // 손님이 다니고 가구를 놓는 카페 층(매장·테라스)인지.
+    public bool IsCafeFloor(int floor) => IsStoreFloor(floor) || GetFloor(floor)?.FloorType == eFloorType.Terrace;
+
+    // 그 종류의 장소(조리실·밭·목장)는 하나씩이다. 없으면 0.
+    public int GetPlaceFloor(eFloorType type) => mFloors.FirstOrDefault(f => f.FloorType == type)?.Tid ?? 0;
+
+    // step만큼 위(+)·아래(-)에 있는 열린 카페 층. 끝이면 그대로 돌려준다.
+    public int GetNextCafeFloor(int floor, int step)
+    {
+        // SortOrder는 위층부터 매긴다.
+        var opened = mFloors.Where(f => IsCafeFloor(f.Tid) && IsUnlocked(f.Tid)).Select(f => f.Tid).ToList();
+        int index = opened.IndexOf(floor);
+        return index < 0 ? floor : opened[Math.Max(0, Math.Min(opened.Count - 1, index - step))];
+    }
 
     public void SetViewingFloor(int floor)
     {
-        if (Exists(floor))
-            mViewingFloor.Value = floor;
+        if (!Exists(floor))
+            return;
+        if (IsCafeFloor(floor))
+            LastCafeFloor = floor;
+        mViewingFloor.Value = floor;
     }
 
-    // 같은 종류에서 잠긴 층 중 UnlockOrder가 가장 작은 층. 그 종류가 전부 열렸으면 null.
-    public int? GetNextLockedFloor(CTable.eFloorType type)
-    {
-        FloorInfo next = null;
-        foreach (var info in mFloors)
-        {
-            if (info.Type != type || IsUnlocked(info.Id))
-                continue;
+    #region 해금
 
-            if (next == null || info.UnlockOrder < next.UnlockOrder)
-                next = info;
-        }
-        return next?.Id;
+    // 지금 살 수 있는지. 못 사는 까닭은 GetLockReason으로 보여 준다.
+    public bool CanUnlock(int floor) => string.IsNullOrEmpty(GetLockReason(floor)) && !IsUnlocked(floor);
+
+    // 잠긴 까닭 한 줄. 골드만 있으면 열 수 있으면 빈 문자열.
+    public string GetLockReason(int floor)
+    {
+        var row = GetFloor(floor);
+        if (row == null || IsUnlocked(floor))
+            return string.Empty;
+        if (!row.IsReleased)
+            return Localize.Get("Floor_LockLater");
+        if (row.UnlockStage > GameInstance.Model.Cafe.Stage.Value)
+            return Localize.Format("Floor_LockStage", row.UnlockStage);
+
+        var previous = mFloors.FirstOrDefault(f => f.FloorType == row.FloorType && f.UnlockOrder == row.UnlockOrder - 1);
+        return previous != null && !IsUnlocked(previous.Tid) ? Localize.Format("Floor_LockOrder", previous.Name) : string.Empty;
     }
 
-    public int GetUnlockCost(int floor) => GetFloor(floor)?.UnlockCost ?? 0;
-
-    public bool TryUnlockNextFloor(CTable.eFloorType type)
+    public bool TryUnlock(int floor)
     {
-        var next = GetNextLockedFloor(type);
-        if (next == null)
+        if (!CanUnlock(floor) || !GameInstance.Model.Item.TrySpendGold(GetFloor(floor).UnlockCost))
             return false;
 
-        int cost = GetUnlockCost(next.Value);
-        var gold = GameInstance.Model.Item.GetWealth(CTable.eMoneyType.Gold);
-        if (gold == null || gold.Count.Value < cost)
-            return false;
-
-        gold.Consume(cost);
-        Unlock(next.Value);
+        mUnlockedFloors.Add(floor);
+        mUnlockedCount.Value = mUnlockedFloors.Count;
+        mFloorUnlocked.OnNext(floor);
+        GameInstance.Save.RequestSave();
         return true;
     }
 
-    // 세이브 복원 — 기본 개방 층에 저장된 층을 더한다. 테이블에 없는 층 ID는 무시한다.
-    public void RestoreUnlockedFloors(IEnumerable<int> floors)
+    #endregion
+
+    public void WriteSave(SaveData data)
     {
-        ResetUnlocks();
+        data.UnlockedFloors.AddRange(mUnlockedFloors);
+        data.CurrentPlace = mViewingFloor.Value;
+        data.LastCafeFloor = LastCafeFloor;
+    }
 
-        if (floors != null)
+    // 처음부터 열린 층에 저장된 층을 더한다. 표에 없는 층 ID는 무시한다.
+    public void ReadSave(SaveData data)
+    {
+        foreach (int floor in data.UnlockedFloors)
         {
-            foreach (int floor in floors)
-            {
-                if (Exists(floor))
-                    mUnlockedFloors.Add(floor);
-            }
+            if (Exists(floor))
+                mUnlockedFloors.Add(floor);
         }
-
         mUnlockedCount.Value = mUnlockedFloors.Count;
+
+        if (IsUnlocked(data.LastCafeFloor) && IsCafeFloor(data.LastCafeFloor))
+            LastCafeFloor = data.LastCafeFloor;
+        if (IsUnlocked(data.CurrentPlace))
+            SetViewingFloor(data.CurrentPlace);
     }
 
     public void Dispose()
@@ -171,25 +149,5 @@ public class FloorModel : IModelBase
         mUnlockedCount.Dispose();
         mFloorUnlocked.Dispose();
         mViewingFloor.Dispose();
-    }
-
-    private void ResetUnlocks()
-    {
-        mUnlockedFloors.Clear();
-        foreach (var info in mFloors)
-        {
-            if (info.UnlockOrder <= 0)
-                mUnlockedFloors.Add(info.Id);
-        }
-        mUnlockedCount.Value = mUnlockedFloors.Count;
-    }
-
-    private void Unlock(int floor)
-    {
-        if (!mUnlockedFloors.Add(floor))
-            return;
-
-        mUnlockedCount.Value = mUnlockedFloors.Count;
-        mFloorUnlocked.OnNext(floor);
     }
 }

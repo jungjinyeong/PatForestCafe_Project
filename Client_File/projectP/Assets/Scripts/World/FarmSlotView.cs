@@ -1,0 +1,247 @@
+using CTable;
+using TMPro;
+using UnityEngine;
+
+// 밭·목장의 칸 하나. 심은 것과 진행을 그리고, 상태마다 말풍선(더하기·수확할 재료·상자·돌보기)을 띄운다.
+public class FarmSlotView : MonoBehaviour, IWorldTarget
+{
+    // 칸마다 움직임이 어긋나게 하는 시간 차이(초).
+    private const float MOTION_PHASE = 0.37f;
+
+    [Tooltip("칸 번호(1~6).")]
+    [SerializeField] private int mIndex = 1;
+    [SerializeField] private SpriteRenderer mBody;
+    [SerializeField] private CropVisualTable mVisuals;
+    [Tooltip("잠긴 칸에 보이는 여는 비용. 다음에 열 칸에만 보인다.")]
+    [SerializeField] private TextMeshPro mCostText;
+    [Tooltip("직원이 수확하러 와서 서는 자리.")]
+    [SerializeField] private Transform mWorkPoint;
+
+    [Header("Gauge")]
+    [Tooltip("그림 아래 끝(칸의 기준점)에서 막대까지.")]
+    [SerializeField] private Vector3 mGaugeOffset = new Vector3(0f, -0.2f, 0f);
+    [SerializeField] private Vector2 mGaugeSize = new Vector2(1.25f, 0.1875f);
+
+    private WorldGaugeBar mGauge;
+    private WorldBadge mBadge;
+    private Vector3 mBodyPosition;
+    private bool mIsPressed;
+
+    public FarmSlotData Slot { get; private set; }
+    public Vector3 WorkPosition => mWorkPoint != null ? mWorkPoint.position : transform.position;
+
+    public Transform TargetTransform => this != null ? transform : null;
+    // 흔들리거나 뛰는 동안에도 제자리로 답한다(붙어 있는 카드가 흔들리지 않게).
+    public Bounds TargetBounds
+    {
+        get
+        {
+            var picture = mBody.sprite != null ? mBody.sprite.bounds : new Bounds(Vector3.zero, Vector3.one);
+            return new Bounds(transform.TransformPoint(mBodyPosition + picture.center), Vector3.Scale(picture.size, transform.lossyScale));
+        }
+    }
+
+    public string TargetName
+    {
+        get
+        {
+            if (!Slot.IsUnlocked.Value)
+                return FarmModel.GetSlotName(Slot);
+            var crop = GameInstance.Table.Get<IngredientRow>(Slot.ItemTid.Value);
+            return crop != null ? crop.GrowerName : Localize.Format("Farm_EmptyName", FarmModel.GetPlaceName(Slot.Place));
+        }
+    }
+
+    public SpriteRenderer TargetRenderer => mBody;
+    public bool HasClaim => Slot != null && Slot.State.Value == eFarmSlotState.Ready;
+
+    private bool IsNextLocked => !Slot.IsUnlocked.Value && GameInstance.Model.Farm.GetNextSlotIndex(Slot.Place) == Slot.Index;
+
+    public void Init(eIngredientPlace place)
+    {
+        Slot = GameInstance.Model.Farm.GetSlot(place, mIndex);
+        mBodyPosition = mBody.transform.localPosition;
+        mGauge = new WorldGaugeBar(transform, mGaugeOffset, mGaugeSize, WorldGaugeBar.GREEN);
+    }
+
+    private void Update()
+    {
+        if (Slot == null || GameInstance.Model?.Farm == null)
+            return;
+
+        bool isUnlocked = Slot.IsUnlocked.Value;
+        var state = Slot.State.Value;
+        mBody.sprite = !isUnlocked ? mVisuals.LockedSprite : state == eFarmSlotState.Empty ? mVisuals.EmptySprite
+            : mVisuals.GetSprite(Slot.ItemTid.Value, state == eFarmSlotState.Ready ? 1f : Slot.Ratio);
+
+        Move(isUnlocked && state != eFarmSlotState.Empty, state);
+
+        mCostText.gameObject.SetActive(IsNextLocked);
+        if (mCostText.gameObject.activeSelf)
+            mCostText.text = TextFormat.Gold(FarmModel.GetSlotCost(Slot.Place, Slot.Index));
+
+        mGauge.SetVisible(isUnlocked && state == eFarmSlotState.Growing);
+        mGauge.SetRatio(Slot.Ratio);
+        RefreshBadge(isUnlocked, state);
+    }
+
+    public void SetPressed(bool isPressed) => mIsPressed = isPressed;
+
+    public bool HandleTap()
+    {
+        if (!Slot.IsUnlocked.Value)
+            return false;
+
+        switch (Slot.State.Value)
+        {
+            case eFarmSlotState.Empty:
+                LobbyNavigator.OpenChat(Slot);
+                return true;
+            case eFarmSlotState.Ready:
+                Harvest();
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    public string GetBubbleText() => null;
+    public WorldCardButton GetBubbleButton() => null;
+
+    public bool BuildCard(WorldCardContent card)
+    {
+        if (Slot == null)
+            return false;
+
+        var model = GameInstance.Model;
+        card.Title = FarmModel.GetSlotName(Slot);
+        if (!Slot.IsUnlocked.Value)
+        {
+            BuildLockedCard(card);
+            return true;
+        }
+
+        int itemTid = Slot.ItemTid.Value;
+        var worker = model.Staff.GetWorker(Slot.Post);
+        card.Title = Localize.Format("Card_SlotTitle", FarmModel.GetSlotName(Slot), model.Storage.GetName(itemTid));
+
+        void Change() => LobbyNavigator.OpenChat(Slot);
+        if (Slot.State.Value == eFarmSlotState.Paused)
+        {
+            card.Status = Localize.Get("Card_SlotPaused");
+            card.IsWarning = true;
+            card.AddButton(Localize.Get("Card_BtnStorage"), () => LobbyNavigator.OpenStorage(itemTid), eCardButtonStyle.Main);
+        }
+        else if (Slot.State.Value == eFarmSlotState.Ready)
+        {
+            card.Status = Localize.Get("Card_SlotReady");
+            card.Progress = 1f;
+            card.AddButton(Localize.Format("Card_BtnHarvest", Slot.BaseYield), Harvest, eCardButtonStyle.Main);
+            card.AddButton(Localize.Get("Card_BtnStaff"), () => LobbyNavigator.OpenStaff(Slot.Post));
+        }
+        else
+        {
+            int level = worker != null ? worker.Level.Value : 1;
+            card.Status = Localize.Format("Card_SlotGrowing", TextFormat.Seconds(Slot.SecondsLeft), Slot.BaseYield * level);
+            card.Progress = Slot.Ratio;
+            if (worker == null)
+                card.AddButton(Localize.Get("Card_BtnStaff"), () => LobbyNavigator.OpenStaff(Slot.Post), eCardButtonStyle.Main);
+            else if (Slot.IsCaring)
+                card.AddButton(Localize.Format("Card_Caring", TextFormat.Seconds(Slot.CareLeft)), null, eCardButtonStyle.Main, string.Empty);
+            else if (Slot.CareCooldownLeft > 0f)
+                card.AddButton(Localize.Format("Card_CareWait", TextFormat.Seconds(Slot.CareCooldownLeft)), null, eCardButtonStyle.Main, string.Empty);
+            else
+                card.AddButton(Localize.Get("Card_BtnCare"), Care, eCardButtonStyle.Main);
+        }
+
+        card.AddLine(Localize.Get("Side_Storage"), Localize.Format("Common_CountOf", model.Storage.GetCount(itemTid), Balance.StorageMax), () => LobbyNavigator.OpenStorage(itemTid));
+        card.AddLine(Localize.Get("Card_Worker"), worker != null ? Localize.Format("Staff_NameLevel", worker.Name, worker.Level.Value) : Localize.Get("Common_None"));
+        card.AddLine(Localize.Get("Card_UsedFor"), IngredientUse.GetSummary(itemTid));
+        card.AddButton(Localize.Get("Card_BtnChangeSeed"), Change);
+        return true;
+    }
+
+    private void Harvest()
+    {
+        if (GameInstance.Model.Farm.Harvest(Slot) > 0)
+            GameInstance.Sound.PlayUI(eUISound.Get);
+    }
+
+    private void Care()
+    {
+        if (GameInstance.Model.Farm.TryCare(Slot))
+            GameInstance.Sound.PlayUI(eUISound.Get);
+    }
+
+    // 작물은 바람에 흔들리고, 동물은 숨 쉬다가 받을 것이 생기면 뛴다. 누르고 있으면 한 칸 내려간다.
+    private void Move(bool isPlanted, eFarmSlotState state)
+    {
+        bool isRanch = Slot.Place == eIngredientPlace.Ranch;
+        float phase = mIndex * MOTION_PHASE;
+        float height = mIsPressed ? -WorldMotion.DOT : 0f;
+        if (isPlanted && isRanch)
+            height += state == eFarmSlotState.Ready ? WorldMotion.Hop() : state == eFarmSlotState.Growing ? WorldMotion.Breathe(phase) : 0f;
+
+        float angle = isPlanted && !isRanch ? WorldMotion.Sway(phase) : 0f;
+        mBody.transform.SetLocalPositionAndRotation(mBodyPosition + new Vector3(0f, height, 0f), Quaternion.Euler(0f, 0f, angle));
+    }
+
+    private void BuildLockedCard(WorldCardContent card)
+    {
+        var farm = GameInstance.Model.Farm;
+        card.Status = Localize.Get("Card_Locked");
+        if (!IsNextLocked)
+        {
+            card.AddLine(Localize.Get("Card_Need"), Localize.Format("Card_SlotOrder", farm.GetNextSlotIndex(Slot.Place)));
+            return;
+        }
+
+        long cost = FarmModel.GetSlotCost(Slot.Place, Slot.Index);
+        string reason = FurnitureCard.GetLockReason(FarmModel.GetSlotStage(Slot.Place, Slot.Index), cost);
+        card.AddLine(Localize.Get("Card_UnlockCost"), TextFormat.Gold(cost));
+        if (reason != null)
+            card.AddLine(Localize.Get("Card_Need"), reason);
+        card.AddButton(Localize.Get("Common_Unlock"), () => farm.TryBuySlot(Slot.Place), eCardButtonStyle.Main, reason);
+    }
+
+    private void RefreshBadge(bool isUnlocked, eFarmSlotState state)
+    {
+        if (!isUnlocked)
+        {
+            mBadge?.Hide();
+            return;
+        }
+
+        var storage = GameInstance.Model.Storage;
+        switch (state)
+        {
+            case eFarmSlotState.Empty:
+                Show(GameIcons.Get("world_plus"), false, eBadgeMark.None);
+                break;
+            case eFarmSlotState.Ready:
+                Show(storage.GetIcon(Slot.ItemTid.Value), true, eBadgeMark.None, "+" + Slot.BaseYield);
+                break;
+            case eFarmSlotState.Paused:
+                Show(GameIcons.Get("world_box"), true, eBadgeMark.Bang);
+                break;
+            default:
+                if (Slot.IsCaring)
+                    Show(GameIcons.Get("world_up"), false, eBadgeMark.None);
+                else if (GameInstance.Model.Staff.GetWorker(Slot.Post) == null)
+                    Show(GameIcons.Get("world_staff"), false, eBadgeMark.None);
+                else
+                    mBadge?.Hide();
+                break;
+        }
+    }
+
+    // 말풍선은 지금 그림의 위 끝에 붙는다(작물마다 키가 다르다).
+    private void Show(Sprite icon, bool isYellow, eBadgeMark mark, string text = null)
+    {
+        mBadge ??= WorldBadge.Create(transform, Vector3.zero);
+        if (mBadge == null)
+            return;
+        mBadge.SetPosition(mBodyPosition + new Vector3(0f, mBody.sprite != null ? mBody.sprite.bounds.max.y : 0f, 0f));
+        mBadge.Show(icon, isYellow, mark, text);
+    }
+}

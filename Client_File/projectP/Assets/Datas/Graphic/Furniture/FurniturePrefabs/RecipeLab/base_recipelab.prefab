@@ -89,7 +89,7 @@ SpriteRenderer:
   m_Size: {x: 4.203125, y: 3.890625}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
-  m_WasSpriteAssigned: 1
+  m_WasSpriteAssigned: 0
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
 --- !u!1 &6793828764429043799
@@ -103,7 +103,7 @@ GameObject:
   - component: {fileID: 4948064582157938159}
   - component: {fileID: 1972550431001564774}
   - component: {fileID: 7000740522248090103}
-  - component: {fileID: 4139067647919028589}
+  - component: {fileID: 1980566209364133153}
   m_Layer: 7
   m_Name: base_recipelab
   m_TagString: Untagged
@@ -190,7 +190,7 @@ MonoBehaviour:
   mValidColor: {r: 1, g: 1, b: 1, a: 1}
   mInvalidColor: {r: 1, g: 0.4, b: 0.4, a: 0.6}
   mClearanceOffsets: []
---- !u!114 &4139067647919028589
+--- !u!114 &1980566209364133153
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -199,6 +199,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 6793828764429043799}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d29eae22f2a83584db675579278af53d, type: 3}
+  m_Script: {fileID: 11500000, guid: 936e610cc4631184fa752cee31e23628, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Intaraction_Desk
+  m_EditorClassIdentifier: Assembly-CSharp::Intaraction_RecipeLab
+  mBadgeOffset: {x: 0, y: 1.55, z: 0}

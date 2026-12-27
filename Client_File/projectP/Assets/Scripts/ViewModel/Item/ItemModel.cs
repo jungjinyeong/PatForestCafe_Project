@@ -52,6 +52,41 @@ public partial class ItemModel : IModelBase
 
     public IEnumerable<WealthData> GetAllWealth() => mDicWealths.Values;
 
+    // 연구권(레시피 연구 1회에 1장). 찍찍이에게 산다.
+    public const int TICKET_TID = 1002;
+
+    public int Gold => GetWealth(eMoneyType.Gold)?.Count.Value ?? 0;
+    public int Ticket => Get(TICKET_TID)?.Count.Value ?? 0;
+
+    public bool TryBuyTicket()
+    {
+        var row = GameInstance.Table.Get<CTable.ItemRow>(TICKET_TID);
+        if (row == null || !TrySpendGold(row.Price))
+            return false;
+
+        Add(TICKET_TID);
+        GameInstance.Save.RequestSave();
+        return true;
+    }
+
+    public void AddGold(long amount)
+    {
+        var gold = GetWealth(eMoneyType.Gold);
+        if (gold != null && amount > 0)
+            gold.Set((int)System.Math.Min(int.MaxValue, gold.Count.Value + amount));
+    }
+
+    // 골드를 쓰는 곳은 모두 여기를 거친다. 누른 순간의 골드로 다시 확인하고, 모자라면 아무것도 하지 않는다.
+    public bool TrySpendGold(long cost)
+    {
+        var gold = GetWealth(eMoneyType.Gold);
+        if (gold == null || cost < 0 || gold.Count.Value < cost)
+            return false;
+
+        gold.Set((int)(gold.Count.Value - cost));
+        return true;
+    }
+
     #endregion
 
     public void SetByTid(int tid, int amount)

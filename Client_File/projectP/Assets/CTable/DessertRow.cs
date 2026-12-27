@@ -8,13 +8,12 @@ namespace CTable
     {
         public override int key => Tid;
         public int Tid;
-        public int DessertIngredient1;
-        public int DessertIngredient2;
-        public int DessertIngredient3;
-        public int DessertIngredient4;
-        public int DessertIngredient5;
+        public int ProcessedTid;
+        public int ProcessedCount;
+        public int UnlockStage;
         public long RecipePrice;
-        public string Tags;
+        public bool IsDefaultKnown;
+        public int SortOrder;
         public string DescKey;
         public string DescSource;
         public string Desc => Localize.Get(DescKey, DescSource);

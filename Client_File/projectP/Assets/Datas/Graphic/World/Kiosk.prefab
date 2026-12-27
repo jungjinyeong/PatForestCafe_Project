@@ -46,7 +46,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Waypoint
   mWaypointType: 196610
   mScale: 1
-  mTableId: 0
   mNeighbors: []
 --- !u!1 &5690215719080729931
 GameObject:
@@ -137,7 +136,7 @@ SpriteRenderer:
   m_Size: {x: 2.69, y: 2.49}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
-  m_WasSpriteAssigned: 1
+  m_WasSpriteAssigned: 0
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
 --- !u!1 &8134946827525912494
@@ -189,5 +188,6 @@ MonoBehaviour:
   mLineSlotStep: {x: 0, y: -0.6, z: 0}
   mGaugeOffset: {x: 0, y: 1.6, z: 0}
   mGaugeSize: {x: 0.8, y: 0.12}
-  mGaugeBackgroundColor: {r: 0, g: 0, b: 0, a: 0.6}
-  mGaugeFillColor: {r: 0.95, g: 0.75, b: 0.3, a: 1}
+  mOnSprite: {fileID: 0}
+  mOffSprite: {fileID: 0}
+  mBadgeOffset: {x: 0, y: 1.9, z: 0}

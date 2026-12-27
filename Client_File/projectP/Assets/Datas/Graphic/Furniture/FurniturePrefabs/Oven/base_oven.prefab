@@ -89,7 +89,7 @@ SpriteRenderer:
   m_Size: {x: 4.203125, y: 3.890625}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
-  m_WasSpriteAssigned: 1
+  m_WasSpriteAssigned: 0
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
 --- !u!1 &6793828764429043799
@@ -202,3 +202,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d13de2fcf0cb0694f9228ef2b6d325cb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Intaraction_Oven
+  mGaugeOffset: {x: 0, y: -1.18, z: 0}
+  mGaugeSize: {x: 1.5, y: 0.1875}
+  mBadgeOffset: {x: 0, y: 1.05, z: 0}

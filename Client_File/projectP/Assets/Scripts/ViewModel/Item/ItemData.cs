@@ -25,7 +25,6 @@ public class ItemData
     public virtual void Add(int amount)
     {
         mCount.Value += amount;
-        Logger.Log($"[ItemData] Add Tid: {Tid}, Amount: {amount}, New Count: {mCount.Value}");
     }
 
     public virtual void Set(int amount)

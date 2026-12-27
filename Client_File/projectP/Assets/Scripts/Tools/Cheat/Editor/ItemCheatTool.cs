@@ -1,4 +1,3 @@
-using Extension;
 #if UNITY_EDITOR
 using System;
 using System.Collections.Generic;
@@ -6,23 +5,24 @@ using System.Linq;
 using UnityEditor;
 using UnityEngine;
 
-// 아이템 치트 툴 — Play 모드에서 재화/아이템/음료 재료/빵 재료 수량을 바로 조절한다.
+// 아이템 치트 툴 — Play 모드에서 재화/아이템/창고(원재료·가공품·빵) 수량을 바로 조절한다.
 // 런타임 모델(GameInstance.Model)을 직접 건드리므로 Play 모드 + GameInstance 초기화 이후에만 동작한다.
-// 주의: 30초 자동 저장/종료 시 저장 때문에 바꾼 수량이 실제 save.json에 남는다.
+// 주의: 자동 저장/종료 시 저장 때문에 바꾼 수량이 실제 save.json에 남는다.
 public class ItemCheatTool : EditorWindow
 {
     private enum eTab
     {
         Wealth,
         Item,
-        DrinkIngredient,
-        DessertIngredient,
+        Raw,
+        Processed,
+        Bread,
     }
 
-    private static readonly string[] TAB_NAMES = { "재화", "아이템", "음료 재료", "빵 재료" };
+    private static readonly string[] TAB_NAMES = { "재화", "아이템", "원재료", "가공품", "빵" };
     private static readonly int[] QUICK_AMOUNTS = { 1, 10, 100, 1000, 10000 };
 
-    // 한 행에서 조작할 대상. 모델 타입이 제각각(WealthData/ItemData/IngredientData)이라 델리게이트로 감싼다.
+    // 한 행에서 조작할 대상. 모델 타입이 제각각(WealthData/ItemData/StorageItemData)이라 델리게이트로 감싼다.
     private class Entry
     {
         public int Tid;
@@ -59,7 +59,7 @@ public class ItemCheatTool : EditorWindow
             return;
         }
 
-        if (GameInstance.Model == null || GameInstance.Model.Item == null || GameInstance.Model.Ingredient == null || GameInstance.Table == null)
+        if (GameInstance.Model == null || GameInstance.Model.Item == null || GameInstance.Model.Storage == null || GameInstance.Table == null)
         {
             EditorGUILayout.HelpBox("GameInstance 초기화를 기다리는 중입니다.", MessageType.Warning);
             return;
@@ -163,7 +163,7 @@ public class ItemCheatTool : EditorWindow
     {
         using (new EditorGUILayout.HorizontalScope())
         {
-            EditorGUILayout.HelpBox("자동 저장(30초)·종료 시 저장으로 바꾼 수량이 실제 save.json에 남습니다.", MessageType.None);
+            EditorGUILayout.HelpBox("자동 저장·종료 시 저장으로 바꾼 수량이 실제 save.json에 남습니다.", MessageType.None);
 
             if (GUILayout.Button("지금 저장", GUILayout.Width(80), GUILayout.Height(38)) && GameInstance.Save != null)
                 GameInstance.Save.Save();
@@ -208,34 +208,26 @@ public class ItemCheatTool : EditorWindow
                 }
                 break;
 
-            case eTab.DrinkIngredient:
-                AddIngredientEntries(entries, GameInstance.Table.GetTable<CTable.IngredientRow>()?.All.Values.Where(r => r.IsDrink()).Select(r => r.Tid));
-                break;
-
-            case eTab.DessertIngredient:
-                AddIngredientEntries(entries, GameInstance.Table.GetTable<CTable.IngredientRow>()?.All.Values.Where(r => r.IsDessert()).Select(r => r.Tid));
-                break;
+            case eTab.Raw: AddStorageEntries(entries, eStorageKind.Raw); break;
+            case eTab.Processed: AddStorageEntries(entries, eStorageKind.Processed); break;
+            case eTab.Bread: AddStorageEntries(entries, eStorageKind.Bread); break;
         }
 
         return entries.OrderBy(e => e.Tid).ToList();
     }
 
-    // 음료/빵 재료는 IngredientModel 하나에 섞여 있어 Ingredient.csv의 Type으로 구분한다(Both는 양쪽 탭에 모두 나온다).
-    private static void AddIngredientEntries(List<Entry> entries, IEnumerable<int> tids)
+    // 한 칸의 최대 수(Balance.StorageMax)를 넘으면 최대 수로 맞춰진다.
+    private static void AddStorageEntries(List<Entry> entries, eStorageKind kind)
     {
-        if (tids == null) return;
-
-        foreach (int tid in tids)
+        foreach (var item in GameInstance.Model.Storage.GetByKind(kind))
         {
-            var ingredient = GameInstance.Model.Ingredient.Get(tid);
-            if (ingredient == null) continue;
-
+            var target = item;
             entries.Add(new Entry
             {
-                Tid = ingredient.Tid,
-                Name = ingredient.Name,
-                GetCount = () => ingredient.Count.Value,
-                SetCount = amount => ingredient.Set(amount),
+                Tid = target.Tid,
+                Name = target.Name,
+                GetCount = () => target.Count.Value,
+                SetCount = amount => target.Set(Mathf.Min(amount, Balance.StorageMax)),
             });
         }
     }

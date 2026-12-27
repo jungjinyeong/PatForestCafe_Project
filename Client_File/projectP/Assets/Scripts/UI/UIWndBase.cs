@@ -11,6 +11,11 @@ public abstract class UIWndBase : UIBase
 {
     [SerializeField, ShowIf(nameof(IsPopup))] private UIButtonEx mBtnClose;
     [SerializeField, ShowIf(nameof(IsPopup))] private UIButtonEx mBtnBgClose;
+    [Tooltip("열릴 때 아래에서 살짝 올라오는 부분(뒤의 어두운 바탕은 뺀다). 비우면 바로 나타난다.")]
+    [SerializeField, ShowIf(nameof(IsPopup))] private RectTransform mRiseRoot;
+
+    private readonly SerialDisposable mRising = new SerialDisposable();
+    private Vector2 mRisePosition;
 
     private bool IsPopup => UIManager.GetLayerType(GetUIType()) == eUILayerType.Popup;
 
@@ -24,6 +29,9 @@ public abstract class UIWndBase : UIBase
             mBtnClose.OnSubscribeOnClick(SelfClose).AddTo(this);
         if(mBtnBgClose != null)
             mBtnBgClose.OnSubscribeOnClick(SelfClose).AddTo(this);
+        if (mRiseRoot != null)
+            mRisePosition = mRiseRoot.anchoredPosition;
+        mRising.AddTo(this);
 
         Localize.OnChanged
             .Where(_ => gameObject.activeInHierarchy)
@@ -40,6 +48,8 @@ public abstract class UIWndBase : UIBase
     public virtual void Open()
     {
         Active();
+        if (mRiseRoot != null)
+            mRising.Disposable = UIMotion.RiseCard(offset => mRiseRoot.anchoredPosition = mRisePosition + new Vector2(0f, offset)).Subscribe();
     }
 
     public void Close()
@@ -49,6 +59,7 @@ public abstract class UIWndBase : UIBase
 
     protected void SelfClose()
     {
+        GameInstance.Sound.PlayUI(eUISound.Close);
         UIMgr.Close(GetUIType());
     }
 

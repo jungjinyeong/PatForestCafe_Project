@@ -3,9 +3,9 @@ using UnityEngine;
 using TMPro;
 using Extension;
 
-// 배치 화면 위쪽 버튼 줄(프리팹 UI_PlacementActionBar, UI_HudController 탑바 줄). 배치 모드일 때만 보인다.
-// [배치 모드] 표시 + [되돌리기] [배치 초기화] [배치 완료] + "배치 n / m"(보고 있는 층 기준, Floor.csv MaxPlacement).
-// 배치 모드 동안은 같은 줄의 영업 상태 버튼·카페 레벨을 숨긴다(mHideWhileEditing).
+// 배치 모드일 때 상단 바에 보이는 버튼 줄(프리팹 UI_HudController).
+// "배치 n / m"(보고 있는 층 기준, Floor.csv MaxPlacement) + [되돌리기] [초기화] [배치 완료].
+// 배치 모드 동안은 같은 줄의 영업 상태 버튼·카페 단계를 숨긴다(mHideWhileEditing).
 // UIHudController.Init()에서 Init()을 호출한다.
 public class UIPlacementActionBar : MonoBehaviour
 {
@@ -76,7 +76,7 @@ public class UIPlacementActionBar : MonoBehaviour
 
     private void OnClickReset()
     {
-        GameInstance.UI.Open<UIPopupConfirm, UIPopupConfirm.Param>(eUIType.PopupConfirm, new UIPopupConfirm.Param
+        LobbyNavigator.Confirm(new UIPopupConfirm.Param
         {
             Title = Localize.Get("Placement_Reset"),
             Message = Localize.Get("Placement_ResetMessage"),

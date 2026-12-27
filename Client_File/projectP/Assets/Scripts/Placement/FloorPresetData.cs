@@ -22,8 +22,6 @@ public class FloorPresetData : ScriptableObject
         public Vector2Int Cell;
         public CTable.eFurnitureDirection Direction;
         public bool FlipX;
-        // 디저트 진열대의 진열 종류. 0이면 미지정(첫 사용 때 정해짐).
-        public int AssignedDessertTid;
         // true = 옮기기/철거 불가, 보유 수에 안 잡힘. false = 무료 지급(보유 +1), 일반 가구처럼 다룸.
         public bool Fixed;
         // 색상 번호(FurnitureVisualData 색상 목록 순서). 기존 에셋은 0.

@@ -2,6 +2,18 @@
 
 이 폴더가 **최신 기획**입니다. 2026-12-24 내용이고, 기획을 정하는 사람은 진하 님입니다.
 
+## 기준이 되는 세 문서
+
+진하 님이 "통합 기획서 v5", "터치 가이드", "도트 UX"라고 부르는 문서는 모두 이 폴더에 있습니다. 구현할 때는 아래 파일을 읽습니다. 웹 페이지는 사람이 보는 원본이라 열지 못해도 됩니다.
+
+| 문서 | 이 폴더의 파일 | 웹 페이지 |
+| --- | --- | --- |
+| 숲속 카페 통합 기획서 v5 | `GDD_v5.md` | https://claude.ai/artifact/UsYqmsBAGsNWVU7dT6fnWB |
+| 숲속 카페 터치 가이드 | `ScreenSpec.md`, `CommonRules.md`, `Screens/` | https://claude.ai/artifact/NGLZXPaezqMsgsfasSsfZK |
+| 숲속 카페 도트 UX | `DotUX.md`, `DotUXPrototype/` | https://claude.ai/artifact/3MCFPbkm7EcenEgvaUvwW5 |
+
+파일은 2026-12-24 22:23에 고친 웹 페이지와 내용이 같습니다. 그 뒤에 웹 페이지를 고치면 이 폴더의 파일도 함께 고쳐야 합니다.
+
 ## 이 폴더의 파일
 
 | 파일 | 내용 | 언제 읽나 |
@@ -10,6 +22,7 @@
 | `ScreenSpec.md` | 화면 22개의 구현 명세. 조건, 화면 표시, 누르면 하는 일 | 특정 화면을 만들 때 |
 | `CommonRules.md` | 누름 우선순위, 상태 전환, 계산 순서, 저장할 값, 확인 목록 | 구현을 시작하기 전, 끝나고 확인할 때 |
 | `DotUX.md` | 도트 크기, 글꼴, 색, 누를 때의 반응, 단축키 | UI와 연출을 만들 때 |
+| `Implementation.md` | 지금 구현된 상태, 대신 정한 것, 아직 없는 것 | 이미 만든 기능을 고치기 전에 |
 | `Screens/` | 화면 그림 22장 | `ScreenSpec.md`에서 함께 보임 |
 | `DotUXPrototype/index.html` | 브라우저에서 눌러 보는 시안 | 움직임을 직접 볼 때. 임시 그림이 섞여 있으니 게임 리소스로 쓰지 않음 |
 
@@ -31,7 +44,7 @@
 1. 기획 내용은 이 폴더가 우선입니다. 이 폴더 안에서 서로 다르면 진하 님에게 묻습니다.
 2. 코딩 규칙, 폴더 구조, 수정 금지 파일은 프로젝트의 `CLAUDE.md`를 따릅니다. v5를 구현하는 데 `Assets/CSV/`나 `Assets/CTable/` 수정이 필요하면 먼저 물어봅니다.
 3. UI 프리팹과 스크립트를 만드는 방법은 `../GameDesign/UIConvention.md`를 따릅니다.
-4. `../GameDesign/`의 나머지 문서는 **지금 구현된 상태**를 설명합니다. 코드를 이해할 때 쓰고, 앞으로 만들 모습은 v5를 봅니다.
+4. 지금 구현된 상태는 `Implementation.md`에 있습니다. `../GameDesign/`의 나머지 문서는 v5 이전 코드를 설명합니다.
 
 ## 기존 문서 구분
 
@@ -41,22 +54,22 @@
 | --- | --- | --- |
 | `UIConvention.md`, `GameEnvironment.md`, `GenreReference.md` | 계속 씀 | 그대로 따름 |
 | `DevGoals.md` | 계속 씀 | 방향은 그대로. 가공섬 부분만 v5의 밭, 목장, 조리실로 읽음 |
-| `Lobby.md` | 현재 구현 | v5 2장과 비교 |
-| `Counter.md` | 현재 구현 | v5 4장, 6장과 비교. 게임을 끈 동안의 수익은 v5에 없음 |
-| `OvenProduction.md` | 현재 구현 | v5 9장과 비교 |
-| `SpecialDrinkProduction.md` | 현재 구현 | v5 10장, 11장과 비교 |
-| `Collection.md` | 현재 구현 | v5 11장과 비교. 이름이 '책장'으로 바뀜 |
-| `IngredientIsland.md` | 현재 구현, 없앨 예정 | v5 7장, 8장으로 대체 |
-| `RecipeLabNoteDirectionPlan.md` | 현재 구현 | 연구 연출의 작업 기록. 연구 규칙은 v5 11장 |
+| `Lobby.md` | v5 이전 구현 | v5 2장과 비교 |
+| `Counter.md` | v5 이전 구현 | v5 4장, 6장과 비교. 게임을 끈 동안의 수익은 v5에 없음 |
+| `OvenProduction.md` | v5 이전 구현 | v5 9장과 비교 |
+| `SpecialDrinkProduction.md` | v5 이전 구현 | v5 10장, 11장과 비교 |
+| `Collection.md` | v5 이전 구현 | v5 11장과 비교. 이름이 '책장'으로 바뀜 |
+| `IngredientIsland.md` | 없앤 기능 | v5 7장, 8장으로 대체 |
+| `RecipeLabNoteDirectionPlan.md` | v5 이전 구현 | 연구 연출의 작업 기록. 연구 규칙은 v5 11장 |
 | `ImplementationOrder.md`, `WebPrototypeGap.md` | 작업 기록 | 과거에 무엇을 왜 바꿨는지 찾을 때만 |
 | `forest_cafe_gdd-v4-impl-review.html` | 지난 기획서 (v4) | "구현이 다름" 메모는 현재 구현을 파악할 때 유용함 |
 | 저장소의 `Plan_File/` | 지난 기획서 (2021년 초기 기획) | 참고만. 모바일, 광고, 냥코인, 가공섬 미니게임은 v5에 없음 |
 
-## 현재 구현과 v5의 큰 차이
+## v5 이전 구현과 v5의 큰 차이
 
-기존 문서에 적힌 구현 상태와 v5를 비교한 표입니다. **코드를 직접 확인한 결과가 아니므로** 작업 전에 코드에서 다시 확인하세요.
+v5를 구현하기 전(2026-12-24)에 비교한 표입니다. 2026-12-25에 v5로 바꿨고, 하루 길이만 진하 님의 결정으로 720초를 유지합니다. 지금 상태는 `Implementation.md`를 봅니다.
 
-| 항목 | 기존 문서의 현재 구현 | v5 |
+| 항목 | v5 이전 구현 | v5 |
 | --- | --- | --- |
 | 층 | 특별 공방, B2, B1, 1F, T1~T3의 7층 | 조리실, B3~B1, 1F, T1~T3의 8층. 지하는 B3까지 [결정, 2026-12-24] |
 | 재료 수급 | 가공섬 화면에서 시설을 누르면 재료 1개. 일꾼이 자동 생산하는 공방은 들어가는 길이 없음 | 가공섬 없음 [결정]. 밭과 목장에서 직원이 자동 수확 |

@@ -1,10 +1,13 @@
-Tid,Name,FloorType,UnlockOrder,UnlockCost,Desc,MaxPlacement
-int,string,Enum(eFloorType),int,long,<string>,int
-@층ID(아래→위 =WaypointGroup.Order),@표시이름,@층종류(Enum.csv eFloorType: Store=매장 Terrace=테라스 Special=특별층),@해금순서(0=기본개방 같은 종류 안에서 작은 수부터),@해금비용(골드),@층 설명(층 이동 목록에 표시),@층별 최대 배치 가구 수(바닥타일·벽지·고정 가구 제외 / 0=무제한)
-1,특별 공방,Special,0,0,생산 공방,0
-2,B2,Store,2,2000,깊은 지하 매장,40
-3,B1,Store,1,500,지하 매장,40
-4,1F,Store,0,0,메인 로비,40
-5,T1,Terrace,0,0,테라스,40
-6,T2,Terrace,1,4000,윗층 테라스,40
-7,T3,Terrace,2,8000,하늘 테라스,40
+Tid,Name,FloorType,SortOrder,UnlockOrder,UnlockCost,UnlockStage,IsReleased,Desc,MaxPlacement
+int,<string>,Enum(eFloorType),int,int,long,int,bool,<string>,int
+@층 ID(World 프리팹 WaypointGroup.Order),@표시이름,@층종류(Store=매장 Terrace=테라스 Kitchen=조리실 Farm=밭 Ranch=목장),@층 이동 목록 순서(위에서부터),@해금 순서(0=처음부터 열림 / 같은 종류 안에서 작은 수부터),@해금 비용(골드),@해금 단계,@이번 버전에서 열 수 있음(FALSE = 나중에 열려요),@층 설명,@최대 배치 가구 수(바닥타일·벽지·고정 시설 제외 / 0=무제한)
+1,조리실,Kitchen,8,0,0,1,TRUE,가공과 연구,0
+2,B2,Store,6,2,1000000,2,FALSE,깊은 지하 매장,40
+3,B1,Store,5,1,300000,1,TRUE,지하 매장,40
+4,1F,Store,4,0,0,1,TRUE,메인 로비,40
+5,T1,Terrace,3,0,0,1,TRUE,테라스,40
+6,T2,Terrace,2,1,800000,2,FALSE,윗층 테라스,40
+7,T3,Terrace,1,2,2000000,3,FALSE,하늘 테라스,40
+8,B3,Store,7,3,3000000,3,FALSE,가장 깊은 매장,40
+9,밭,Farm,9,0,0,1,TRUE,작물·나무·차,0
+10,목장,Ranch,10,0,0,1,TRUE,동물,0

@@ -8,21 +8,25 @@ using UnityEngine.Rendering.Universal;
 using TMPro;
 using Extension;
 
-// 로비 카메라(특별 공방 + 매장 B2~1F + 테라스 T1~T3). 보고 있는 층 종류에 따라 카메라 배경색을 바꾼다(테라스 = 하늘, 특별층 = 어두운 돌). 층 이동(MoveToFloor — 로비 층 이동 목록 UILobbyFloorList가 부른다), 마우스 휠 줌,
-// A/D·←/→ 좌우 이동, W/S·↑/↓ 위아래 이동, 마우스 드래그 이동(가운데 버튼은 항상, 왼쪽 버튼은 배치 모드가 아닐 때)을 담당한다. 이동은 그 층 배치 영역(WaypointGroup.ZoneAreas) 끝까지만 되고, 층을 바꾸면 가운데로 돌아간다.
-// 액자 안쪽 중 아래 UI(배치 트레이)에 가린 부분은 보이지 않는 것으로 친다 — 그래서 트레이를 펼친 동안은 가린 줄만큼 더 내려갈 수 있다.
+// 로비 카메라(카페 층, 조리실, 밭, 목장). 보고 있는 층 종류에 따라 카메라 배경색을 바꾼다. 층 이동(MoveToFloor — LobbyNavigator.GoFloor가 부른다), 마우스 휠 줌,
+// A/D·←/→ 좌우 이동, ↑/↓ 위아래 이동(W/S는 층 이동 단축키), 마우스 드래그 이동(가운데 버튼은 항상, 왼쪽 버튼은 배치 모드가 아닐 때)을 담당한다. 이동은 그 층 배치 영역(WaypointGroup.ZoneAreas) 끝까지만 되고, 층을 바꾸면 가운데로 돌아간다.
+// 밭과 목장은 그림 한 장(491×360)이 게임 화면을 꽉 채우는 배율로 고정하고 줌과 이동을 하지 않는다.
 // 액자(LobbyViewFrame)가 있으면 월드 중심이 액자 안쪽 가운데에 보이도록 카메라를 옮긴다(줌/해상도가 바뀌어도 매 프레임 맞춘다).
 // 층 이동 목표 Y좌표는 GameInstance.WayPoint에 등록된 WaypointGroup(Order=층 ID, Floor.csv Tid)의 위치를 그대로 사용한다.
-// MoveToFloor 자체는 잠긴 층도 막지 않는다. 로비 층 이동 목록은 잠긴 층을 누르면 이동 대신 층 해금 팝업을 연다(로비 UX 개편).
-// 실제 스폰/구매 제한은 FloorModel.IsUnlocked 쪽에서 건다.
-// 2026-09: 휠 = 층 이동 → 휠 = 줌 인/아웃으로 변경. 팝업이 떠 있거나 포인터가 UI 위에 있으면 줌하지 않는다.
+// MoveToFloor 자체는 잠긴 층도 막지 않는다. 잠긴 층인지는 LobbyNavigator.GoFloor가 본다.
+// 팝업이 떠 있거나 포인터가 UI 위에 있으면 줌하지 않는다.
 public class LobbyFloorCameraController : MonoBehaviour
 {
+    // 밭·목장 그림의 세로 크기(월드 단위, 360픽셀 ÷ PPU 32). 이만큼이 화면 높이가 된다.
+    private const float PICTURE_HEIGHT = 360f / 32f;
+
     [SerializeField] private Camera mCamera;
     // 층 종류별 카메라 배경색(층 바깥·층 사이 빈 공간). 테라스는 야외 느낌이 나도록 하늘색.
     [SerializeField] private Color mStoreBgColor = new Color(0.24f, 0.15f, 0.09f, 0f);
     [SerializeField] private Color mTerraceSkyColor = new Color(0.55f, 0.78f, 0.93f, 0f);
-    [SerializeField] private Color mSpecialBgColor = new Color(0.13f, 0.12f, 0.13f, 0f);
+    [SerializeField] private Color mKitchenBgColor = new Color(0.13f, 0.12f, 0.13f, 0f);
+    [SerializeField] private Color mFarmBgColor = new Color32(0x6F, 0x9A, 0x4A, 0);
+    [SerializeField] private Color mRanchBgColor = new Color32(0x7F, 0xA8, 0x50, 0);
     [SerializeField] private float mScrollThrottleSeconds = 0.2f; // 휠 한 번(노치)당 줌 한 단계만 바뀌도록 하는 디바운스 간격
 
     [Header("Zoom")]
@@ -36,20 +40,24 @@ public class LobbyFloorCameraController : MonoBehaviour
     [SerializeField] private float mFallbackMaxZoom = 2f;
     [SerializeField] private float mFallbackZoomStep = 1.25f;
 
-    [Header("Pan (A/D · ←/→, W/S · ↑/↓)")]
+    [Header("Pan (A/D · ←/→, ↑/↓)")]
     [Tooltip("초당 이동량(보이는 화면 폭 배수). 줌을 당길수록 같은 키 입력에 덜 움직인다.")]
     [SerializeField] private float mPanSpeed = 0.6f;
-    [Tooltip("배치 영역 바깥으로 더 볼 수 있는 여유(월드 단위). 좌우 양끝, 위아래는 트레이에 가린 아래쪽에만 준다.")]
+    [Tooltip("배치 영역 바깥으로 더 볼 수 있는 좌우 여유(월드 단위).")]
     [SerializeField] private float mPanMargin = 1f;
     [Tooltip("마우스 드래그 이동을 시작하는 최소 거리(화면 픽셀). 이보다 덜 움직이면 클릭으로 본다.")]
     [SerializeField] private float mDragThresholdPixels = 8f;
 
     private PixelPerfectCamera mPixelPerfect;
+    private bool mIsCameraCached;
     private float mBaseOrthographicSize;
     private int mPixelRatio;          // 0 = 아직 줌하지 않음(첫 휠 입력 때 현재 배율에서 시작)
     private float mFallbackZoom = 1f;
+    // 밭·목장을 보는 동안 켜진다.
+    private bool mIsPictureFloor;
 
-    // 카메라 기준 위치: x = 씬에 놓인 카메라 x, y = 보고 있는 층(WaypointGroup) y. 실제 위치 = 기준 + 이동 + 액자 보정.
+    // 카메라 기준 위치: x = 씬에 놓인 카메라 x(밭·목장은 그림 가운데인 층 x), y = 보고 있는 층(WaypointGroup) y. 실제 위치 = 기준 + 이동 + 액자 보정.
+    private float mSceneX;
     private float mBaseX;
     private float mFloorY;
     private float mPanX;
@@ -68,24 +76,14 @@ public class LobbyFloorCameraController : MonoBehaviour
     private float mFloorMinY;
     private float mFloorMaxY;
 
-    // 액자 안쪽 아래를 덮는 UI(배치 트레이). 켜져 있지 않으면 null을 돌려준다.
-    private Func<RectTransform> mBottomOccluder;
-
     // 로비 액자(UI_Root_Lobby/ViewFrame). UIRootLobby가 Init 전에 넘겨준다. 없으면 화면 가운데를 기준으로 한다.
     private LobbyViewFrame mViewFrame;
 
+    public Camera WorldCamera => mCamera;
+
     private void Awake()
     {
-        if (mCamera == null)
-            mCamera = Camera.main;
-
-        if (mCamera != null)
-        {
-            mPixelPerfect = mCamera.GetComponent<PixelPerfectCamera>();
-            mBaseOrthographicSize = mCamera.orthographicSize;
-            mBaseX = mCamera.transform.position.x;
-            mFloorY = mCamera.transform.position.y;
-        }
+        CacheSceneCamera();
     }
 
     public void SetViewFrame(LobbyViewFrame viewFrame)
@@ -93,14 +91,9 @@ public class LobbyFloorCameraController : MonoBehaviour
         mViewFrame = viewFrame;
     }
 
-    // 액자 안쪽 아래를 덮는 UI를 알려 준다. 덮인 높이만큼 아래로 더 이동할 수 있다(액자가 있을 때만).
-    public void SetBottomOccluder(Func<RectTransform> getCoveringRect)
-    {
-        mBottomOccluder = getCoveringRect;
-    }
-
     public void Init()
     {
+        CacheSceneCamera();
         SubscribeZoomInput();
 
         Observable.EveryUpdate()
@@ -116,7 +109,11 @@ public class LobbyFloorCameraController : MonoBehaviour
             .Subscribe(_ => ApplyCameraPosition())
             .AddTo(this);
 
-        var startFloor = FindGroupByFloor(GameInstance.Model.Floor.DefaultViewFloor);
+        // 이어서 할 때는 마지막으로 보던 곳에서 시작한다.
+        var floor = GameInstance.Model.Floor;
+        var startFloor = FindGroupByFloor(floor.ViewingFloor.Value);
+        if (startFloor == null)
+            startFloor = FindGroupByFloor(floor.DefaultViewFloor);
         if (startFloor != null)
             SnapToFloor(startFloor);
     }
@@ -139,6 +136,41 @@ public class LobbyFloorCameraController : MonoBehaviour
             SnapToFloor(group);
     }
 
+    // 그 자리가 게임 화면 밖이면 가운데에 보이도록 옮긴다. 층 끝을 넘지 않게 하는 것은 ApplyCameraPosition이 맡는다.
+    public void EnsureVisible(Bounds bounds)
+    {
+        if (mCamera == null || !mHasFloorBounds || mViewFrame == null || !mViewFrame.TryGetInnerViewportRect(out var inner))
+            return;
+
+        Vector2 min = mCamera.WorldToViewportPoint(bounds.min);
+        Vector2 max = mCamera.WorldToViewportPoint(bounds.max);
+        if (inner.Contains(min) && inner.Contains(max))
+            return;
+
+        mPanX = bounds.center.x - mBaseX;
+        mPanY = bounds.center.y - mFloorY;
+        ApplyCameraPosition();
+    }
+
+    // 씬에 놓인 카메라의 처음 값을 한 번만 잰다. 로비 화면이 꺼진 채로 Init이 먼저 불리고 Awake는 화면을 열 때 불리므로,
+    // Awake가 이미 옮긴 카메라 위치를 기준으로 다시 잡으면 처음 화면이 어긋난다.
+    private void CacheSceneCamera()
+    {
+        if (mIsCameraCached)
+            return;
+        if (mCamera == null)
+            mCamera = Camera.main;
+        if (mCamera == null)
+            return;
+
+        mIsCameraCached = true;
+        mPixelPerfect = mCamera.GetComponent<PixelPerfectCamera>();
+        mBaseOrthographicSize = mCamera.orthographicSize;
+        mSceneX = mCamera.transform.position.x;
+        mBaseX = mSceneX;
+        mFloorY = mCamera.transform.position.y;
+    }
+
     private void SubscribeZoomInput()
     {
         Observable.EveryUpdate()
@@ -151,12 +183,11 @@ public class LobbyFloorCameraController : MonoBehaviour
             .AddTo(this);
     }
 
-    // 팝업이 떠 있으면(팝업 안 스크롤 목록 등) 줌을 무시한다. 포인터가 UI 위(하단 메뉴, 사이드바, 가공섬 화면 등)일 때도 무시.
+    // 팝업이 떠 있으면(팝업 안 스크롤 목록 등) 줌을 무시한다. 포인터가 UI 위(오른쪽 패널, 상단 바 등)일 때도 무시.
     // 가구를 들고 있는 동안 떠 있는 확정/취소 팝업은 예외(들고 있는 채로 줌·이동해 가려진 곳에 놓을 수 있게).
     private bool CanZoom()
     {
-        // 가공섬(IngredientIslandWorld)이 떠 있는 동안 로비 카메라는 꺼져 있다. 숨은 로비 카메라가 줌되지 않게 한다.
-        if (mCamera == null || !mCamera.enabled)
+        if (mCamera == null || !mCamera.enabled || mIsPictureFloor)
             return false;
 
         if (HasBlockingPopup())
@@ -168,7 +199,7 @@ public class LobbyFloorCameraController : MonoBehaviour
         return true;
     }
 
-    // A/D·←/→, W/S·↑/↓를 누르고 있는 동안 움직인다. 범위 제한은 ApplyCameraPosition에서 한다(줌·트레이로 보이는 영역이 바뀌어도 맞도록).
+    // A/D·←/→, ↑/↓를 누르고 있는 동안 움직인다. 범위 제한은 ApplyCameraPosition에서 한다(줌으로 보이는 영역이 바뀌어도 맞도록).
     private void TickPan()
     {
         var keyboard = Keyboard.current;
@@ -178,8 +209,8 @@ public class LobbyFloorCameraController : MonoBehaviour
         var dir = Vector2.zero;
         if (keyboard.aKey.isPressed || keyboard.leftArrowKey.isPressed) dir.x -= 1f;
         if (keyboard.dKey.isPressed || keyboard.rightArrowKey.isPressed) dir.x += 1f;
-        if (keyboard.sKey.isPressed || keyboard.downArrowKey.isPressed) dir.y -= 1f;
-        if (keyboard.wKey.isPressed || keyboard.upArrowKey.isPressed) dir.y += 1f;
+        if (keyboard.downArrowKey.isPressed) dir.y -= 1f;
+        if (keyboard.upArrowKey.isPressed) dir.y += 1f;
         if (dir == Vector2.zero || !CanPan())
             return;
 
@@ -244,7 +275,7 @@ public class LobbyFloorCameraController : MonoBehaviour
         mPanY -= delta.y * worldPerPixel;
     }
 
-    // 팝업이 떠 있거나 로비 화면이 아닐 때(가공섬 등)는 움직이지 않는다. 가구를 들고 있을 때의 확정/취소 팝업은 예외.
+    // 팝업이 떠 있거나 로비 화면이 아닐 때는 움직이지 않는다. 가구를 들고 있을 때의 확정/취소 팝업은 예외.
     private bool CanPan()
     {
         if (!mHasFloorBounds)
@@ -288,7 +319,9 @@ public class LobbyFloorCameraController : MonoBehaviour
     {
         GameInstance.Model.Floor.SetViewingFloor(group.Order);
         ApplyBackgroundColor(group.Order);
+        ApplyZoomMode(GameInstance.Model.Floor.GetFloorType(group.Order));
 
+        mBaseX = mIsPictureFloor ? group.transform.position.x : mSceneX;
         mFloorY = group.transform.position.y;
         mPanX = 0f;
         mPanY = 0f;
@@ -305,9 +338,28 @@ public class LobbyFloorCameraController : MonoBehaviour
         switch (GameInstance.Model.Floor.GetFloorType(floor))
         {
             case CTable.eFloorType.Terrace: mCamera.backgroundColor = mTerraceSkyColor; break;
-            case CTable.eFloorType.Special: mCamera.backgroundColor = mSpecialBgColor; break;
+            case CTable.eFloorType.Kitchen: mCamera.backgroundColor = mKitchenBgColor; break;
+            case CTable.eFloorType.Farm: mCamera.backgroundColor = mFarmBgColor; break;
+            case CTable.eFloorType.Ranch: mCamera.backgroundColor = mRanchBgColor; break;
             default: mCamera.backgroundColor = mStoreBgColor; break;
         }
+    }
+
+    // 밭·목장에서는 그림이 화면 높이를 꽉 채우게 한다. PixelPerfectCamera는 정수 배율만 써서 창 크기에 따라 빈 곳이 남으므로 꺼 둔다.
+    // 카페 층으로 나오면 PixelPerfectCamera가 보던 배율(기준 해상도)로 다시 맞춘다.
+    private void ApplyZoomMode(CTable.eFloorType type)
+    {
+        bool isPicture = type == CTable.eFloorType.Farm || type == CTable.eFloorType.Ranch;
+        if (mCamera == null || isPicture == mIsPictureFloor)
+            return;
+
+        mIsPictureFloor = isPicture;
+        if (mPixelPerfect != null)
+            mPixelPerfect.enabled = !isPicture;
+        if (isPicture)
+            mCamera.orthographicSize = PICTURE_HEIGHT * 0.5f;
+        else if (mPixelPerfect == null)
+            mCamera.orthographicSize = mBaseOrthographicSize / mFallbackZoom;
     }
 
     // 층의 배치 영역들을 합친 끝(좌우·위아래).
@@ -345,38 +397,20 @@ public class LobbyFloorCameraController : MonoBehaviour
         }
     }
 
-    // 한 축의 이동량을 층 범위 안으로 맞춘다. visMin/visMax = 이동 0일 때 실제로 보이는 월드 구간(액자 안쪽에서 가린 부분 제외).
+    // 한 축의 이동량을 층 범위 안으로 맞춘다. visMin/visMax = 이동 0일 때 실제로 보이는 월드 구간(액자 안쪽).
     // 이동 0(기준 위치)은 언제나 허용한다(층이 보이는 영역보다 작으면 움직이지 않고 지금처럼 보인다).
-    // marginMin/marginMax = 층 끝 바깥으로 더 볼 수 있는 여유.
-    private float ClampPanAxis(float pan, float visMin, float visMax, float floorMin, float floorMax, float marginMin, float marginMax)
+    // margin = 층 끝 바깥으로 더 볼 수 있는 여유.
+    private float ClampPanAxis(float pan, float visMin, float visMax, float floorMin, float floorMax, float margin)
     {
         if (!mHasFloorBounds)
             return 0f;
 
-        float lo = Mathf.Min(floorMin - marginMin - visMin, 0f);
-        float hi = Mathf.Max(floorMax + marginMax - visMax, 0f);
+        float lo = Mathf.Min(floorMin - margin - visMin, 0f);
+        float hi = Mathf.Max(floorMax + margin - visMax, 0f);
         return Mathf.Clamp(pan, lo, hi);
     }
 
-    // 액자 안쪽 중 실제로 월드가 보이는 부분. 아래를 덮는 UI(배치 트레이)가 안쪽과 겹치면 그 위쪽만 남긴다.
-    private Rect GetVisibleViewportRect(Rect inner)
-    {
-        if (mViewFrame == null || mBottomOccluder == null)
-            return inner;
-
-        var covering = mBottomOccluder();
-        if (covering == null || !mViewFrame.TryGetViewportRect(covering, out var cover))
-            return inner;
-
-        bool overlapsX = cover.xMin < inner.xMax && cover.xMax > inner.xMin;
-        if (!overlapsX || cover.yMax <= inner.yMin || cover.yMax >= inner.yMax)
-            return inner;
-
-        return Rect.MinMaxRect(inner.xMin, cover.yMax, inner.xMax, inner.yMax);
-    }
-
     // 기준 위치 + 이동 + 액자 보정. 액자 안쪽 중심(u, v)에 기준 위치가 보이려면 카메라를 (0.5 - u) * 보이는 폭만큼 옮긴다.
-    // 트레이에 가린 부분은 보정(가운데 맞추기)에는 쓰지 않고 이동 범위에만 반영한다(배치 모드를 켜고 끌 때 화면이 튀지 않게).
     private void ApplyCameraPosition()
     {
         if (mCamera == null) return;
@@ -385,30 +419,25 @@ public class LobbyFloorCameraController : MonoBehaviour
         float width = 0f;
         float height = 0f;
         var visible = new Rect(0f, 0f, 1f, 1f);
-        bool isBottomCovered = false;
         if (mCamera.orthographic)
         {
             height = mCamera.orthographicSize * 2f;
             width = height * mCamera.aspect;
-            var inner = new Rect(0f, 0f, 1f, 1f);
 
-            // 로비 UI가 닫혀 있는 동안(가공섬 화면 등)은 액자를 잴 수 없으니 카메라를 그대로 둔다.
-            if (mViewFrame != null && !mViewFrame.TryGetInnerViewportRect(out inner))
+            // 로비 UI가 닫혀 있는 동안은 액자를 잴 수 없으니 카메라를 그대로 둔다.
+            if (mViewFrame != null && !mViewFrame.TryGetInnerViewportRect(out visible))
                 return;
 
-            offset = new Vector2((0.5f - inner.center.x) * width, (0.5f - inner.center.y) * height);
-            visible = GetVisibleViewportRect(inner);
-            isBottomCovered = visible.yMin > inner.yMin;
+            offset = new Vector2((0.5f - visible.center.x) * width, (0.5f - visible.center.y) * height);
         }
 
         // 이동 0일 때 카메라 위치와, 그때 보이는 월드 구간.
         float camX = mBaseX + offset.x;
         float camY = mFloorY + offset.y;
-        // 위아래 여유는 트레이에 가린 아래쪽에만 준다(가린 맨 아래 줄을 트레이 가장자리에서 조금 띄워 보이게). 평소 로비는 위아래로 움직이지 않는다.
         mPanX = ClampPanAxis(mPanX, camX + (visible.xMin - 0.5f) * width, camX + (visible.xMax - 0.5f) * width,
-            mFloorMinX, mFloorMaxX, mPanMargin, mPanMargin);
+            mFloorMinX, mFloorMaxX, mPanMargin);
         mPanY = ClampPanAxis(mPanY, camY + (visible.yMin - 0.5f) * height, camY + (visible.yMax - 0.5f) * height,
-            mFloorMinY, mFloorMaxY, isBottomCovered ? mPanMargin : 0f, 0f);
+            mFloorMinY, mFloorMaxY, 0f);
 
         var pos = mCamera.transform.position;
         float x = camX + mPanX;

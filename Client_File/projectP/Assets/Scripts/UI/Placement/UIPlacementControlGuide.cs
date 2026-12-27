@@ -10,9 +10,9 @@ public class UIPlacementControlGuide : MonoBehaviour
 {
     [SerializeField] private GameObject mRoot;
     [SerializeField] private TextMeshProUGUI mTextGuide;
-    [Tooltip("한 줄로 이어 쓴다(배치 화면 아래 트레이 안내). 끄면 항목마다 줄을 바꾼다.")]
+    [Tooltip("한 줄로 이어 쓴다. 끄면 항목마다 줄을 바꾼다.")]
     [SerializeField] private bool mSingleLine;
-    [Tooltip("배치 모드 동안은 숨긴다(배치 모드 안내는 트레이가 맡고, 이 안내는 상점가 구매로 들고 있을 때만 보인다).")]
+    [Tooltip("배치 모드 동안은 숨긴다(배치 모드 안내는 가구 패널이 맡고, 이 안내는 상점에서 산 가구를 들고 있을 때만 보인다).")]
     [SerializeField] private bool mHideInEditMode;
 
     private readonly StringBuilder mBuilder = new StringBuilder();
@@ -52,7 +52,7 @@ public class UIPlacementControlGuide : MonoBehaviour
         var placement = GameInstance.Model.Placement;
         var controller = PlacementInputController.Current.Value;
 
-        // 상점가 구매처럼 배치 모드 밖에서 들고 있기에 들어간 경우에도 조작법을 보여 준다.
+        // 상점에서 산 직후처럼 배치 모드 밖에서 들고 있기에 들어간 경우에도 조작법을 보여 준다.
         bool isVisible = (placement.IsEditMode.Value || placement.IsPlacing.Value) && controller != null
             && !(mHideInEditMode && placement.IsEditMode.Value);
         if (mRoot != null)

@@ -148,6 +148,46 @@ public class WayPointManager : MonoBehaviour
         ReleaseTerraceSeat(waypoint, owner);
     }
 
+    // 그 테라스층에 놓인 좌석 수와 그중 예약(이용 중 포함)된 수.
+    public (int total, int used) GetSeatCount(int floor)
+    {
+        int total = 0, used = 0;
+        foreach (var group in mWaypointGroups)
+        {
+            if (group == null || group.Order != floor)
+                continue;
+            mSeatBuffer.Clear();
+            group.CollectTriggerWaypoints(Waypoint.eWaypointType.Trigger_Seat, mSeatBuffer);
+            total += mSeatBuffer.Count;
+            foreach (var seat in mSeatBuffer)
+                used += mSeatReservations.ContainsKey(seat) ? 1 : 0;
+        }
+        return (total, used);
+    }
+
+    // 손님이 앉아 있거나 예약한 좌석이 이 가구에 있는지(있으면 옮길 수 없다).
+    public bool HasReservedSeat(Transform furniture)
+    {
+        foreach (var seat in mSeatReservations.Keys)
+        {
+            if (seat != null && seat.WaypointType == Waypoint.eWaypointType.Trigger_Seat && seat.transform.IsChildOf(furniture))
+                return true;
+        }
+        return false;
+    }
+
+    // 이 테라스 가구를 쓰러 오거나 쓰고 있는 손님 수.
+    public int GetUserCount(Transform furniture)
+    {
+        int count = 0;
+        foreach (var waypoint in mSeatReservations.Keys)
+        {
+            if (waypoint != null && waypoint.WaypointType == Waypoint.eWaypointType.Trigger_TerraceUse && waypoint.transform.IsChildOf(furniture))
+                count++;
+        }
+        return count;
+    }
+
     // 철거된 의자의 좌석 예약을 지운다(Unity의 파괴된 오브젝트는 == null).
     private void RemoveDestroyedSeatReservations()
     {

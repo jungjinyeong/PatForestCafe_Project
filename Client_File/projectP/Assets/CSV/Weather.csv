@@ -1,0 +1,7 @@
+Tid,Name,Icon,Desc,SpringWeight,SummerWeight,AutumnWeight,WinterWeight
+int,<string>,string,<string>,int,int,int,int
+@아이디,@날씨,@그림(GameIconAtlas),@날씨 한 줄 설명(효과 없음),@봄 확률,@여름 확률,@가을 확률,@겨울 확률
+1,맑음,weather_sunny,창가에 햇살이 가득 들어와요.,55,50,55,40
+2,흐림,weather_cloudy,구름이 낮게 깔린 조용한 날이에요.,25,20,25,25
+3,비,weather_rain,빗소리를 들으며 쉬기 좋은 날이에요.,20,30,20,5
+4,눈,weather_snow,숲길에 눈이 소복이 쌓였어요.,0,0,0,30

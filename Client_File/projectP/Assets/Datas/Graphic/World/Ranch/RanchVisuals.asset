@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f0e2deb533c863a4eb425324b5ae649d, type: 3}
+  m_Name: RanchVisuals
+  m_EditorClassIdentifier: Assembly-CSharp::CropVisualTable
+  mEntries:
+  - IngredientTid: 100002
+    Stages:
+    - {fileID: 21300000, guid: 6812d8237cdfc4646b3f285034bd3ccd, type: 3}
+  - IngredientTid: 100027
+    Stages:
+    - {fileID: 21300000, guid: 84fcbbc2cfafeb447a9205187fec7630, type: 3}
+  - IngredientTid: 100032
+    Stages:
+    - {fileID: 21300000, guid: 8f01d0034da33724db8cbe9197d59189, type: 3}
+  mEmptySprite: {fileID: 21300000, guid: 4bcd04e8002f2944cb072c9d7b569244, type: 3}
+  mLockedSprite: {fileID: 21300000, guid: e045200ac4e33054abbd0f49c95752ec, type: 3}

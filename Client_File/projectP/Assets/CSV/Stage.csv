@@ -1,0 +1,6 @@
+Tid,NeedExp,GuestPerHour,BreadBuyRate,FarmSlotMax,RanchSlotMax,FacilityMax,OvenMax,TrayMax,StaffLevelMax,StaffMax,FarmSlotCost,RanchSlotCost,HireCost,StaffLevelCost,FacilityCost,OvenCost,TrayCost
+int,int,float,float,int,int,int,int,int,int,int,long,long,long,long,long,long,long
+@단계,@이 단계가 되는 누적 경험치,@게임 1시간당 손님 수,@빵도 사는 손님 비율,@밭 슬롯 최대,@목장 슬롯 최대,@가공 시설 최대,@오븐 최대 수,@오븐 트레이 최대,@직원 레벨 최대,@직원 수 최대,@이 단계에서 여는 밭 슬롯 1칸(1→2단계 비용은 2행),@목장 슬롯 1칸,@직원 채용 1명(1단계는 2단계 값과 같음),@이 레벨로 올리는 직원 레벨업 1명,@가공 시설 1개,@오븐 1대,@이 칸수로 늘리는 트레이 1칸
+1,0,2.5,0.3,2,2,1,1,1,1,2,0,0,50000,0,0,0,0
+2,300,8,0.5,4,4,2,2,2,2,6,60000,80000,50000,40000,150000,180000,50000
+3,2500,16,0.7,6,6,3,3,3,3,9,250000,350000,200000,120000,600000,700000,130000

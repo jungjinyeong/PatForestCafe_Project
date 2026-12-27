@@ -131,8 +131,6 @@ public class GameModeFurnitureTest : GameModeBase
 
         placeable.BeginPlacementFromSpawn(mArea);
 
-        // PlacementModel.TryBeginPlacement와 같이 빵 진열대(Table.prefab)는 여기서 Init한다.
-        instance.GetComponent<Intaraction_DessertStand>()?.Init();
         PlacementModel.InitFacilityBehaviours(instance);
     }
 

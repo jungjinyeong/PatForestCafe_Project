@@ -1,15 +1,63 @@
+using UniRx;
 using UnityEngine;
 
-// 오븐 — 매장층(B2~1F)마다 기본으로 놓이는 철거·판매 불가 시설(Furniture.csv 30065, eFurnitureType.Oven).
-// 로비에서 누르면(배치 모드가 아닐 때) 오븐 제작 화면(UIPopupDessertProduction)을 연다. 클릭 판정은 InputManager가 한다.
-public class Intaraction_Oven : MonoBehaviour
+// 오븐 — 굽는 동안 막대를, 비어 있으면 물음표를, 가공품이 모자라거나 창고가 가득 차면 노란 말풍선을 띄운다.
+public class Intaraction_Oven : MonoBehaviour, IPlacedBehaviour
 {
-    public void OpenProduction()
+    [Header("Gauge")]
+    [SerializeField] private Vector3 mGaugeOffset = new Vector3(0f, -0.2f, 0f);
+    [SerializeField] private Vector2 mGaugeSize = new Vector2(1.5f, 0.1875f);
+
+    [Header("Badge")]
+    [SerializeField] private Vector3 mBadgeOffset = new Vector3(0f, 2.1f, 0f);
+
+    private WorldGaugeBar mGauge;
+    private WorldBadge mBadge;
+
+    public OvenData Data { get; private set; }
+
+    private void Update()
     {
-        if (GameInstance.UI == null)
+        if (Data == null || GameInstance.Model?.Oven == null)
             return;
 
-        GameInstance.UI.Open<UIPopupDessertProduction, UIPopupDessertProduction.Param>(eUIType.PopupDessertProduction,
-            new UIPopupDessertProduction.Param());
+        mGauge ??= new WorldGaugeBar(transform, mGaugeOffset, mGaugeSize, WorldGaugeBar.YELLOW);
+        mGauge.SetVisible(Data.IsBaking);
+        if (Data.IsBaking)
+            mGauge.SetRatio(Data.Ratio);
+        RefreshBadge();
+    }
+
+    public void OnPlaced(int placementId) => Data = GameInstance.Model.Oven.Attach(placementId);
+
+    public void OnRemoved(int placementId)
+    {
+        Data = null;
+        GameInstance.Model.Oven.Detach(placementId);
+    }
+
+    private void RefreshBadge()
+    {
+        switch (Data.State.Value)
+        {
+            case eOvenState.Empty:
+                Show(GameIcons.Get("world_question"), false, eBadgeMark.None);
+                break;
+            case eOvenState.LackProcessed:
+                Show(GameInstance.Model.Storage.GetIcon(Data.Bread?.ProcessedTid ?? 0), true, eBadgeMark.Bang);
+                break;
+            case eOvenState.WaitStorage:
+                Show(GameIcons.Get("world_box"), true, eBadgeMark.Bang);
+                break;
+            default:
+                mBadge?.Hide();
+                break;
+        }
+    }
+
+    private void Show(Sprite icon, bool isYellow, eBadgeMark mark)
+    {
+        mBadge ??= WorldBadge.Create(transform, mBadgeOffset);
+        mBadge?.Show(icon, isYellow, mark);
     }
 }

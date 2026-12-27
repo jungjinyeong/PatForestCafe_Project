@@ -238,6 +238,12 @@ public void Init()
 
 **최신 기획은 [기획서 v5](Docs/GDD_v5/README.md)입니다. 기능을 구현하기 전에 이 README를 먼저 읽습니다.** 아래 문서와 내용이 다르면 v5가 우선입니다.
 
+기준이 되는 세 문서는 모두 `Docs/GDD_v5/`에 있습니다.
+
+- 숲속 카페 통합 기획서 v5: [GDD_v5.md](Docs/GDD_v5/GDD_v5.md)
+- 숲속 카페 터치 가이드: [ScreenSpec.md](Docs/GDD_v5/ScreenSpec.md), [CommonRules.md](Docs/GDD_v5/CommonRules.md), 화면 그림은 `Docs/GDD_v5/Screens/`
+- 숲속 카페 도트 UX: [DotUX.md](Docs/GDD_v5/DotUX.md), 눌러 보는 시안은 `Docs/GDD_v5/DotUXPrototype/index.html`
+
 아래 `Docs/GameDesign/` 문서는 항목별로 분리되어 있고, 대부분 지금 구현된 상태를 설명합니다. 각 문서 맨 위의 표시(계속 씀, 현재 구현, 작업 기록)를 보고 씁니다.
 
 - [장르 및 레퍼런스](Docs/GameDesign/GenreReference.md)

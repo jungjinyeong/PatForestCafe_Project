@@ -18,7 +18,9 @@ public class DrinkModel : IModelBase
     private readonly Dictionary<int, List<int>> mBaseIngredientTids = new();
     private readonly Dictionary<int, int> mIceCounts = new();
 
-    public DrinkData DefaultDrink { get; private set; }
+    // 얼음을 뺀 재료가 같은 음료 묶음(아이스/핫 짝). 음료 → 대표 Tid(가장 작은 Tid), 대표 → 온도별 Tid.
+    private readonly Dictionary<int, int> mGroupTids = new();
+    private readonly Dictionary<int, Dictionary<CTable.eDrinkTempType, int>> mVariants = new();
 
     public void Init()
     {
@@ -54,15 +56,64 @@ public class DrinkModel : IModelBase
                 mRecipeSignatureToTid[signature] = row.Tid;
         }
 
-        int defaultDrinkTid = GameInstance.Config.GetValue(eConfigType.DefaultDrinkTid);
-        DefaultDrink = Get(defaultDrinkTid);
-        if (DefaultDrink == null)
-            Logger.Warning($"[DrinkModel] 기본 Drink Tid({defaultDrinkTid})를 찾을 수 없습니다.");
+        BuildGroups();
     }
+
+    private void BuildGroups()
+    {
+        foreach (var group in mDicDrinks.Keys.GroupBy(tid => string.Join(",", mBaseIngredientTids[tid].OrderBy(t => t))))
+        {
+            int groupTid = group.Min();
+            mVariants[groupTid] = new Dictionary<CTable.eDrinkTempType, int>();
+            foreach (int tid in group)
+            {
+                mGroupTids[tid] = groupTid;
+                mVariants[groupTid][mDicDrinks[tid].Row.DrinkTempType] = tid;
+            }
+        }
+    }
+
+    public IEnumerable<DrinkData> GetAll() => mDicDrinks.Values;
+
+    // 아이스/핫 짝을 대표하는 Tid.
+    public int GetGroupTid(int drinkTid) => mGroupTids.TryGetValue(drinkTid, out int groupTid) ? groupTid : drinkTid;
+
+    // 같은 음료의 그 온도 행. 그 온도가 없는 음료면 있는 행을 돌려준다.
+    public int GetVariant(int drinkTid, CTable.eDrinkTempType temp)
+    {
+        if (!mVariants.TryGetValue(GetGroupTid(drinkTid), out var variants))
+            return drinkTid;
+        return variants.TryGetValue(temp, out int tid) ? tid : variants.Values.First();
+    }
+
+    // 온도를 뺀 이름("아이스 아메리카노" → "아메리카노"). 앞말은 LocalizeCommon Drink_PrefixIce/Hot.
+    public string GetBaseName(int drinkTid)
+    {
+        string name = GetName(drinkTid);
+        foreach (string key in new[] { "Drink_PrefixIce", "Drink_PrefixHot" })
+        {
+            string prefix = Localize.Get(key);
+            if (!string.IsNullOrEmpty(prefix) && name.StartsWith(prefix, System.StringComparison.OrdinalIgnoreCase) && name.Length > prefix.Length)
+                return name.Substring(prefix.Length).TrimStart();
+        }
+        return name;
+    }
+
+    // 배운 음료 중 재료가 모자라 지금 팔 수 없는 것.
+    public List<int> GetSoldOutDrinks() => GameInstance.Model.RecipeBook.GetDiscoveredTids().Where(tid => Get(tid) != null && !CanMake(tid)).ToList();
+
+    // 배운 음료 중 하나라도 만들 수 있는지.
+    public bool CanMakeAny() => GameInstance.Model.RecipeBook.GetDiscoveredTids().Any(tid => Get(tid) != null && CanMake(tid));
 
     public DrinkData Get(int tableId)
     {
         return mDicDrinks.TryGetValue(tableId, out var drink) ? drink : null;
+    }
+
+    public UnityEngine.Sprite GetIcon(int drinkTid)
+    {
+        var row = Get(drinkTid)?.MenuItemRow;
+        return row != null ? Extension.ExtensionUI.GetAtlasSprite(row.Atlas, row.Icon) : null;
     }
 
     public string GetName(int drinkTid)
@@ -91,7 +142,7 @@ public class DrinkModel : IModelBase
         return mIceCounts.TryGetValue(drinkTid, out int count) ? count : 0;
     }
 
-    // 손님 주문용: 무한 재료(IngredientRow.IsInfinite — 물·얼음·원두)를 뺀 재료가 창고에 모두 있으면 제작 가능.
+    // 손님 주문용: 무한 재료(IngredientRow.IsInfinite — 물·얼음)를 뺀 재료가 창고에 모두 있으면 제작 가능.
     public bool CanMake(int drinkTid)
     {
         if (Get(drinkTid) == null)
@@ -99,20 +150,21 @@ public class DrinkModel : IModelBase
 
         foreach (var pair in GetConsumableIngredientCounts(drinkTid))
         {
-            if (!GameInstance.Model.Ingredient.HasEnough(pair.Key, pair.Value))
+            if (!GameInstance.Model.Storage.HasEnough(pair.Key, pair.Value))
                 return false;
         }
         return true;
     }
 
-    // 손님 결제가 확정될 때 무한 재료를 뺀 재료를 소모한다. CanMake로 확인한 뒤 호출한다.
-    public void ConsumeIngredients(int drinkTid)
-    {
-        foreach (var pair in GetConsumableIngredientCounts(drinkTid))
-            GameInstance.Model.Ingredient.Consume(pair.Key, pair.Value);
-    }
+    // 손님이 주문할 때 재료를 한 번 쓴다(무한 재료 제외). 모자라면 아무것도 쓰지 않고 false.
+    public bool TryConsumeIngredients(int drinkTid) =>
+        Get(drinkTid) != null && GameInstance.Model.Storage.TryConsume(GetConsumableIngredientCounts(drinkTid));
 
-    private Dictionary<int, int> GetConsumableIngredientCounts(int drinkTid)
+    // 이 음료를 만들 때 창고에서 모자란 재료.
+    public List<int> GetLackingIngredients(int drinkTid) => GetConsumableIngredientCounts(drinkTid)
+        .Where(p => !GameInstance.Model.Storage.HasEnough(p.Key, p.Value)).Select(p => p.Key).ToList();
+
+    public Dictionary<int, int> GetConsumableIngredientCounts(int drinkTid)
     {
         var counts = CountIngredients(GetBaseIngredientTids(drinkTid));
         int iceCount = GetIceCount(drinkTid);
@@ -151,7 +203,7 @@ public class DrinkModel : IModelBase
     }
 
     // 선택 순서와 무관하게 같은 조합이면 같은 문자열이 나오도록 Tid 오름차순으로 정규화한다.
-    private static string BuildSignature(IReadOnlyDictionary<int, int> ingredientCounts, CTable.eDrinkTempType temp)
+    public static string BuildSignature(IReadOnlyDictionary<int, int> ingredientCounts, CTable.eDrinkTempType temp)
     {
         var sb = new StringBuilder();
         foreach (var tid in ingredientCounts.Keys.OrderBy(t => t))
@@ -169,6 +221,7 @@ public class DrinkModel : IModelBase
         mRecipeSignatureToTid.Clear();
         mBaseIngredientTids.Clear();
         mIceCounts.Clear();
-        DefaultDrink = null;
+        mGroupTids.Clear();
+        mVariants.Clear();
     }
 }

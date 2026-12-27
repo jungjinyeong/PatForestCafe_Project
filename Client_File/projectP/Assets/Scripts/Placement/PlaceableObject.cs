@@ -31,6 +31,10 @@ public class PlaceableObject : MonoBehaviour
     [SerializeField] private SpriteRenderer mSpriteRenderer;
     [SerializeField] private Color mValidColor = Color.white;
     [SerializeField] private Color mInvalidColor = new Color(1f, 0.4f, 0.4f, 0.6f);
+    // 배치 모드에서 지금 옮길 수 없는 가구를 흐리게 보이는 정도.
+    private const float MOVE_LOCKED_ALPHA = 0.5f;
+    // 들고 있는 동안 그림이 떠오르는 높이.
+    private const float HOLD_HEIGHT = 4f * WorldMotion.DOT;
 
     [Header("Clearance")]
     [Tooltip("다른 가구를 놓지 못하게 비워둘 칸. 가구 정면이 아래(Down)일 때 기준, 가구 좌하단 칸이 (0,0). 예: 왼쪽 (-1,0), 아래 (0,-1).\n" +
@@ -41,18 +45,28 @@ public class PlaceableObject : MonoBehaviour
     private static readonly Dictionary<Collider2D, PlaceableObject> mPlaceablesByCollider = new Dictionary<Collider2D, PlaceableObject>();
 
     private BoxCollider2D mCollider;
-    // 같은 오브젝트의 빵 진열대(Table.prefab만). 철거/리셋 시 진열 빵 정리에 쓴다. 없으면 null.
-    private Intaraction_DessertStand mDessertStand;
     // 들고 있는 동안(IsPlacing)의 색 표시 구독. 내려놓으면 해제한다.
     private CompositeDisposable mHoldDisposables;
+    // 그림 색을 정하는 상태: 평소 색(시설이 정함), 놓을 수 없음·철거 대상, 옮길 수 없음.
+    private Color mTint = Color.white;
+    private bool mIsInvalid;
+    private bool mIsMoveLocked;
+    // 그림을 이루는 자식들(본체와 그 위의 컵·빵·장식)과 제자리. 눌림·떠오름·뛰기는 이것만 움직이고 칸과 손님 자리는 그대로 둔다.
+    private readonly List<(Transform part, Vector3 position)> mPictureParts = new List<(Transform part, Vector3 position)>();
+    private bool mIsPressed;
+    private bool mIsHeld;
+    private float mHopHeight;
+    // 그림이 제자리에서 올라가 있는 높이.
+    private float mPictureHeight;
 
     // 구매로 스폰된 가구인지 식별하는 값. 0이면 배치 영속화 대상이 아닌(세이브/로드 대상 아닌) 오브젝트로 취급한다.
     // mIsSubFurniture에 따라 CTable.FurnitureRow 또는 CTable.SubFurnitureRow 중 어느 테이블의 Tid인지 결정된다.
     private int mFurnitureTid;
     // PlacementModel.mDicPlacedFurniture의 키. 최초 배치 확정 전까지는 -1(미발급).
     private int mPlacementId = -1;
-    // 이 가구가 차지하는 (가로,세로) 셀 수. FurnitureRow/SubFurnitureRow의 Width/Height, 없으면 1x1.
+    // 상태에 따라 그림을 바꾸는 시설(키오스크 화면 등). 없으면 null.
     private IFurnitureStateSprite mStateSprite;
+    // 이 가구가 차지하는 (가로,세로) 셀 수. FurnitureRow/SubFurnitureRow의 Width/Height, 없으면 1x1.
     private Vector2Int mFootprint = Vector2Int.one;
     // true면 sub가구(다른 가구 그룹 위에만 배치 가능), false면 일반(베이스) 가구.
     private bool mIsSubFurniture;
@@ -91,7 +105,6 @@ public class PlaceableObject : MonoBehaviour
     public int ColorIndex => mColorIndex;
     public bool IsFixed => mIsFixed;
     public TilePlacementArea Area => mArea;
-    public Intaraction_DessertStand DessertStand => mDessertStand;
     public int PlacementId => mPlacementId;
     public bool IsSubFurniture => mIsSubFurniture;
     public int GroupId => mGroupId;
@@ -269,6 +282,12 @@ public class PlaceableObject : MonoBehaviour
         mBaseColliderOffset = mCollider != null ? mCollider.offset : Vector2.zero;
         mBaseColliderSize = mCollider != null ? mCollider.size : Vector2.one;
         mBaseSprite = mSpriteRenderer != null ? mSpriteRenderer.sprite : null;
+
+        foreach (Transform child in transform)
+        {
+            if (child.GetComponentInChildren<Waypoint>(true) == null && child.GetComponentInChildren<StaffSpot>(true) == null)
+                mPictureParts.Add((child, child.localPosition));
+        }
     }
 
     private static Vector2 MirrorX(Vector2 v, bool flipX)
@@ -420,7 +439,6 @@ public class PlaceableObject : MonoBehaviour
     private void Awake()
     {
         mCollider = GetComponent<BoxCollider2D>();
-        mDessertStand = TryGetComponent(out Intaraction_DessertStand dessertStand) ? dessertStand : null;
         mStateSprite = TryGetComponent(out IFurnitureStateSprite stateSprite) ? stateSprite : null;
         if (mCollider != null)
             mPlaceablesByCollider[mCollider] = this;
@@ -476,6 +494,55 @@ public class PlaceableObject : MonoBehaviour
         return topmost;
     }
 
+    public SpriteRenderer Picture => mSpriteRenderer;
+
+    // 화면에 보이는 그림의 범위. 콜라이더는 바닥 칸만 덮으므로 그림 위쪽까지 볼 때는 이걸 쓴다.
+    // 눌리거나 뛰는 동안에도 제자리로 답한다(붙어 있는 카드가 흔들리지 않게).
+    public Bounds PictureBounds
+    {
+        get
+        {
+            var bounds = mSpriteRenderer != null ? mSpriteRenderer.bounds : new Bounds(transform.position, Vector3.one);
+            bounds.center -= new Vector3(0f, mPictureHeight, 0f);
+            return bounds;
+        }
+    }
+
+    // 그림이 worldPos를 덮는 가구들. 겹쳐 있으면 여럿이다.
+    public static IEnumerable<PlaceableObject> FindAllByPicture(Vector2 worldPos)
+    {
+        foreach (var placeable in mPlaceablesByCollider.Values)
+        {
+            if (placeable == null || !placeable.isActiveAndEnabled)
+                continue;
+
+            var bounds = placeable.PictureBounds;
+            if (worldPos.x >= bounds.min.x && worldPos.x <= bounds.max.x && worldPos.y >= bounds.min.y && worldPos.y <= bounds.max.y)
+                yield return placeable;
+        }
+    }
+
+    // 놓여 있는 가구들(새로 꺼내 아직 놓지 않은 것과 치운 것 제외).
+    public static IEnumerable<PlaceableObject> GetAllPlaced()
+    {
+        foreach (var placeable in mPlaceablesByCollider.Values)
+        {
+            if (placeable != null && placeable.isActiveAndEnabled && placeable.mPlacementId >= 0)
+                yield return placeable;
+        }
+    }
+
+    // 배치 id로 찾는다(id는 층이 달라도 겹치지 않는다). 없으면 null.
+    public static PlaceableObject FindByPlacementId(int placementId)
+    {
+        foreach (var placeable in GetAllPlaced())
+        {
+            if (placeable.mPlacementId == placementId)
+                return placeable;
+        }
+        return null;
+    }
+
     // area에 배치된(확정된) 가구 중 placementId가 일치하는 것. 없으면 null.
     public static PlaceableObject FindByPlacementId(TilePlacementArea area, int placementId)
     {
@@ -492,6 +559,8 @@ public class PlaceableObject : MonoBehaviour
     {
         mHoldDisposables?.Dispose();
         mHoldDisposables = new CompositeDisposable();
+        mIsHeld = true;
+        ApplyPictureHeight();
 
         GameInstance.Model.Placement.IsValidPosition
             .Subscribe(UpdateVisual)
@@ -506,10 +575,65 @@ public class PlaceableObject : MonoBehaviour
 
     private void UpdateVisual(bool isValid)
     {
+        mIsInvalid = !isValid;
+        ApplyColor();
+    }
+
+    // 평소 색(아직 열지 않은 가공 시설은 어둡게 등). 놓을 수 없는 자리의 붉은색이 먼저다.
+    public void SetTint(Color tint)
+    {
+        if (mTint == tint)
+            return;
+        mTint = tint;
+        ApplyColor();
+    }
+
+    // 지금 옮길 수 없는 가구를 흐리게 보인다(PlacementLockView가 켜고 끈다).
+    public void SetMoveLocked(bool isLocked)
+    {
+        if (mIsMoveLocked == isLocked)
+            return;
+        mIsMoveLocked = isLocked;
+        ApplyColor();
+    }
+
+    private void ApplyColor()
+    {
         if (mSpriteRenderer == null)
             return;
 
-        mSpriteRenderer.color = isValid ? mValidColor : mInvalidColor;
+        var color = mIsInvalid ? mInvalidColor : mValidColor * mTint;
+        if (mIsMoveLocked)
+            color.a *= MOVE_LOCKED_ALPHA;
+        mSpriteRenderer.color = color;
+    }
+
+    // 누르고 있는 동안 한 칸 내려간다.
+    public void SetPressed(bool isPressed)
+    {
+        mIsPressed = isPressed;
+        ApplyPictureHeight();
+    }
+
+    // 받을 것이 있어 뛰는 높이. 시설이 매 프레임 정한다.
+    public void SetHopHeight(float height)
+    {
+        mHopHeight = height;
+        ApplyPictureHeight();
+    }
+
+    private void ApplyPictureHeight()
+    {
+        float height = mHopHeight + (mIsHeld ? HOLD_HEIGHT : 0f) - (mIsPressed ? WorldMotion.DOT : 0f);
+        if (Mathf.Approximately(height, mPictureHeight))
+            return;
+
+        mPictureHeight = height;
+        foreach (var (part, position) in mPictureParts)
+        {
+            if (part != null)
+                part.localPosition = position + new Vector3(0f, height, 0f);
+        }
     }
 
     // 철거 모드에서 커서가 올라간 대상을 붉게 표시한다(PlacementInputController가 켜고 끈다).
@@ -522,6 +646,8 @@ public class PlaceableObject : MonoBehaviour
     {
         mHoldDisposables?.Dispose();
         mHoldDisposables = null;
+        mIsHeld = false;
+        ApplyPictureHeight();
 
         UpdateVisual(true);
     }

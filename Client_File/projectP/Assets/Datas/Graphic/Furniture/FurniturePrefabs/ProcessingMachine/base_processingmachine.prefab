@@ -1,5 +1,49 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+--- !u!1 &3557131172061839753
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7998529345051577678}
+  - component: {fileID: 7777274857891758586}
+  m_Layer: 0
+  m_Name: StaffSpot
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7998529345051577678
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3557131172061839753}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 1.55, y: 0.22, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 5086642040649425353}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7777274857891758586
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3557131172061839753}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 21c44f91380b24e4a89fbe2cf88cb229, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StaffSpot
 --- !u!1 &6568368474367002987
 GameObject:
   m_ObjectHideFlags: 0
@@ -125,6 +169,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 5810004729845964377}
+  - {fileID: 7998529345051577678}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!61 &3728372745599812714
@@ -202,3 +247,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9d1b934da487fd14ab5645d73078fb1a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Intaraction_ProcessingMachine
+  mStaffSpot: {fileID: 7777274857891758586}
+  mGaugeOffset: {x: 0, y: -0.68, z: 0}
+  mGaugeSize: {x: 1.5, y: 0.1875}
+  mBadgeOffset: {x: 0, y: 2.1, z: 0}

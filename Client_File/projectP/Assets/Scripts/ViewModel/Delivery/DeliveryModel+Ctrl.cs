@@ -1,191 +1,302 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
-using Extension;
+using CTable;
+using UniRx;
+using UnityEngine;
 
 public partial class DeliveryModel
 {
-    // TODO(기획): 임시 수치. 확정 시 Config 테이블로 이동.
-    private const int ORDER_REFILL_SECONDS = 20;
-    private const float TOPPING_REQUEST_CHANCE = 0.4f;
-    private const float INCLUDE_TAG_REQUEST_CHANCE = 0.35f;
-    private const float EXCLUDE_TAG_REQUEST_CHANCE = 0.3f;
-    private const float BONUS_RATE_PER_REQUEST = 0.2f;
+    // 추가 재료가 0·1·2가지 붙을 확률(%).
+    private static readonly int[] EXTRA_KIND_WEIGHTS = { 40, 45, 15 };
 
-    public int FindEmptyPickupSlot()
+    public IEnumerable<DeliveryOrderData> NewOrders => mOrders.Where(o => !o.IsAccepted);
+    public IEnumerable<DeliveryOrderData> AcceptedOrders => mOrders.Where(o => o.IsAccepted);
+    public int NewOrderCount => mOrders.Count(o => !o.IsAccepted);
+    public bool IsCupFull => mCups.Count >= Balance.CupMax;
+
+    public static List<DeliveryExtraRow> GetExtras()
     {
-        for (int i = 0; i < PickupSlots.Length; i++)
+        var table = GameInstance.Table?.GetTable<DeliveryExtraRow>();
+        return table == null ? new List<DeliveryExtraRow>() : table.All.Values.OrderBy(r => r.Tid).ToList();
+    }
+
+    #region 요청
+
+    // 배운 음료 중 하나로 요청을 만든다. 새 요청과 진행 중을 더해 최대 건수면 오지 않는다.
+    public bool TryAddRequest()
+    {
+        if (mOrders.Count >= Balance.OrderMax)
+            return false;
+
+        var drinks = GameInstance.Model.RecipeBook.GetDiscoveredTids().Where(tid => GameInstance.Model.Drink.Get(tid) != null).ToList();
+        if (drinks.Count == 0)
+            return false;
+
+        int drinkTid = drinks[Random.Range(0, drinks.Count)];
+        var order = new DeliveryOrderData
         {
-            if (PickupSlots[i].Value == null)
+            OrderNo = mNextOrderNo++,
+            DrinkTid = GameInstance.Model.Drink.GetGroupTid(drinkTid),
+            Temp = GameInstance.Model.Drink.Get(drinkTid).Row.DrinkTempType,
+            Blend = Random.Range(1, LEVEL_COUNT + 1),
+            Tamp = Random.Range(1, LEVEL_COUNT + 1),
+        };
+
+        var extras = GetExtras();
+        for (int i = 0; i < extras.Count; i++)
+            order.Extras.Add(0);
+        int kinds = Mathf.Min(PickIndex(EXTRA_KIND_WEIGHTS), extras.Count);
+        foreach (int index in Enumerable.Range(0, extras.Count).OrderBy(_ => Random.value).Take(kinds))
+            order.Extras[index] = Random.Range(1, 3);
+
+        mOrders.Add(order);
+        mOrderArrived.OnNext(order);
+        mChanged.OnNext(Unit.Default);
+        return true;
+    }
+
+    public void Accept(DeliveryOrderData order)
+    {
+        if (order == null || order.IsAccepted || !mOrders.Contains(order))
+            return;
+
+        // 수락한 순서대로 보이도록 맨 뒤로 옮긴다.
+        order.IsAccepted = true;
+        mOrders.Remove(order);
+        mOrders.Add(order);
+        mChanged.OnNext(Unit.Default);
+        GameInstance.Save.RequestSave();
+    }
+
+    private static int PickIndex(int[] weights)
+    {
+        int roll = Random.Range(0, weights.Sum());
+        for (int i = 0; i < weights.Length; i++)
+        {
+            roll -= weights[i];
+            if (roll < 0)
                 return i;
         }
-        return -1;
+        return 0;
     }
 
-    public bool TryStorePickup(PickupDrinkData drink)
+    #endregion
+
+    #region 만들기
+
+    // 만드는 데 드는 재료(음료 레시피 + 추가 재료, 무한 재료 제외). 추가 재료 소금은 재료가 없어 빠진다.
+    public static Dictionary<int, int> GetNeededIngredients(DrinkCraftData craft)
     {
-        int index = FindEmptyPickupSlot();
-        if (drink == null || index < 0)
+        var counts = GameInstance.Model.Drink.GetConsumableIngredientCounts(craft.ResultTid);
+        var extras = GetExtras();
+        for (int i = 0; i < extras.Count; i++)
+        {
+            int amount = GetExtraCount(extras[i], craft.GetExtra(i));
+            if (extras[i].IngredientTid == 0 || amount <= 0)
+                continue;
+            counts.TryGetValue(extras[i].IngredientTid, out int count);
+            counts[extras[i].IngredientTid] = count + amount;
+        }
+        return counts;
+    }
+
+    public static int GetExtraCount(DeliveryExtraRow extra, int level) => level == 1 ? extra.SmallCount : level >= 2 ? extra.LargeCount : 0;
+
+    // 모자란 재료. 비어 있으면 만들 수 있다.
+    public static List<int> GetLackingIngredients(DrinkCraftData craft) => GetNeededIngredients(craft)
+        .Where(p => !GameInstance.Model.Storage.HasEnough(p.Key, p.Value)).Select(p => p.Key).ToList();
+
+    public bool TryMake(DeliveryCupData cup)
+    {
+        if (cup == null || IsCupFull || GameInstance.Model.Drink.Get(cup.DrinkTid) == null)
+            return false;
+        if (!GameInstance.Model.Storage.TryConsume(GetNeededIngredients(cup)))
             return false;
 
-        PickupSlots[index].Value = drink;
+        mCups.Add(cup);
+        mChanged.OnNext(Unit.Default);
         return true;
     }
 
-    public void DiscardPickup(int pickupIndex)
+    public void Discard(DeliveryCupData cup)
     {
-        if (pickupIndex < 0 || pickupIndex >= PickupSlots.Length)
-            return;
-
-        PickupSlots[pickupIndex].Value = null;
+        if (mCups.Remove(cup))
+            mChanged.OnNext(Unit.Default);
     }
 
-    // 음료(온도 포함 DrinkTid)가 맞아야만 배달 가능. 토핑/속성 요청은 보너스 판정에만 쓴다.
-    public static bool IsDeliverable(DeliveryOrderData order, PickupDrinkData drink)
-    {
-        return order != null && drink != null && !drink.IsFailed && drink.DrinkTid == order.DrinkTid;
-    }
+    #endregion
 
-    // 토핑/포함 요청은 충족 시 +보너스.
-    public static int CountSatisfiedRequests(DeliveryOrderData order, PickupDrinkData drink)
-    {
-        int count = 0;
-        if (order.HasTopping && drink.CustomIngredientTids.Contains(order.ToppingIngredientTid)) count++;
-        if (order.HasIncludeTag && drink.Tags.Contains(order.IncludeTag)) count++;
-        return count;
-    }
+    #region 보내기·리뷰
 
-    // 제외 요청은 레시피대로만 만들면 항상 지켜지므로(기본 재료 속성은 후보에서 빠짐) 보너스가 아니라 어겼을 때 -패널티.
-    public static bool IsExcludeViolated(DeliveryOrderData order, PickupDrinkData drink)
+    // 조건이 달라도 보낼 수 있다. 리뷰와 보상은 잠시 뒤 도착한다.
+    public bool Send(DeliveryCupData cup, DeliveryOrderData order)
     {
-        return order.HasExcludeTag && drink.Tags.Contains(order.ExcludeTag);
-    }
-
-    public static long CalcReward(DeliveryOrderData order, PickupDrinkData drink)
-    {
-        long basePrice = GameInstance.Table.Get<CTable.MenuItemRow>(order.DrinkTid)?.Price ?? 0;
-        float rate = 1f + BONUS_RATE_PER_REQUEST * CountSatisfiedRequests(order, drink);
-        if (IsExcludeViolated(order, drink))
-            rate -= BONUS_RATE_PER_REQUEST;
-        return (long)Math.Round(basePrice * Math.Max(0f, rate));
-    }
-
-    public bool TryDeliver(int orderIndex, int pickupIndex, out long reward)
-    {
-        reward = 0;
-        if (orderIndex < 0 || orderIndex >= Orders.Count) return false;
-        if (pickupIndex < 0 || pickupIndex >= PickupSlots.Length) return false;
-
-        var order = Orders[orderIndex];
-        var drink = PickupSlots[pickupIndex].Value;
-        if (!IsDeliverable(order, drink))
+        if (cup == null || order == null || !order.IsAccepted || !mCups.Contains(cup) || !mOrders.Contains(order))
             return false;
 
-        reward = CalcReward(order, drink);
-        GameInstance.Model.Item.GetWealth(CTable.eMoneyType.Gold)?.Add((int)reward);
-        GameInstance.Model.Business.RecordDelivery((int)reward);
-        GameInstance.Model.Cafe.AddExp(CafeModel.EXP_DELIVERY);
+        int stars = Evaluate(cup, order, out string reasonKey);
+        int price = GameInstance.Model.Business.GetSalePrice(order.ResultTid);
+        mReviewQueue.Add(new DeliveryReviewData
+        {
+            OrderNo = order.OrderNo,
+            DrinkTid = order.DrinkTid,
+            Stars = stars,
+            ReasonKey = reasonKey,
+            Gold = Mathf.RoundToInt(price * stars * Balance.DeliveryRewardRate),
+            ArriveAt = GameInstance.Time.PlayTime + Balance.ReviewDelay,
+        });
 
-        Orders.RemoveAt(orderIndex);
-        PickupSlots[pickupIndex].Value = null;
-        NextRefillUnixSeconds = DateTimeOffset.UtcNow.ToUnixTimeSeconds() + ORDER_REFILL_SECONDS;
+        mCups.Remove(cup);
+        mOrders.Remove(order);
+        mChanged.OnNext(Unit.Default);
+        GameInstance.Save.RequestSave();
         return true;
     }
 
-    // 세이브 복원. SaveManager.Load()에서 호출.
-    public void Restore(IEnumerable<DeliveryOrderData> orders, IReadOnlyList<PickupDrinkData> pickups, long nextRefillUnixSeconds, int nextOrderNo)
+    // ★1 = 보냄(다른 음료도 1개), ★2 = 블렌더·탬핑이 맞음, ★3 = 온도와 추가 재료의 종류·양까지 같음.
+    public static int Evaluate(DrinkCraftData cup, DrinkCraftData order, out string reasonKey)
     {
-        Orders.Clear();
-        if (orders != null)
+        if (cup.DrinkTid != order.DrinkTid)
         {
-            foreach (var order in orders.Take(MAX_ORDER_COUNT))
-                Orders.Add(order);
+            reasonKey = "Delivery_ReviewWrongDrink";
+            return 1;
         }
-
-        for (int i = 0; i < PickupSlots.Length; i++)
-            PickupSlots[i].Value = pickups != null && i < pickups.Count ? pickups[i] : null;
-
-        NextRefillUnixSeconds = nextRefillUnixSeconds;
-        NextOrderNo = Math.Max(1, nextOrderNo);
+        if (cup.Blend != order.Blend || cup.Tamp != order.Tamp)
+        {
+            reasonKey = cup.Blend != order.Blend && cup.Tamp != order.Tamp ? "Delivery_ReviewBoth"
+                : cup.Blend != order.Blend ? "Delivery_ReviewBlend" : "Delivery_ReviewTamp";
+            return 1;
+        }
+        if (cup.Temp != order.Temp || !cup.IsSameExtras(order))
+        {
+            reasonKey = cup.Temp != order.Temp ? "Delivery_ReviewTemp" : "Delivery_ReviewExtra";
+            return 2;
+        }
+        reasonKey = "Delivery_ReviewPerfect";
+        return 3;
     }
 
-    private void TickRefill()
+    // 도착할 때가 된 리뷰를 받는다.
+    public void Tick() => ReceiveReviews(GameInstance.Time.PlayTime);
+
+    // 정산하기 전에 부른다. 보내 둔 배달의 리뷰를 모두 받아 오늘 매출에 넣고, 보내지 않은 음료는 버린다.
+    public void FinishDay()
     {
-        if (Orders.Count >= MAX_ORDER_COUNT)
-            return;
+        ReceiveReviews(double.MaxValue);
+        mCups.Clear();
+        mChanged.OnNext(Unit.Default);
+    }
 
-        if (DateTimeOffset.UtcNow.ToUnixTimeSeconds() < NextRefillUnixSeconds)
-            return;
-
-        while (Orders.Count < MAX_ORDER_COUNT)
+    // until까지 도착하는 리뷰를 차례로 알리고 보상을 준다.
+    private void ReceiveReviews(double until)
+    {
+        while (mReviewQueue.Count > 0 && mReviewQueue[0].ArriveAt <= until)
         {
-            var order = CreateRandomOrder();
-            if (order == null)
-                break;
+            var review = mReviewQueue[0];
+            mReviewQueue.RemoveAt(0);
 
-            Orders.Add(order);
+            GameInstance.Model.Business.RecordDelivery(review.Gold);
+            GameInstance.Model.Cafe.AddExp(review.Stars * Balance.ExpPerStar);
+            AddStamps(review.Stars);
+            mReviewArrived.OnNext(review);
+            GameInstance.Save.RequestSave();
         }
     }
 
-    // 도감에 발견된 음료 중 DrinkRequest 가중치로 1개를 고른다. 발견한 레시피가 없으면 null.
-    private DeliveryOrderData CreateRandomOrder()
+    private void AddStamps(int count)
     {
-        var requestTable = GameInstance.Table.GetTable<CTable.DrinkRequestRow>();
-        if (requestTable == null)
-            return null;
-
-        var candidates = requestTable.All.Values
-            .Where(r => r.Weight > 0 && GameInstance.Model.RecipeBook.IsDiscovered(r.DrinkTid))
-            .ToList();
-        if (candidates.Count == 0)
-            return null;
-
-        int drinkTid = PickWeighted(candidates).DrinkTid;
-        var baseIngredientTids = GameInstance.Model.Drink.GetBaseIngredientTids(drinkTid);
-        var baseTags = PickupDrinkData.CollectTags(baseIngredientTids);
-
-        var ingredientTable = GameInstance.Table.GetTable<CTable.IngredientRow>();
-        var ingredientRows = ingredientTable?.All.Values
-            .Where(m => m.IsDrink() && m.Tid != DrinkModel.ICE_INGREDIENT_TID)
-            .ToList() ?? new List<CTable.IngredientRow>();
-
-        int toppingTid = 0;
-        if (UnityEngine.Random.value < TOPPING_REQUEST_CHANCE)
+        int total = mStamps.Value + count;
+        int need = Mathf.Max(1, Balance.StampPerReward);
+        while (total >= need)
         {
-            var toppings = ingredientRows.Where(m => m.IsTopping && !baseIngredientTids.Contains(m.Tid)).ToList();
-            if (toppings.Count > 0)
-                toppingTid = toppings[UnityEngine.Random.Range(0, toppings.Count)].Tid;
+            total -= need;
+            GameInstance.Model.Item.Add(ItemModel.TICKET_TID, Balance.StampRewardTicket);
         }
-
-        // 기본 재료로 이미 충족되는 속성은 요청할 의미가 없으므로 제외한다.
-        var tagPool = ingredientRows.SelectMany(m => m.GetTags()).Distinct().Where(t => !baseTags.Contains(t)).ToList();
-
-        string includeTag = null;
-        if (tagPool.Count > 0 && UnityEngine.Random.value < INCLUDE_TAG_REQUEST_CHANCE)
-            includeTag = tagPool[UnityEngine.Random.Range(0, tagPool.Count)];
-
-        string excludeTag = null;
-        if (UnityEngine.Random.value < EXCLUDE_TAG_REQUEST_CHANCE)
-        {
-            var toppingTags = PickupDrinkData.CollectTags(new[] { toppingTid });
-            var excludePool = tagPool.Where(t => t != includeTag && !toppingTags.Contains(t)).ToList();
-            if (excludePool.Count > 0)
-                excludeTag = excludePool[UnityEngine.Random.Range(0, excludePool.Count)];
-        }
-
-        return DeliveryOrderData.Create(NextOrderNo++, drinkTid, toppingTid, includeTag, excludeTag);
+        mStamps.Value = total;
     }
 
-    private static CTable.DrinkRequestRow PickWeighted(List<CTable.DrinkRequestRow> rows)
+    #endregion
+
+    #region 저장
+
+    public void WriteSave(SaveData data)
     {
-        int total = rows.Sum(r => r.Weight);
-        int roll = UnityEngine.Random.Range(0, total);
-        foreach (var row in rows)
+        data.NextOrderNo = mNextOrderNo;
+        data.DeliveryStamps = mStamps.Value;
+        foreach (var order in mOrders)
         {
-            roll -= row.Weight;
-            if (roll < 0)
-                return row;
+            var entry = Write(new DeliveryOrderSaveEntry { OrderNo = order.OrderNo, IsAccepted = order.IsAccepted }, order);
+            data.DeliveryOrders.Add(entry);
         }
-        return rows[rows.Count - 1];
+        foreach (var cup in mCups)
+            data.DeliveryCups.Add(Write(new DeliveryOrderSaveEntry(), cup));
+        foreach (var review in mReviewQueue)
+        {
+            data.DeliveryReviews.Add(new DeliveryReviewSaveEntry
+            {
+                OrderNo = review.OrderNo,
+                DrinkTid = review.DrinkTid,
+                Stars = review.Stars,
+                ReasonKey = review.ReasonKey,
+                Gold = review.Gold,
+                ArriveAt = review.ArriveAt,
+            });
+        }
     }
+
+    public void ReadSave(SaveData data)
+    {
+        mNextOrderNo = Mathf.Max(1, data.NextOrderNo);
+        mStamps.Value = Mathf.Max(0, data.DeliveryStamps);
+        foreach (var entry in data.DeliveryOrders)
+        {
+            var order = new DeliveryOrderData { OrderNo = entry.OrderNo, IsAccepted = entry.IsAccepted };
+            if (Read(entry, order) && mOrders.Count < Balance.OrderMax)
+                mOrders.Add(order);
+        }
+        foreach (var entry in data.DeliveryCups)
+        {
+            var cup = new DeliveryCupData();
+            if (Read(entry, cup) && !IsCupFull)
+                mCups.Add(cup);
+        }
+        foreach (var entry in data.DeliveryReviews)
+        {
+            mReviewQueue.Add(new DeliveryReviewData
+            {
+                OrderNo = entry.OrderNo,
+                DrinkTid = entry.DrinkTid,
+                Stars = Mathf.Clamp(entry.Stars, 1, 3),
+                ReasonKey = entry.ReasonKey,
+                Gold = entry.Gold,
+                ArriveAt = entry.ArriveAt,
+            });
+        }
+    }
+
+    private static DeliveryOrderSaveEntry Write(DeliveryOrderSaveEntry entry, DrinkCraftData craft)
+    {
+        entry.DrinkTid = craft.DrinkTid;
+        entry.Temp = craft.Temp;
+        entry.Blend = craft.Blend;
+        entry.Tamp = craft.Tamp;
+        entry.Extras = new List<int>(craft.Extras);
+        return entry;
+    }
+
+    // 옛 형식(블렌더·탬핑이 없는 요청)이나 표에 없는 음료면 버린다.
+    private static bool Read(DeliveryOrderSaveEntry entry, DrinkCraftData craft)
+    {
+        if (GameInstance.Model.Drink.Get(entry.DrinkTid) == null || entry.Blend < 1 || entry.Tamp < 1)
+            return false;
+
+        craft.DrinkTid = GameInstance.Model.Drink.GetGroupTid(entry.DrinkTid);
+        craft.Temp = entry.Temp;
+        craft.Blend = Mathf.Min(entry.Blend, LEVEL_COUNT);
+        craft.Tamp = Mathf.Min(entry.Tamp, LEVEL_COUNT);
+        craft.Extras.AddRange(entry.Extras.Select(e => Mathf.Clamp(e, 0, 2)));
+        return true;
+    }
+
+    #endregion
 }

@@ -3,41 +3,49 @@ using UnityEngine;
 
 public class CommonModelManager : MonoBehaviour, IManager
 {
-    public DessertModel Dessert { get; private set; }
     public ItemModel Item { get; private set; }
+    public StorageModel Storage { get; private set; }
     public DrinkModel Drink { get; private set; }
-    public PlacementModel Placement { get; private set; }
     public RecipeBookModel RecipeBook { get; private set; }
-    public UpgradeModel Upgrade { get; private set; }
-    public IngredientModel Ingredient { get; private set; }
-    public WorkshopModel Workshop { get; private set; }
+    public CafeModel Cafe { get; private set; }
+    public BusinessModel Business { get; private set; }
     public FloorModel Floor { get; private set; }
+    public PlacementModel Placement { get; private set; }
+    public SkinModel Skin { get; private set; }
+    public StandModel Stand { get; private set; }
+    public OvenModel Oven { get; private set; }
+    public TerraceModel Terrace { get; private set; }
+    public FarmModel Farm { get; private set; }
+    public KitchenModel Kitchen { get; private set; }
     public StaffModel Staff { get; private set; }
     public DeliveryModel Delivery { get; private set; }
-    public OvenModel Oven { get; private set; }
-    public CafeModel Cafe { get; private set; }
-    public NoticeModel Notice { get; private set; }
-    public BusinessModel Business { get; private set; }
+    public VillageModel Village { get; private set; }
+    public ChatModel Chat { get; private set; }
+    public AlertModel Alert { get; private set; }
 
     private readonly List<IModelBase> mModels = new List<IModelBase>();
 
     public void Init()
     {
-        Dessert = Register(new DessertModel());
-        Item  = Register(new ItemModel());
+        Item = Register(new ItemModel());
+        Storage = Register(new StorageModel());
         Drink = Register(new DrinkModel());
-        Placement = Register(new PlacementModel());
         RecipeBook = Register(new RecipeBookModel());
-        Upgrade = Register(new UpgradeModel());
-        Ingredient = Register(new IngredientModel());
-        Workshop = Register(new WorkshopModel());
+        Cafe = Register(new CafeModel());
+        Business = Register(new BusinessModel());
         Floor = Register(new FloorModel());
+        Placement = Register(new PlacementModel());
+        Skin = Register(new SkinModel());
+        Stand = Register(new StandModel());
+        Oven = Register(new OvenModel());
+        Terrace = Register(new TerraceModel());
+        Farm = Register(new FarmModel());
+        Kitchen = Register(new KitchenModel());
         Staff = Register(new StaffModel());
         Delivery = Register(new DeliveryModel());
-        Oven = Register(new OvenModel());
-        Cafe = Register(new CafeModel());
-        Notice = Register(new NoticeModel());
-        Business = Register(new BusinessModel());
+        Village = Register(new VillageModel());
+        Chat = Register(new ChatModel());
+        Alert = Register(new AlertModel());
     }
 
     public void Subscribe() { }
@@ -47,21 +55,25 @@ public class CommonModelManager : MonoBehaviour, IManager
         foreach (var model in mModels)
             model?.Dispose();
         mModels.Clear();
-        Dessert = null;
-        Item  = null;
+        Item = null;
+        Storage = null;
         Drink = null;
-        Placement = null;
         RecipeBook = null;
-        Upgrade = null;
-        Ingredient = null;
-        Workshop = null;
+        Cafe = null;
+        Business = null;
         Floor = null;
+        Placement = null;
+        Skin = null;
+        Stand = null;
+        Oven = null;
+        Terrace = null;
+        Farm = null;
+        Kitchen = null;
         Staff = null;
         Delivery = null;
-        Oven = null;
-        Cafe = null;
-        Notice = null;
-        Business = null;
+        Village = null;
+        Chat = null;
+        Alert = null;
     }
 
     public void Destory()

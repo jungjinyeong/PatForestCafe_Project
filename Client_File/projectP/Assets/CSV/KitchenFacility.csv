@@ -1,0 +1,6 @@
+Tid,Name,Desc,IsDefaultOpen,DefaultProductTid,FurnitureTid
+int,<string>,<string>,bool,int,int
+@아이디,@시설명,@하는 일,@처음부터 열림,@처음 만드는 가공품,@조리실에 놓이는 가구(Furniture Tid)
+1,버터·크림 공방,우유를 저어 버터와 크림을 만들어요.,TRUE,110001,390320
+2,치즈공방,우유를 굳혀 치즈를 만들어요.,FALSE,110006,390330
+3,맷돌 공방,팥과 땅콩을 곱게 갈아요.,FALSE,110008,390340

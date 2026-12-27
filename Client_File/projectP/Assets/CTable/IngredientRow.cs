@@ -11,18 +11,25 @@ namespace CTable
         public string NameKey;
         public string NameSource;
         public string Name => Localize.Get(NameKey, NameSource);
-        public eIngredientType Type;
+        public eIngredientKind Kind;
+        public eIngredientPlace Place;
+        public eCropKind CropKind;
+        public string GrowerNameKey;
+        public string GrowerNameSource;
+        public string GrowerName => Localize.Get(GrowerNameKey, GrowerNameSource);
+        public int UnlockStage;
+        public long SeedPrice;
+        public bool IsDefaultSeed;
         public long Price;
-        public string Category;
-        public int Grade;
+        public int StartCount;
+        public bool IsInfinite;
+        public bool IsDrink;
         public string Tags;
         public string DescKey;
         public string DescSource;
         public string Desc => Localize.Get(DescKey, DescSource);
         public string Atlas;
         public string Icon;
-        public bool IsTopping;
-        public bool IsInfinite;
         public string Color;
     }
 }

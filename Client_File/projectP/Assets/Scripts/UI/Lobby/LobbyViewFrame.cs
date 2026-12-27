@@ -39,7 +39,7 @@ public class LobbyViewFrame : MonoBehaviour
         return TryGetViewportRect(mInner, out viewportRect);
     }
 
-    // 액자와 같은 캔버스에 있는 UI(배치 트레이 등)의 Viewport 사각형(0~1). 꺼져 있으면 false.
+    // 액자와 같은 캔버스에 있는 UI(오른쪽 패널 등)의 Viewport 사각형(0~1). 꺼져 있으면 false.
     public bool TryGetViewportRect(RectTransform target, out Rect viewportRect)
     {
         viewportRect = new Rect(0f, 0f, 1f, 1f);

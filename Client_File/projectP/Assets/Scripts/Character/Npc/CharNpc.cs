@@ -1,12 +1,11 @@
 using System;
 using System.Collections.Generic;
-using UniRx;
 using UnityEngine;
 
-// 손님 NPC — 이동·층 이동·생애주기(이 파일), 행동 단계(CharNpc+Behavior), 결제(CharNpc+Payment).
-// 흐름: 로비 1층 출입구에서 나타남 → 계단실로 목표 매장층 이동 → 행동 세트(NpcBehaviorRuleSet) 단계를 차례로 실행
-// → 테라스에 들르거나 1층 출구로 퇴장. 이동은 MoveTo(목표, 도착 콜백) 하나로 처리한다.
-public partial class CharNpc : CharBase
+// 손님 — 이동·층 이동·드나들기(이 파일), 사는 순서와 테라스(CharNpc+Behavior), 결제 줄과 산 물건(CharNpc+Payment).
+// 흐름: 1층 출입구 → 목표 매장층 → (빵을 찾으면 진열대 → 키오스크) → 계산대에서 음료 주문 → 픽업대 → 테라스 또는 퇴장.
+// 모든 시간은 영업 쪽 시간(GameInstance.Time.WorldDelta)으로 흐른다. 이동은 MoveTo(목표, 도착 콜백) 하나로 처리한다.
+public partial class CharNpc : CharBase, IWorldTarget
 {
     private const float BLOCKED_PASS_THROUGH_SECONDS = 1f;
 
@@ -23,9 +22,6 @@ public partial class CharNpc : CharBase
     [SerializeField] private float mTerraceLingerMinSeconds = 3f;
     [SerializeField] private float mTerraceLingerMaxSeconds = 6f;
 
-    [Header("Dessert Unavailable")]
-    [SerializeField] private float mSweatDisplaySeconds = 1.2f;
-
     private bool mIsMoving;
     private float mBlockedSeconds;
 
@@ -35,7 +31,10 @@ public partial class CharNpc : CharBase
     private WaypointGroup mEntranceGroup;
     private WaypointGroup mCurrentGroup;
     private Waypoint mCurrentWaypoint;
-    private IDisposable mWaitDisposable;
+    private float mWaitLeft;
+    private Action mWaitDone;
+    // 같은 단계에 머문 시간. 너무 오래 멈춰 있으면 내보낸다(길에 끼임 등).
+    private float mStuckSeconds;
 
     private List<Waypoint> mSubPath;
     private int mSubPathIndex;
@@ -53,7 +52,6 @@ public partial class CharNpc : CharBase
     private Transform mStandAnchor;
     private Vector3 mStandAnchorOffset;
 
-    private Queue<eNpcBehaviorStepType> mBehaviorQueue;
     private LobbyCharUI mLobbyCharUI;
 
     public Waypoint CurrentWaypoint => mCurrentWaypoint;
@@ -72,6 +70,22 @@ public partial class CharNpc : CharBase
 
     private void Update()
     {
+        float dt = GameInstance.Time != null ? GameInstance.Time.WorldDelta : 0f;
+        if (dt <= 0f)
+            return;
+
+        mStuckSeconds += dt;
+        if (mStuckSeconds >= Balance.PickupStuckTime)
+        {
+            Logger.Warning($"[CharNpc] {mStep} 단계에서 {Balance.PickupStuckTime}초 동안 움직이지 못해 내보냅니다.");
+            ForceLeave();
+            return;
+        }
+
+        if (mPaymentFacility != null && !IsFacilityAlive(mPaymentFacility))
+            RejoinPaymentLine();
+
+        TickWait(dt);
         if (!mIsMoving) return;
 
         if (mHasPointTarget)
@@ -102,49 +116,36 @@ public partial class CharNpc : CharBase
             transform.position = target;
     }
 
-    // entrance: 로비 1층(나타나는 층), spawnPoint: 1층 출입구, targetGroup: 쇼핑할 매장층(1층일 수도 있음).
-    public void Init(WaypointGroup entrance, Waypoint spawnPoint, WaypointGroup targetGroup)
+    // entrance: 로비 1층(나타나는 층), spawnPoint: 1층 출입구.
+    public void Init(WaypointGroup entrance, Waypoint spawnPoint)
     {
         mVisitId++;
-        mBehaviorQueue = NpcBehaviorRuleSet.GetRandomQueue();
-        mIsInKioskEvent = false;
-        ResetCart();
+        ResetPurchase();
         ResetTerraceVisit();
+        SetStep(eGuestStep.Enter);
 
         mEntranceGroup = entrance;
         PlaceAt(entrance, spawnPoint);
-
-        // 디저트를 사는 세트는 기획대로 「진열된 빵 테이블 기준」 — 열린 매장층 전체의 빵이 있는 진열대 중 하나를 골라 그 층으로 간다.
-        // 빵이 어디에도 없으면 SpawnManager가 고른 무작위 층으로 간다(그 층에서 디저트 없음 분기).
-        mPreferredStand = null;
-        if (mBehaviorQueue.Count > 0 && mBehaviorQueue.Peek() == eNpcBehaviorStepType.BuyDessert
-            && TryPickStockedStandOnAnyFloor(out var stand, out var standGroup))
-        {
-            mPreferredStand = stand;
-            targetGroup = standGroup;
-        }
-
-        TravelTo(targetGroup, AdvanceBehaviorQueue);
+        BeginVisit();
     }
 
-    // 영업 마감 대기 시간 초과 등으로 손님을 즉시 내보낸다. 고른 디저트는 결제 없이 진열대(없으면 창고)로 돌아간다.
+    // 손님을 바로 내보낸다. 고른 빵은 결제 없이 진열대(없으면 창고)로 돌아간다.
     public void ForceLeave()
     {
-        mBehaviorQueue?.Clear();
         DespawnToPool();
     }
 
     #region Movement
 
     // target까지 웨이포인트 경로로 걸어가 도착하면 onArrive를 부른다. 가는 도중 목표가 사라지면(가구 철거) onLost,
-    // 없으면 다음 행동으로 넘어간다.
+    // 없으면 매장을 나간다.
     private void MoveTo(Waypoint target, Action onArrive, Action onLost = null)
     {
         StopWait();
 
         if (target == null)
         {
-            (onLost ?? AdvanceBehaviorQueue).Invoke();
+            (onLost ?? LeaveStore).Invoke();
             return;
         }
 
@@ -154,6 +155,7 @@ public partial class CharNpc : CharBase
         ClearAnchors();
         mIsMoving = true;
         mBlockedSeconds = 0f;
+        mStuckSeconds = 0f;
         PlayAnimation(CharAnimName.WALK);
         BeginSegmentTo(target);
     }
@@ -215,7 +217,7 @@ public partial class CharNpc : CharBase
 
     private void MoveTowardsSubTarget()
     {
-        // 가구 철거/리셋으로 목표(또는 경유) 웨이포인트가 파괴됐으면 이번 이동을 포기하고 다음 행동으로 넘어간다.
+        // 가구 철거/리셋으로 목표(또는 경유) 웨이포인트가 파괴됐으면 이번 이동을 포기한다.
         if (mSubPath[mSubPathIndex] == null)
         {
             var lostAction = mLostAction;
@@ -223,7 +225,7 @@ public partial class CharNpc : CharBase
             mArriveAction = null;
             mLostAction = null;
             mIsMoving = false;
-            (lostAction ?? AdvanceBehaviorQueue).Invoke();
+            (lostAction ?? LeaveStore).Invoke();
             return;
         }
 
@@ -256,7 +258,7 @@ public partial class CharNpc : CharBase
         Vector3 moveDirection = GetAvoidanceDirection(desiredDirection);
         if (moveDirection == Vector3.zero)
         {
-            mBlockedSeconds += Time.deltaTime;
+            mBlockedSeconds += GameInstance.Time.WorldDelta;
             if (mBlockedSeconds < BLOCKED_PASS_THROUGH_SECONDS)
                 return;
             moveDirection = desiredDirection;
@@ -269,7 +271,7 @@ public partial class CharNpc : CharBase
         if (mSpriteRenderer != null && moveDirection.x != 0)
             mSpriteRenderer.flipX = moveDirection.x < 0;
 
-        transform.position += moveDirection * (mMoveSpeed * Time.deltaTime);
+        transform.position += moveDirection * (mMoveSpeed * GameInstance.Time.WorldDelta);
     }
 
     private void OnArrived(Waypoint arrived)
@@ -409,24 +411,14 @@ public partial class CharNpc : CharBase
         mArriveAction = null;
         mLostAction = null;
 
-        mIsInKioskEvent = false;
         LeavePaymentLine();
+        LeavePickup();
         ReleaseTerraceSeat();
         ResetTerraceVisit();
-
-        // 결제하지 못하고 떠나는 손님(결제 시설이 없는 층, 영업 마감 강제 퇴장 등)의 디저트는 진열대(없으면 창고)로 돌려놓는다.
-        ReturnCartToStand();
-
-        var lobbyUI = LobbyUI;
-        if (lobbyUI != null)
-        {
-            // 결제한 디저트·음료는 퇴장할 때까지 들고 있다가 여기서 끈다.
-            lobbyUI.ClearDessertCart();
-            lobbyUI.ClearDrink();
-            lobbyUI.SetSweatIconActive(false);
-            lobbyUI.SetKioskBubbleActive(false);
-            lobbyUI.StopPaymentEffect();
-        }
+        // 결제하지 못한 빵은 진열대(없으면 창고)로 돌려놓는다.
+        ReturnBread();
+        ResetPurchase();
+        LobbyUI?.StopPaymentEffect();
 
         if (GameInstance.Spawn != null)
             GameInstance.Spawn.ReturnToPool(this);
@@ -464,20 +456,24 @@ public partial class CharNpc : CharBase
 
     private void Wait(float seconds, Action onDone)
     {
-        StopWait();
-        mWaitDisposable = Observable.Timer(TimeSpan.FromSeconds(Mathf.Max(0f, seconds)))
-            .Subscribe(_ =>
-            {
-                mWaitDisposable = null;
-                onDone?.Invoke();
-            })
-            .AddTo(this);
+        mWaitLeft = Mathf.Max(0f, seconds);
+        mWaitDone = onDone;
     }
 
-    private void StopWait()
+    private void StopWait() => mWaitDone = null;
+
+    private void TickWait(float dt)
     {
-        mWaitDisposable?.Dispose();
-        mWaitDisposable = null;
+        if (mWaitDone == null)
+            return;
+
+        mWaitLeft -= dt;
+        if (mWaitLeft > 0f)
+            return;
+
+        var done = mWaitDone;
+        mWaitDone = null;
+        done.Invoke();
     }
 
     private void PlayAnimation(string name)

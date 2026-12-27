@@ -1,32 +1,51 @@
+using System.Collections.Generic;
+using System.Linq;
+using CTable;
 using UniRx;
 
-// 카페 레벨/경험치. 경험치 획득원: 매장 결제(건당 소량) · 둘기딜리버리 배달 완료 · (추후) 퀘스트 완료.
-// 레벨별 필요 경험치/획득량 수치는 기획 확정 전까지 코드 내 고정값으로 관리한다(UpgradeModel과 동일한 임시 패턴).
+// 카페 단계(1~3)와 경험치. 단계마다 손님 수, 슬롯·시설·오븐·직원 한도가 늘어난다(Stage.csv).
+// 명성(레벨)은 기획이 정해지면 이 자리를 바꾼다.
 public partial class CafeModel : IModelBase
 {
-    public const int MIN_LEVEL = 1;
-    public const int MAX_LEVEL = 50;
+    public IReadOnlyReactiveProperty<int> Stage => mStage;
+    private readonly ReactiveProperty<int> mStage = new ReactiveProperty<int>(1);
 
-    public const int EXP_STORE_PAYMENT = 2;
-    public const int EXP_DELIVERY = 10;
-    public const int EXP_QUEST = 20;
-
-    public IReadOnlyReactiveProperty<int> Level => mLevel;
-    private readonly ReactiveProperty<int> mLevel = new ReactiveProperty<int>(MIN_LEVEL);
-
-    // 현재 레벨 안에서 쌓인 경험치(레벨업 시 필요 경험치만큼 차감).
+    // 처음부터 쌓인 경험치.
     public IReadOnlyReactiveProperty<int> Exp => mExp;
     private readonly ReactiveProperty<int> mExp = new ReactiveProperty<int>(0);
 
-    // 레벨업 알림(도달한 레벨).
-    public System.IObservable<int> OnLevelUp => mOnLevelUp;
-    private readonly Subject<int> mOnLevelUp = new Subject<int>();
-
     public void Init() { }
+
+    // 단계 순서대로.
+    public static List<StageRow> GetStages()
+    {
+        var table = GameInstance.Table?.GetTable<StageRow>();
+        return table == null ? new List<StageRow>() : table.All.Values.OrderBy(r => r.Tid).ToList();
+    }
+
+    public static StageRow GetStageRow(int stage) => stage > 0 ? GameInstance.Table?.Get<StageRow>(stage) : null;
+
+    public StageRow StageRow => GetStageRow(mStage.Value);
+    public StageRow NextStageRow => GetStageRow(mStage.Value + 1);
+    public bool IsMaxStage => NextStageRow == null;
+
+    // 다음 단계까지의 진행도(0~1). 마지막 단계면 1.
+    public float ExpRatio
+    {
+        get
+        {
+            var next = NextStageRow;
+            if (next == null)
+                return 1f;
+            int from = StageRow?.NeedExp ?? 0;
+            int need = next.NeedExp - from;
+            return need > 0 ? UnityEngine.Mathf.Clamp01((mExp.Value - from) / (float)need) : 1f;
+        }
+    }
 
     public void Dispose()
     {
-        mLevel.Value = MIN_LEVEL;
-        mExp.Value = 0;
+        mStage.Dispose();
+        mExp.Dispose();
     }
 }

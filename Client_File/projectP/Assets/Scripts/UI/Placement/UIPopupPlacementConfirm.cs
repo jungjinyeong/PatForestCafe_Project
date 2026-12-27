@@ -42,11 +42,13 @@ public class UIPopupPlacementConfirm : UIWndBase, IUIParam<UIPopupPlacementConfi
 
     private void OnClickConfirm()
     {
-        GameInstance.Model.Placement.Confirm();
+        if (GameInstance.Model.Placement.Confirm())
+            GameInstance.Sound.PlayUI(eUISound.Get);
     }
 
     private void OnClickCancel()
     {
+        GameInstance.Sound.PlayUI(eUISound.Close);
         GameInstance.Model.Placement.Cancel();
     }
 

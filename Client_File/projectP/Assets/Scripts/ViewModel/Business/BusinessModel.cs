@@ -1,15 +1,16 @@
 using System;
+using System.Collections.Generic;
 using UniRx;
 
 public enum eBusinessState
 {
-    Preparing,  // 영업 준비 — 새 날 개점 전. 시계 정지, 가구 배치 가능, [영업 시작]으로 영업 중이 된다. 새 게임은 여기서 시작한다.
-    Open,       // 영업 중 — 손님 입장
-    Closing,    // 마감 중 — 새 손님 입장 중단, 남은 손님 퇴장 대기
-    Closed,     // 영업 종료 — 정산 완료(정산 팝업). 시계 정지, 가구 배치 가능. 정산 [확인] → 다음 날 영업 준비
+    Preparing,  // 영업 준비 — 08:00에 멈춰 있음. 진열과 배치를 하고 [영업 시작]을 누르면 09:00 영업 중
+    Open,       // 영업 중 — 시계가 가고 손님이 들어온다
+    Closing,    // 마감 — 21:00. 새 손님을 받지 않고 남은 손님이 모두 나가면 정산으로
+    Closed,     // 정산 — 급여를 내고 영수증을 보여 준다. [다음 날 준비]를 누르면 영업 준비
 }
 
-// 영업 종료 중(Closed)에 생긴 통계(배달 매출·경험치 등)를 다음 날로 넘기기 위한 묶음. 세이브에도 그대로 쓴다.
+// 하루 통계(정산 영수증·알림 패널의 오늘 판매). 세이브에도 그대로 쓴다.
 [Serializable]
 public class BusinessStats
 {
@@ -19,22 +20,30 @@ public class BusinessStats
     public int Delivered;
     public int Visitors;
     public int Exp;
+    // 항목별 매출(영수증 줄).
+    public int DrinkGold;
+    public int BreadGold;
+    public int TerraceGold;
+    public int DeliveryGold;
 }
 
-// 하루 영업 상태 + 일차 + 오늘 통계(정산 팝업용).
-// 하루 길이·개점/마감 시각·마감 대기 제한은 GameTime.csv(CTable.GameTimeRow, Tid 1)에서 읽는다.
-// 영업 종료(Closed)·영업 준비(Preparing)는 세이브한다 — 정산만 보고 종료해도 재실행 시 같은 날을 다시 영업하지 않는다.
-// 가구 배치는 영업 상태와 상관없이 언제나 할 수 있다(2026-12 — 영업 중 배치 허용, 이용 중인 손님은 가구를 따라 이동).
-// 마감 중(Closing)도 세이브한다 — 재실행하면 마감 중으로 복원돼 곧바로 마감·정산으로 이어진다(영업 중으로 되돌리면 자동 마감이 다시 걸리지 않음).
+[Serializable]
+public class SoldCountEntry
+{
+    public int Tid;
+    public int Count;
+}
+
+// 하루 영업 상태 + 날짜 + 오늘 통계. 하루 길이·개점·마감 시각은 GameTime.csv(Tid 1)에서 읽는다.
+// 영업 시계(게임 시각)는 TimeManager.CurrentHour가 들고 있고, 영업 중에만 Tick이 앞으로 돌린다.
 public partial class BusinessModel : IModelBase
 {
     public const int GAME_TIME_TID = 1;
 
     // 테이블이 없거나 값이 비었을 때의 기본값.
-    private const float DEFAULT_DAY_DURATION_SECONDS = 120f;
-    private const int DEFAULT_OPEN_HOUR = 8;
-    private const int DEFAULT_CLOSE_HOUR = 22;
-    private const float DEFAULT_CLOSING_TIMEOUT_SECONDS = 60f;
+    private const float DEFAULT_DAY_DURATION_SECONDS = 720f;
+    private const int DEFAULT_OPEN_HOUR = 9;
+    private const int DEFAULT_CLOSE_HOUR = 21;
     private const int DEFAULT_SEASON_DAYS = 28;
 
     public static CTable.GameTimeRow GameTimeRow => GameInstance.Table?.Get<CTable.GameTimeRow>(GAME_TIME_TID);
@@ -42,47 +51,54 @@ public partial class BusinessModel : IModelBase
     public static float DayDurationSeconds => GameTimeRow != null && GameTimeRow.DayDurationSeconds > 0f ? GameTimeRow.DayDurationSeconds : DEFAULT_DAY_DURATION_SECONDS;
     public static int OpenHour => GameTimeRow != null ? UnityEngine.Mathf.Clamp(GameTimeRow.OpenHour, 0, 23) : DEFAULT_OPEN_HOUR;
     public static int CloseHour => GameTimeRow != null && GameTimeRow.CloseHour > 0 ? UnityEngine.Mathf.Clamp(GameTimeRow.CloseHour, 1, 24) : DEFAULT_CLOSE_HOUR;
-    public static float ClosingTimeoutSeconds => GameTimeRow != null && GameTimeRow.ClosingTimeoutSeconds > 0f ? GameTimeRow.ClosingTimeoutSeconds : DEFAULT_CLOSING_TIMEOUT_SECONDS;
     public static int SeasonDays => GameTimeRow != null && GameTimeRow.SeasonDays > 0 ? GameTimeRow.SeasonDays : DEFAULT_SEASON_DAYS;
+    // 실제 1초에 흐르는 게임 시간.
+    public static float HoursPerSecond => 24f / DayDurationSeconds;
 
     public IReadOnlyReactiveProperty<eBusinessState> State => mState;
     private readonly ReactiveProperty<eBusinessState> mState = new ReactiveProperty<eBusinessState>(eBusinessState.Preparing);
 
-    // 영업 외 시간인지 — 영업 정산 후(Closed) ~ 영업 시작 전(Preparing). 탑바 [영업 시작] 버튼·언어 변경 가능 여부에 쓴다.
+    // 영업 외 시간인지(정산 중 ~ 영업 시작 전). 언어 변경 가능 여부에 쓴다.
     public bool IsOffHours => mState.Value == eBusinessState.Closed || mState.Value == eBusinessState.Preparing;
 
     public IReadOnlyReactiveProperty<int> Day => mDay;
     private readonly ReactiveProperty<int> mDay = new ReactiveProperty<int>(1);
 
-    public IReadOnlyReactiveProperty<int> TodayGold => mTodayGold;
-    private readonly ReactiveProperty<int> mTodayGold = new ReactiveProperty<int>(0);
+    // 오늘 통계. 바뀔 때마다 StatsChanged를 낸다.
+    public BusinessStats Today => mToday;
+    private BusinessStats mToday = new BusinessStats();
+    public IObservable<Unit> StatsChanged => mStatsChanged;
+    private readonly Subject<Unit> mStatsChanged = new Subject<Unit>();
 
-    public IReadOnlyReactiveProperty<int> TodayDessertSold => mTodayDessertSold;
-    private readonly ReactiveProperty<int> mTodayDessertSold = new ReactiveProperty<int>(0);
+    // 메뉴별 오늘 판매 수(소식지 인기 음료)와 처음부터 판매한 수(책장).
+    private readonly Dictionary<int, int> mTodaySold = new Dictionary<int, int>();
+    private readonly Dictionary<int, int> mTotalSold = new Dictionary<int, int>();
+    public IReadOnlyDictionary<int, int> TodaySold => mTodaySold;
 
-    public IReadOnlyReactiveProperty<int> TodayDrinkSold => mTodayDrinkSold;
-    private readonly ReactiveProperty<int> mTodayDrinkSold = new ReactiveProperty<int>(0);
+    // 어제 가장 많이 팔린 음료(소식지 1쪽). 없으면 0.
+    public int YesterdayTopDrinkTid { get; private set; }
 
-    public IReadOnlyReactiveProperty<int> TodayDelivered => mTodayDelivered;
-    private readonly ReactiveProperty<int> mTodayDelivered = new ReactiveProperty<int>(0);
+    // 마지막 정산의 급여 내역. 정산 상태에서만 의미가 있다.
+    public WageResult LastWage { get; private set; }
 
-    public IReadOnlyReactiveProperty<int> TodayVisitors => mTodayVisitors;
-    private readonly ReactiveProperty<int> mTodayVisitors = new ReactiveProperty<int>(0);
+    // 손님이 들어올 때까지 쌓인 양(1 이상이면 한 명 입장).
+    private float mGuestCharge;
+    // 다음 배달 요청까지 지난 게임 시간.
+    private float mOrderHours;
 
-    public IReadOnlyReactiveProperty<int> TodayExp => mTodayExp;
-    private readonly ReactiveProperty<int> mTodayExp = new ReactiveProperty<int>(0);
-
-    // 영업 종료 중에 쌓인 통계. [다음 날 영업 시작] 때 오늘 통계로 옮긴다(이미 끝난 정산에 섞이거나 사라지지 않도록).
-    public BusinessStats NextDayStats => mNextDayStats;
-    private BusinessStats mNextDayStats = new BusinessStats();
+    // 손님 한 명이 들어올 차례(SpawnManager가 받아 내보낸다).
+    public IObservable<Unit> GuestArrived => mGuestArrived;
+    private readonly Subject<Unit> mGuestArrived = new Subject<Unit>();
 
     public void Init() { }
 
     public void Dispose()
     {
-        mState.Value = eBusinessState.Preparing;
-        mDay.Value = 1;
-        ResetTodayStats();
-        mNextDayStats = new BusinessStats();
+        mState.Dispose();
+        mDay.Dispose();
+        mStatsChanged.Dispose();
+        mGuestArrived.Dispose();
+        mTodaySold.Clear();
+        mTotalSold.Clear();
     }
 }

@@ -2,12 +2,12 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// 결제 시설(카운터 직원·키오스크) 앞의 손님 줄. 0번 칸 = 시설 앞(결제 중이거나 결제하러 가는 손님), 1번부터 대기 칸.
+// 결제 시설(계산대·키오스크) 앞의 손님 줄. 0번 칸 = 시설 앞(결제 중이거나 결제하러 가는 손님), 1번부터 대기 칸.
 // 대기 칸이 꽉 차면(MAX_WAITING) 더 받지 않는다 — 손님은 근처에서 기다리다 자리가 나면 다시 줄에 선다(CharNpc).
 // 앞 손님이 빠지면 뒤 손님들의 칸 번호가 하나씩 당겨지고, 각 손님에게 새 칸 번호를 알려 준다.
 public class ServiceLine
 {
-    // 결제 중인 손님을 뺀 최대 대기 인원(기획: 카운터 최대 대기 인원 — 임시 상수).
+    // 결제 중인 손님을 뺀 최대 대기 인원.
     public const int MAX_WAITING = 3;
 
     private struct Member
@@ -91,7 +91,7 @@ public class ServiceLine
     }
 }
 
-// 시설 하나가 가진 결제 줄 목록 — 결제 웨이포인트(front)마다 줄이 따로 선다(직원 한 명이 카운터 두 곳을 맡는 경우 등).
+// 시설 하나가 가진 결제 줄 목록 — 결제 웨이포인트(front)마다 줄이 따로 선다.
 public class ServiceLineSet
 {
     private readonly Dictionary<Waypoint, ServiceLine> mLines = new Dictionary<Waypoint, ServiceLine>();
@@ -113,12 +113,12 @@ public class ServiceLineSet
     }
 }
 
-// 줄을 세우고 한 명씩 결제를 처리하는 시설(카운터 직원 CharStaff, 키오스크 Intaraction_Kiosk).
+// 줄을 세우고 한 명씩 결제를 처리하는 시설(계산대 Intaraction_Counter, 키오스크 Intaraction_Kiosk).
 public interface IPaymentFacility
 {
     // front: 손님이 결제하러 서는 웨이포인트. 웨이포인트마다 줄이 따로 있다.
     ServiceLine GetLine(Waypoint front);
 
-    // 0번 칸에 도착한 손님의 결제 처리(게이지). isValid: 처리 중 손님이 떠났는지 확인.
+    // 0번 칸에 도착한 손님의 결제 처리(막대). isValid: 처리 중 손님이 떠났는지 확인.
     void BeginService(Action onComplete, Func<bool> isValid);
 }

@@ -30,6 +30,8 @@ public class Waypoint : MonoBehaviour
         Trigger_Seat,
         // 테라스 상호작용 가구(테이블 등) — 테라스 손님이 돌아다니며 이용하는 자리. 한 번에 한 명.
         Trigger_TerraceUse,
+        // 음료 픽업대 — 주문한 음료를 기다리는 자리.
+        Trigger_Pickup,
 
         Max = eWaypointCategoryType.Max << 16,
     }
@@ -38,26 +40,16 @@ public class Waypoint : MonoBehaviour
     [SerializeField] private eWaypointType mWaypointType = eWaypointType.Normal;
     [SerializeField] private float mScale = 1f;
 
-    [Header("Trigger Option")]
-    [SerializeField] private int mTableId;
-
     [Header("Pathfinding")]
     [SerializeField] private Waypoint[] mNeighbors;
 
     public eWaypointType WaypointType => mWaypointType;
     public float Scale => mScale;
-    public int TableId => mTableId;
     public Waypoint[] Neighbors => mNeighbors;
 
     public eWaypointCategoryType GetCategoryType()
     {
         return (eWaypointCategoryType)((int)mWaypointType >> 16);
-    }
-
-    // Intaraction_DessertStand가 배치 후 빵 종류를 배정/복원할 때 자기 트리거 웨이포인트에 동기화하기 위해 쓴다.
-    public void SetTableId(int tableId)
-    {
-        mTableId = tableId;
     }
 
     #region Gizmos

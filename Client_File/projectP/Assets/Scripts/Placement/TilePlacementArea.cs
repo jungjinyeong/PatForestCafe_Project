@@ -21,6 +21,9 @@ public class TilePlacementArea : MonoBehaviour
     // 같은 면(바닥/벽)인데 놓을 수 없는 칸(다른 가구가 차지, 손님 접근 칸, 테이블 앞 칸이 막힘 등)은 붉게 표시한다.
     private static readonly Color HIGHLIGHT_BLOCKED_FILL = new Color(1f, 0.25f, 0.25f, 0.28f);
     private static readonly Color HIGHLIGHT_BLOCKED_BORDER = new Color(1f, 0.35f, 0.35f, 0.85f);
+    // 들고 있는 가구가 덮는 칸. 놓을 수 있는 동안 초록색이다(막히면 위의 붉은색).
+    private static readonly Color HIGHLIGHT_PLACE_FILL = new Color(0.5f, 0.85f, 0.2f, 0.5f);
+    private static readonly Color HIGHLIGHT_PLACE_BORDER = new Color(0.7f, 1f, 0.4f, 0.95f);
     // G키 그리드 오버레이: 배치 칸마다 옅은 테두리만 그린다(채움 없음).
     private static readonly Color GRID_OVERLAY_BORDER = new Color(1f, 1f, 1f, 0.28f);
     // 바닥타일 사각형 채우기(Shift+드래그) 범위 미리보기.
@@ -82,6 +85,7 @@ public class TilePlacementArea : MonoBehaviour
     private Tilemap mHighlightTilemap;
     private Tile mHighlightTile;
     private Tile mBlockedTile;
+    private Tile mPlaceTile;
     private Tile mFillPreviewTile;
     private Tile mDecoTile;
     // G키 그리드 오버레이 전용 런타임 타일맵. 처음 켤 때 배치 칸 전체를 한 번 칠해 두고 이후엔 켜고 끄기만 한다.
@@ -469,7 +473,8 @@ public class TilePlacementArea : MonoBehaviour
 
         if (!IsFreePlacement)
         {
-            ShowHighlight(coverable.Contains, cell => GetSurface(cell) == surface);
+            // 바닥 가구를 들고 있으면 벽 칸도 놓을 수 없는 칸으로 보여 준다. 벽 가구일 때 바닥 전체를 붉게 칠하지는 않는다.
+            ShowHighlight(coverable.Contains, cell => surface == ePlacementSurface.Floor || GetSurface(cell) == surface);
             return;
         }
 
@@ -546,21 +551,22 @@ public class TilePlacementArea : MonoBehaviour
             mHighlightTilemap.ClearAllTiles();
     }
 
-    // 드래그 중인 가구가 놓이면 막게 될 칸(자기 칸 + 손님 접근 칸)을 다른 가구처럼 붉게 표시한다. 가구를 따라 매번 갱신.
+    // 들고 있는 가구가 쓰게 될 칸(자기 칸 + 손님 접근 칸)을 놓을 수 있으면 초록, 막혔으면 붉게 표시한다. 가구를 따라 매번 갱신.
     // 이전에 덮어 칠한 칸은 원래 강조(흰/붉은/없음)로 되돌린 뒤 새 위치를 칠한다.
-    public void ShowPlacementPreview(Vector3Int origin, Vector2Int footprintCells, IReadOnlyList<Vector2Int> accessOffsets, IReadOnlyList<Vector2Int> clearanceOffsets)
+    public void ShowPlacementPreview(Vector3Int origin, Vector2Int footprintCells, IReadOnlyList<Vector2Int> accessOffsets, IReadOnlyList<Vector2Int> clearanceOffsets, bool isValid)
     {
         if (mHighlightTilemap == null)
             return;
 
         ClearPlacementPreview();
 
+        var tile = isValid ? mPlaceTile : mBlockedTile;
         foreach (var cell in IterateFootprintCells(origin, footprintCells))
-            PaintPreviewCell(cell);
+            PaintPreviewCell(cell, tile);
         foreach (var cell in IterateAccessCells(origin, accessOffsets))
-            PaintPreviewCell(cell);
+            PaintPreviewCell(cell, tile);
         foreach (var cell in IterateAccessCells(origin, clearanceOffsets))
-            PaintPreviewCell(cell);
+            PaintPreviewCell(cell, tile);
     }
 
     public void ClearPlacementPreview()
@@ -573,23 +579,19 @@ public class TilePlacementArea : MonoBehaviour
         mPreviewOverwritten.Clear();
     }
 
-    // 사각형 채우기 범위(각 칸 = footprint 기준 셀)를 칠한다. 이전 미리보기를 지우지 않고 덧칠하므로
-    // 매 프레임 PlacementModel.UpdatePreview(→ ClearPlacementPreview) 다음에 호출한다. 지울 때는 ClearPlacementPreview.
+    // 사각형 채우기 범위(각 칸 = footprint 기준 셀)를 칠한다. 들고 있는 조각의 미리보기는 지우고 이 범위만 보여 주므로
+    // 매 프레임 PlacementModel.UpdatePreview 다음에 호출한다. 지울 때는 ClearPlacementPreview.
     public void ShowFillPreview(IEnumerable<Vector3Int> origins, Vector2Int footprintCells)
     {
         if (mHighlightTilemap == null)
             return;
 
+        ClearPlacementPreview();
         foreach (var origin in origins)
         {
             foreach (var cell in IterateFootprintCells(origin, footprintCells))
                 PaintPreviewCell(cell, mFillPreviewTile);
         }
-    }
-
-    private void PaintPreviewCell(Vector3Int cell)
-    {
-        PaintPreviewCell(cell, mBlockedTile);
     }
 
     private void PaintPreviewCell(Vector3Int cell, TileBase tile)
@@ -687,6 +689,7 @@ public class TilePlacementArea : MonoBehaviour
 
         mHighlightTile = CreateHighlightTile(HIGHLIGHT_FILL, HIGHLIGHT_BORDER);
         mBlockedTile = CreateHighlightTile(HIGHLIGHT_BLOCKED_FILL, HIGHLIGHT_BLOCKED_BORDER);
+        mPlaceTile = CreateHighlightTile(HIGHLIGHT_PLACE_FILL, HIGHLIGHT_PLACE_BORDER);
         mFillPreviewTile = CreateHighlightTile(HIGHLIGHT_FILL_PREVIEW_FILL, HIGHLIGHT_FILL_PREVIEW_BORDER);
         mDecoTile = CreateHighlightTile(HIGHLIGHT_DECO_FILL, HIGHLIGHT_DECO_BORDER);
         return true;

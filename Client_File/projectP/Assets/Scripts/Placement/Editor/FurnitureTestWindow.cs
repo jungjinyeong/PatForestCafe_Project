@@ -445,12 +445,12 @@ public class FurnitureTestWindow : OdinEditorWindow
 
         var current = placement.GetAllPlacements()
             .Where(pair => pair.Value.Floor == floor)
-            .Select(pair => ToKey(pair.Value.Tid, pair.Value.IsSub, pair.Value.Cell, pair.Value.Direction, pair.Value.FlipX, pair.Value.AssignedDessertTid))
+            .Select(pair => ToKey(pair.Value.Tid, pair.Value.IsSub, pair.Value.Cell, pair.Value.Direction, pair.Value.FlipX))
             .OrderBy(key => key)
             .ToList();
         var saved = (preset != null ? preset.Furniture : new List<FloorPresetData.FurnitureEntry>())
             .Where(entry => entry != null && entry.Tid > 0)
-            .Select(entry => ToKey(entry.Tid, entry.IsSub, entry.Cell, entry.Direction, entry.FlipX, entry.AssignedDessertTid))
+            .Select(entry => ToKey(entry.Tid, entry.IsSub, entry.Cell, entry.Direction, entry.FlipX))
             .OrderBy(key => key)
             .ToList();
         if (!current.SequenceEqual(saved))
@@ -462,9 +462,9 @@ public class FurnitureTestWindow : OdinEditorWindow
         return currentTiles.SetEquals(savedTiles);
     }
 
-    private static string ToKey(int tid, bool isSub, Vector2Int cell, CTable.eFurnitureDirection direction, bool flipX, int dessertTid)
+    private static string ToKey(int tid, bool isSub, Vector2Int cell, CTable.eFurnitureDirection direction, bool flipX)
     {
-        return $"{(isSub ? 'S' : 'F')}{tid}@{cell.x},{cell.y}/{direction}/{flipX}/{dessertTid}";
+        return $"{(isSub ? 'S' : 'F')}{tid}@{cell.x},{cell.y}/{direction}/{flipX}";
     }
 
     // 에디터 툴바로 Play를 멈출 때도 저장 안 한 변경을 놓치지 않게 묻는다(취소는 못 하므로 저장/버리기만).

@@ -66,11 +66,15 @@ public partial class GameInstance : MonoBehaviour
         mCommonModelMgr = this.GetOrAddComponent<CommonModelManager>();
         mCommonModelMgr.Init();
 
+        // 저장에 누적 실행 시간과 게임 시각이 들어 있어 시간 관리자가 먼저 준비돼야 한다.
+        mTimeMgr = this.GetOrAddComponent<TimeManager>();
+        mTimeMgr.Init();
+
         mSaveMgr = this.GetOrAddComponent<SaveManager>();
         mSaveMgr.Init();
 
-        mTimeMgr = this.GetOrAddComponent<TimeManager>();
-        mTimeMgr.Init();
+        mSimulationMgr = this.GetOrAddComponent<SimulationManager>();
+        mSimulationMgr.Init();
 
         mDayNightMgr = this.GetOrAddComponent<DayNightManager>();
         mDayNightMgr.Init();
@@ -99,28 +103,27 @@ public partial class GameInstance : MonoBehaviour
     {
         if (mIsRestarting)
             return;
-        mIsRestarting = true;
-
-        // Clear()는 부르지 않는다: 모델을 먼저 비우면 씬이 바뀌기 전 프레임에 옛 씬 객체(배치 입력 등)가
-        // 모델을 읽다가 오류가 난다. 모델·UI는 GameInstance·UIManager와 함께 사라지고 새 Init이 다시 만든다.
-        mSaveMgr?.Save();
-        mSaveMgr?.StopAutoSave();
-        // 다시 불러오는 몇 초를 자리 비움으로 세지 않도록 다음 로드에서 오프라인 수익을 한 번 건너뛴다.
-        SaveManager.SkipNextOfflineIncome = true;
 
         var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
         string scenePath = scene.path;
         int buildIndex = scene.buildIndex;
 
 #if !UNITY_EDITOR
-        // 빌드 설정에 없는 씬은 다시 불러올 수 없다. GameInstance·UIManager를 지우기 전에 막아야 게임이 멈추지 않는다.
+        // 빌드 설정에 없는 씬은 다시 불러올 수 없다. 저장·시뮬레이션을 멈추고 GameInstance·UIManager를 지우기 전에 막아야 게임이 멈추지 않는다.
         if (buildIndex < 0)
         {
             Logger.Error($"[GameInstance] 빌드 설정에 없는 씬({scene.name})이라 재시작할 수 없습니다. 바뀐 설정은 다음 실행부터 적용됩니다.");
-            mIsRestarting = false;
             return;
         }
 #endif
+
+        mIsRestarting = true;
+
+        // Clear()는 부르지 않는다: 모델을 먼저 비우면 씬이 바뀌기 전 프레임에 옛 씬 객체(배치 입력 등)가
+        // 모델을 읽다가 오류가 난다. 모델·UI는 GameInstance·UIManager와 함께 사라지고 새 Init이 다시 만든다.
+        mSaveMgr?.Save();
+        mSaveMgr?.StopAutoSave();
+        mSimulationMgr?.Clear();
 
         if (UI != null)
             Destroy(UI.gameObject);

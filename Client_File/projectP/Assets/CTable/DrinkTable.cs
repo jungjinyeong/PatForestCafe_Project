@@ -13,7 +13,7 @@ namespace CTable
                 string line = lines[i];
                 if (string.IsNullOrWhiteSpace(line)) continue;
                 string[] values = CsvUtil.SplitLine(line);
-                if (values.Length < 11) continue;
+                if (values.Length < 12) continue;
 
                 var row = new DrinkRow();
                 row.Tid = int.TryParse(values[0].Trim(), out int _Tid) ? _Tid : 0;
@@ -29,6 +29,7 @@ namespace CTable
                 row.Weight = int.TryParse(values[9].Trim(), out int _Weight) ? _Weight : 0;
                 row.DescKey = Localize.MakeTableKey("Drink", "Desc", values[0].Trim());
                 row.DescSource = values[10].Trim();
+                row.IsDefaultKnown = bool.TryParse(values[11].Trim(), out bool _IsDefaultKnown) && _IsDefaultKnown;
 
                 AddRow(row.Tid, row);
             }
