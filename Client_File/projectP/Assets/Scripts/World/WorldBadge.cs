@@ -61,10 +61,10 @@ public class WorldBadge : MonoBehaviour
     {
         if (!gameObject.activeSelf)
             gameObject.SetActive(true);
-        var next = (icon, isYellow, mark, text);
-        if (mShown.Equals(next))
+        // 매 프레임 불린다. 튜플의 Equals는 enum을 박싱하므로 하나씩 비교한다.
+        if (mShown.icon == icon && mShown.isYellow == isYellow && mShown.mark == mark && mShown.text == text)
             return;
-        mShown = next;
+        mShown = (icon, isYellow, mark, text);
 
         mBubble.color = isYellow ? YELLOW : Color.white;
         mTail.color = mBubble.color;

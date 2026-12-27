@@ -17,6 +17,8 @@ public class DrinkModel : IModelBase
     // 음료별 얼음 제외 재료 목록(중복 포함)과 자동 소모할 얼음 개수.
     private readonly Dictionary<int, List<int>> mBaseIngredientTids = new();
     private readonly Dictionary<int, int> mIceCounts = new();
+    // 음료별 창고에서 쓰는 재료(무한 재료 제외). 레시피는 바뀌지 않으므로 한 번만 만든다. 밖으로는 사본만 준다.
+    private readonly Dictionary<int, Dictionary<int, int>> mConsumableCounts = new();
 
     // 얼음을 뺀 재료가 같은 음료 묶음(아이스/핫 짝). 음료 → 대표 Tid(가장 작은 Tid), 대표 → 온도별 Tid.
     private readonly Dictionary<int, int> mGroupTids = new();
@@ -45,6 +47,7 @@ public class DrinkModel : IModelBase
 
             mBaseIngredientTids[row.Tid] = baseIngredients;
             mIceCounts[row.Tid] = iceCount;
+            mConsumableCounts[row.Tid] = BuildConsumableCounts(baseIngredients, iceCount);
 
             if (baseIngredients.Count == 0)
                 continue;
@@ -103,7 +106,26 @@ public class DrinkModel : IModelBase
     public List<int> GetSoldOutDrinks() => GameInstance.Model.RecipeBook.GetDiscoveredTids().Where(tid => Get(tid) != null && !CanMake(tid)).ToList();
 
     // 배운 음료 중 하나라도 만들 수 있는지.
-    public bool CanMakeAny() => GameInstance.Model.RecipeBook.GetDiscoveredTids().Any(tid => Get(tid) != null && CanMake(tid));
+    public bool CanMakeAny()
+    {
+        foreach (int tid in GameInstance.Model.RecipeBook.GetDiscoveredTids())
+        {
+            if (CanMake(tid))
+                return true;
+        }
+        return false;
+    }
+
+    // 배운 음료 중 지금 팔 수 없는 것이 하나라도 있는지.
+    public bool HasSoldOut()
+    {
+        foreach (int tid in GameInstance.Model.RecipeBook.GetDiscoveredTids())
+        {
+            if (Get(tid) != null && !CanMake(tid))
+                return true;
+        }
+        return false;
+    }
 
     public DrinkData Get(int tableId)
     {
@@ -145,10 +167,10 @@ public class DrinkModel : IModelBase
     // 손님 주문용: 무한 재료(IngredientRow.IsInfinite — 물·얼음)를 뺀 재료가 창고에 모두 있으면 제작 가능.
     public bool CanMake(int drinkTid)
     {
-        if (Get(drinkTid) == null)
+        if (!mConsumableCounts.TryGetValue(drinkTid, out var counts))
             return false;
 
-        foreach (var pair in GetConsumableIngredientCounts(drinkTid))
+        foreach (var pair in counts)
         {
             if (!GameInstance.Model.Storage.HasEnough(pair.Key, pair.Value))
                 return false;
@@ -158,16 +180,36 @@ public class DrinkModel : IModelBase
 
     // 손님이 주문할 때 재료를 한 번 쓴다(무한 재료 제외). 모자라면 아무것도 쓰지 않고 false.
     public bool TryConsumeIngredients(int drinkTid) =>
-        Get(drinkTid) != null && GameInstance.Model.Storage.TryConsume(GetConsumableIngredientCounts(drinkTid));
+        mConsumableCounts.TryGetValue(drinkTid, out var counts) && GameInstance.Model.Storage.TryConsume(counts);
 
     // 이 음료를 만들 때 창고에서 모자란 재료.
-    public List<int> GetLackingIngredients(int drinkTid) => GetConsumableIngredientCounts(drinkTid)
-        .Where(p => !GameInstance.Model.Storage.HasEnough(p.Key, p.Value)).Select(p => p.Key).ToList();
-
-    public Dictionary<int, int> GetConsumableIngredientCounts(int drinkTid)
+    public List<int> GetLackingIngredients(int drinkTid)
     {
-        var counts = CountIngredients(GetBaseIngredientTids(drinkTid));
-        int iceCount = GetIceCount(drinkTid);
+        var lacking = new List<int>();
+        AddLackingIngredients(drinkTid, lacking);
+        return lacking;
+    }
+
+    // 모자란 재료를 result 뒤에 붙인다. 자주 도는 계산(알림)에서 목록 하나를 돌려쓰기 위한 것.
+    public void AddLackingIngredients(int drinkTid, List<int> result)
+    {
+        if (!mConsumableCounts.TryGetValue(drinkTid, out var counts))
+            return;
+
+        foreach (var pair in counts)
+        {
+            if (!GameInstance.Model.Storage.HasEnough(pair.Key, pair.Value))
+                result.Add(pair.Key);
+        }
+    }
+
+    // 받은 쪽이 추가 재료를 더해 쓰므로(DeliveryModel) 사본을 준다.
+    public Dictionary<int, int> GetConsumableIngredientCounts(int drinkTid) =>
+        mConsumableCounts.TryGetValue(drinkTid, out var counts) ? new Dictionary<int, int>(counts) : new Dictionary<int, int>();
+
+    private static Dictionary<int, int> BuildConsumableCounts(List<int> baseIngredientTids, int iceCount)
+    {
+        var counts = CountIngredients(baseIngredientTids);
         if (iceCount > 0)
             counts[ICE_INGREDIENT_TID] = iceCount;
 
@@ -221,6 +263,7 @@ public class DrinkModel : IModelBase
         mRecipeSignatureToTid.Clear();
         mBaseIngredientTids.Clear();
         mIceCounts.Clear();
+        mConsumableCounts.Clear();
         mGroupTids.Clear();
         mVariants.Clear();
     }

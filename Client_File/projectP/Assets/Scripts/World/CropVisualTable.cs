@@ -28,12 +28,23 @@ public class CropVisualTable : ScriptableObject
 
     public Sprite GetSprite(int ingredientTid, float ratio)
     {
-        var stages = mEntries.Find(e => e.IngredientTid == ingredientTid)?.Stages;
+        var stages = GetStages(ingredientTid);
         if (stages == null || stages.Length == 0)
             return mEmptySprite;
 
         int index = ratio >= 1f ? 2 : ratio >= MIDDLE_RATIO ? 1 : 0;
         return stages[Mathf.Min(index, stages.Length - 1)];
+    }
+
+    // 칸마다 매 프레임 불리므로 람다(Find)를 쓰지 않는다.
+    private Sprite[] GetStages(int ingredientTid)
+    {
+        foreach (var entry in mEntries)
+        {
+            if (entry.IngredientTid == ingredientTid)
+                return entry.Stages;
+        }
+        return null;
     }
 
 #if UNITY_EDITOR

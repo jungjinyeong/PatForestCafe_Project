@@ -9,14 +9,24 @@ public class Intaraction_RecipeLab : MonoBehaviour, IPlacedBehaviour
 
     private WorldBadge mBadge;
     private bool mIsPlaced;
+    // 글자로 바꿔 둔 연구권 수. 수가 바뀔 때만 다시 만든다.
+    private long mTicket = -1;
+    private string mTicketText;
 
     private void Update()
     {
         if (!mIsPlaced)
             return;
 
+        long ticket = GameInstance.Model.Item.Ticket;
+        if (mTicket != ticket)
+        {
+            mTicket = ticket;
+            mTicketText = ticket.ToString();
+        }
+
         mBadge ??= WorldBadge.Create(transform, mBadgeOffset);
-        mBadge?.Show(GameIcons.Get("icon_book"), true, eBadgeMark.None, GameInstance.Model.Item.Ticket.ToString());
+        mBadge?.Show(GameIcons.Get("icon_book"), true, eBadgeMark.None, mTicketText);
     }
 
     public void OnPlaced(int placementId) => mIsPlaced = true;

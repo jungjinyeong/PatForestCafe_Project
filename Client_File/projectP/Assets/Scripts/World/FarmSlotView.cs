@@ -62,6 +62,8 @@ public class FarmSlotView : MonoBehaviour, IWorldTarget
         Slot = GameInstance.Model.Farm.GetSlot(place, mIndex);
         mBodyPosition = mBody.transform.localPosition;
         mGauge = new WorldGaugeBar(transform, mGaugeOffset, mGaugeSize, WorldGaugeBar.GREEN);
+        // 여는 비용은 칸마다 정해져 있어 한 번만 쓴다.
+        mCostText.text = TextFormat.Gold(FarmModel.GetSlotCost(place, mIndex));
     }
 
     private void Update()
@@ -77,8 +79,6 @@ public class FarmSlotView : MonoBehaviour, IWorldTarget
         Move(isUnlocked && state != eFarmSlotState.Empty, state);
 
         mCostText.gameObject.SetActive(IsNextLocked);
-        if (mCostText.gameObject.activeSelf)
-            mCostText.text = TextFormat.Gold(FarmModel.GetSlotCost(Slot.Place, Slot.Index));
 
         mGauge.SetVisible(isUnlocked && state == eFarmSlotState.Growing);
         mGauge.SetRatio(Slot.Ratio);
@@ -219,7 +219,7 @@ public class FarmSlotView : MonoBehaviour, IWorldTarget
                 Show(GameIcons.Get("world_plus"), false, eBadgeMark.None);
                 break;
             case eFarmSlotState.Ready:
-                Show(storage.GetIcon(Slot.ItemTid.Value), true, eBadgeMark.None, "+" + Slot.BaseYield);
+                Show(storage.GetIcon(Slot.ItemTid.Value), true, eBadgeMark.None, TextFormat.Gain(Slot.BaseYield));
                 break;
             case eFarmSlotState.Paused:
                 Show(GameIcons.Get("world_box"), true, eBadgeMark.Bang);

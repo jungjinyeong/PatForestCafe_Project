@@ -19,7 +19,18 @@ public partial class FarmModel
     // 그 자리의 직원이 맡는 열린 칸(두 칸 묶음).
     public IEnumerable<FarmSlotData> GetSlotsByPost(eStaffPost post) => GetAllSlots().Where(s => s.IsUnlocked.Value && s.Post == post);
 
-    public int GetUnlockedCount(eIngredientPlace place) => GetSlots(place).Count(s => s.IsUnlocked.Value);
+    // 잠긴 칸이 매 프레임 부르므로 LINQ를 쓰지 않는다.
+    public int GetUnlockedCount(eIngredientPlace place)
+    {
+        var slots = GetSlots(place);
+        int count = 0;
+        for (int i = 0; i < slots.Count; i++)
+        {
+            if (slots[i].IsUnlocked.Value)
+                count++;
+        }
+        return count;
+    }
 
     // "밭 3번", "목장 1번"
     public static string GetSlotName(FarmSlotData slot) => Localize.Format("Farm_SlotName", GetPlaceName(slot.Place), slot.Index);

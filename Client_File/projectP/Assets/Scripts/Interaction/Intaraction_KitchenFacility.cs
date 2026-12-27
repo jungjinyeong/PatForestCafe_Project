@@ -60,7 +60,7 @@ public class Intaraction_KitchenFacility : MonoBehaviour, IPlacedBehaviour
         if (!Data.IsUnlocked.Value)
             Show(GameIcons.Get("world_lock"), false, eBadgeMark.None);
         else if (Data.IsBonusPending.Value)
-            Show(storage.GetIcon(Data.LastTid), true, eBadgeMark.Star, "+" + Data.LastYield);
+            Show(storage.GetIcon(Data.LastTid), true, eBadgeMark.Star, TextFormat.Gain(Data.LastYield));
         else if (Data.IsWorking)
             mBadge?.Hide();
         else if (Data.State.Value == eKitchenState.NoStaff)

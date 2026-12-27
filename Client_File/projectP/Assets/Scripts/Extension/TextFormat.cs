@@ -1,10 +1,21 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 // 화면에 보이는 숫자 모양을 한곳에서 맞춘다.
 public static class TextFormat
 {
+    private static readonly Dictionary<int, string> sGains = new Dictionary<int, string>();
+
     // "12,500 G"
     public static string Gold(long gold) => $"{gold:N0} G";
+
+    // "+2". 말풍선이 매 프레임 부르므로 만든 글자를 다시 쓴다.
+    public static string Gain(int count)
+    {
+        if (!sGains.TryGetValue(count, out string text))
+            sGains[count] = text = "+" + count;
+        return text;
+    }
 
     // "1:05" (분:초, 올림)
     public static string Seconds(float seconds)

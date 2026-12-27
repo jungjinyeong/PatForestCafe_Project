@@ -14,7 +14,7 @@ public class StandData
     public readonly ReactiveProperty<int> Version = new ReactiveProperty<int>(0);
 
     public int Count => Slots.Count(s => s != 0);
-    public bool HasSpace => Slots.Any(s => s == 0);
+    public bool HasSpace => Array.IndexOf(Slots, 0) >= 0;
     public int CountOf(int breadTid) => Slots.Count(s => s == breadTid);
 
     public StandData(int placementId)
@@ -99,7 +99,11 @@ public class StandModel : IModelBase
     // 빈 칸을 창고의 빵으로 채운다. 그 층에 가장 적게 놓인 종류부터 골라 여러 종류가 고르게 놓이게 한다.
     public void Fill()
     {
+        // 매 프레임 불리므로 넣을 빵이 없으면 목록을 만들지 않고 끝낸다.
         var storage = GameInstance.Model.Storage;
+        if (!storage.HasAny(eStorageKind.Bread))
+            return;
+
         List<int> breads = null;
 
         foreach (var stand in mStands.Values)

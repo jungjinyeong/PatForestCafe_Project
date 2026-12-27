@@ -185,16 +185,15 @@ public class AlertModel : IModelBase
     private void AddShortages(List<AlertData> list)
     {
         // 재료 → 그 재료가 없어 품절된 음료 수. 많이 막힌 재료부터 보여 준다.
-        var soldOut = new Dictionary<int, int>();
+        var lackTids = new List<int>();
         foreach (int drinkTid in GameInstance.Model.RecipeBook.GetDiscoveredTids())
+            GameInstance.Model.Drink.AddLackingIngredients(drinkTid, lackTids);
+
+        var soldOut = new Dictionary<int, int>();
+        foreach (int tid in lackTids)
         {
-            if (GameInstance.Model.Drink.Get(drinkTid) == null)
-                continue;
-            foreach (int tid in GameInstance.Model.Drink.GetLackingIngredients(drinkTid))
-            {
-                soldOut.TryGetValue(tid, out int count);
-                soldOut[tid] = count + 1;
-            }
+            soldOut.TryGetValue(tid, out int count);
+            soldOut[tid] = count + 1;
         }
         foreach (var pair in soldOut.OrderByDescending(p => p.Value))
         {

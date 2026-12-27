@@ -101,6 +101,17 @@ public class StorageModel : IModelBase
             : list.OrderBy(i => i.Tid).ToList();
     }
 
+    // 그 종류가 하나라도 있는지. 진열대가 매 프레임 묻는다.
+    public bool HasAny(eStorageKind kind)
+    {
+        foreach (var item in mItems.Values)
+        {
+            if (item.Kind == kind && item.Count.Value > 0)
+                return true;
+        }
+        return false;
+    }
+
     public bool HasEnough(int tid, int amount)
     {
         var item = Get(tid);

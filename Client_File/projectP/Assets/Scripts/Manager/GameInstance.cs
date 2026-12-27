@@ -8,6 +8,8 @@ using Unity.VisualScripting;
 
 public partial class GameInstance : MonoBehaviour
 {
+    private const int TARGET_FRAME_RATE = 60;
+
     private bool mIsRestarting;
 
     void Awake()
@@ -20,6 +22,8 @@ public partial class GameInstance : MonoBehaviour
 
     public void Init()
     {
+        LimitFrameRate();
+
         mResourceMgr = this.GetOrAddComponent<ResourceMgr>();
         mResourceMgr.Init();
 
@@ -83,6 +87,10 @@ public partial class GameInstance : MonoBehaviour
         mSceneMgr = new SceneManager();
         mSceneMgr.Init();
     }
+
+    // 켜 두는 게임이라 제한이 없으면 GPU가 쉬지 않고 돈다.
+    // VSync가 켜져 있으면 이 값이 무시되므로 QualitySettings의 VSync는 꺼 둔다.
+    private static void LimitFrameRate() => Application.targetFrameRate = TARGET_FRAME_RATE;
 
     public void Clear()
     {

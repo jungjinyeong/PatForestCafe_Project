@@ -27,8 +27,7 @@ public class Intaraction_Counter : PaymentFacility
 
     private void RefreshBadge()
     {
-        int soldOut = GameInstance.Model.Drink.GetSoldOutDrinks().Count;
-        if (soldOut == 0)
+        if (!GameInstance.Model.Drink.HasSoldOut())
         {
             mBadge?.Hide();
             return;
