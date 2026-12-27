@@ -81,8 +81,9 @@ public sealed class FurnitureTarget : IWorldTarget
                 LobbyNavigator.OpenStaff(Kitchen.Post);
                 return true;
 
+            // 조명·벽난로·커튼은 바로 켜고 끈다. 옮기기는 길게 누르기.
             default:
-                return false;
+                return Placeable.TryGetComponent(out Intaraction_Toggle toggle) && toggle.TryToggle();
         }
     }
 

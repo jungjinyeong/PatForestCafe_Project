@@ -103,6 +103,7 @@ GameObject:
   - component: {fileID: 8562742745850152915}
   - component: {fileID: 5719321921500911122}
   - component: {fileID: 7991133303296129654}
+  - component: {fileID: 6100778265094328822}
   m_Layer: 7
   m_Name: base_light
   m_TagString: Untagged
@@ -189,3 +190,17 @@ MonoBehaviour:
   mValidColor: {r: 1, g: 1, b: 1, a: 1}
   mInvalidColor: {r: 1, g: 0.4, b: 0.4, a: 0.6}
   mClearanceOffsets: []
+--- !u!114 &6100778265094328822
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7965323558290300547}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6f035a25804adf24dbc145e5452a7920, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Intaraction_Toggle
+  mMode: 1
+  mOffSprite: {fileID: 0}

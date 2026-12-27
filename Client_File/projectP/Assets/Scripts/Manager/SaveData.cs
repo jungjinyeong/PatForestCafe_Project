@@ -29,6 +29,8 @@ public class PlacedFurnitureSaveEntry
     public bool Fixed;
     // 색상 번호(FurnitureVisualData 색상 목록 순서).
     public int ColorIndex;
+    // 켜고 끄는 가구의 상태(eFurnitureSwitch). 구 세이브는 0(자동).
+    public int Switch;
 }
 
 // 칠해진 바닥 칸 1개. 층(WaypointGroup.Order) + 배치 칸 + 바닥타일 종류(FurnitureRow Tid).

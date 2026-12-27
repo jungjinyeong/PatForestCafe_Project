@@ -14,18 +14,32 @@ public class DayNightManager : MonoBehaviour, IManager
         new Keyframe(24f, 1f)
     );
 
+    // 밤 오버레이가 이만큼 짙어지면 밤으로 본다(조명 자동 켜짐·창문 그림).
+    private const float NIGHT_THRESHOLD = 0.5f;
+
     public IReadOnlyReactiveProperty<float> NightAlpha => mNightAlpha;
     private readonly ReactiveProperty<float> mNightAlpha = new ReactiveProperty<float>();
+
+    public IReadOnlyReactiveProperty<bool> IsNight => mIsNight;
+    private readonly ReactiveProperty<bool> mIsNight = new ReactiveProperty<bool>();
 
     public void Init()
     {
         GameInstance.Time.CurrentHour
             .Select(hour => mNightAlphaCurve.Evaluate(hour))
-            .Subscribe(alpha => mNightAlpha.Value = alpha)
+            .Subscribe(alpha =>
+            {
+                mNightAlpha.Value = alpha;
+                mIsNight.Value = alpha >= NIGHT_THRESHOLD;
+            })
             .AddTo(this);
     }
 
     public void Subscribe() { }
     public void Clear() { }
-    public void Destory() => mNightAlpha.Dispose();
+    public void Destory()
+    {
+        mNightAlpha.Dispose();
+        mIsNight.Dispose();
+    }
 }

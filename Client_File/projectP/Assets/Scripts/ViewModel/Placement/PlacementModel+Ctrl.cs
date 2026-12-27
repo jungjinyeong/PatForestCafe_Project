@@ -12,6 +12,16 @@ public partial class PlacementModel
     // 배치가 놓인 층. 없으면 0.
     public int GetFloorOf(int placementId) => GetRecord(placementId)?.Floor ?? 0;
 
+    // 켜고 끄는 가구의 상태. 배치가 없으면 Auto.
+    public eFurnitureSwitch GetSwitch(int placementId) => GetRecord(placementId)?.Switch ?? eFurnitureSwitch.Auto;
+
+    public void SetSwitch(int placementId, eFurnitureSwitch state)
+    {
+        var record = GetRecord(placementId);
+        if (record != null)
+            record.Switch = state;
+    }
+
     // 그 종류로 놓인 배치 id(floor 0 = 모든 층).
     public List<int> GetPlacementIds(CTable.eFurnitureType type, int floor = 0) => mDicPlacedFurniture
         .Where(p => !p.Value.IsSub && (floor == 0 || p.Value.Floor == floor) && GetFurnitureType(p.Value) == type)
@@ -47,10 +57,10 @@ public partial class PlacementModel
 
     // 세이브 로드 복원 전용 — 저장된 id를 그대로 재사용해야 이후 이동 시 같은 레코드를 갱신한다.
     public void RestorePlacement(int placementId, int tid, Vector3 position, int floor, Vector2Int cell, CTable.eFurnitureDirection direction, bool flipX,
-        bool isSub = false, bool isFixed = false, int colorIndex = 0)
+        bool isSub = false, bool isFixed = false, int colorIndex = 0, eFurnitureSwitch switchState = eFurnitureSwitch.Auto)
     {
         mDicPlacedFurniture[placementId] = new PlacedFurnitureRecord { Tid = tid, Position = position, Floor = floor, Cell = cell, IsSub = isSub,
-            Direction = direction, FlipX = flipX, Fixed = isFixed, ColorIndex = colorIndex };
+            Direction = direction, FlipX = flipX, Fixed = isFixed, ColorIndex = colorIndex, Switch = switchState };
 
         if (placementId >= mNextPlacementId)
             mNextPlacementId = placementId + 1;
@@ -2278,6 +2288,7 @@ public partial class PlacementModel
             {
                 PlacementId = pair.Key, Tid = record.Tid, Position = record.Position, Floor = record.Floor, Cell = record.Cell, IsSub = record.IsSub,
                 Direction = (int)record.Direction, FlipX = record.FlipX, Fixed = record.Fixed, ColorIndex = record.ColorIndex,
+                Switch = (int)record.Switch,
             });
         }
         foreach (var (floor, cell, tid) in GetAllFloorTiles())
@@ -2292,7 +2303,7 @@ public partial class PlacementModel
         {
             if (IsInTable(entry.Tid, entry.IsSub) && !IsFloorTileFurniture(entry.Tid, entry.IsSub))
                 RestorePlacement(entry.PlacementId, entry.Tid, entry.Position, entry.Floor, entry.Cell, (CTable.eFurnitureDirection)entry.Direction, entry.FlipX,
-                    entry.IsSub, entry.Fixed, entry.ColorIndex);
+                    entry.IsSub, entry.Fixed, entry.ColorIndex, (eFurnitureSwitch)entry.Switch);
         }
         foreach (var entry in data.FloorTiles)
         {

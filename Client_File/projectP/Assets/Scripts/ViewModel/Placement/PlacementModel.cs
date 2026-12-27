@@ -2,6 +2,14 @@ using System.Collections.Generic;
 using UniRx;
 using UnityEngine;
 
+// 켜고 끄는 가구(조명·벽난로·커튼)의 상태. Auto = 눌러서 바꾸지 않음(가구가 정한 기본 상태를 따른다). 세이브에 숫자로 저장한다.
+public enum eFurnitureSwitch
+{
+    Auto = 0,
+    On = 1,
+    Off = 2,
+}
+
 public class PlacedFurnitureRecord
 {
     public int Tid;
@@ -22,6 +30,8 @@ public class PlacedFurnitureRecord
     public bool Fixed;
     // 색상 번호(FurnitureVisualData 색상 목록 순서). 색 목록이 없는 가구·구 세이브는 0.
     public int ColorIndex;
+    // 켜고 끄는 가구의 상태. 보관함에 넣으면 사라진다.
+    public eFurnitureSwitch Switch;
 
     public PlacedFurnitureRecord Clone() => (PlacedFurnitureRecord)MemberwiseClone();
 }
