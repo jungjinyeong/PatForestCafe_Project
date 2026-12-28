@@ -74,11 +74,9 @@ public partial class GameInstance : MonoBehaviour
         mTimeMgr = this.GetOrAddComponent<TimeManager>();
         mTimeMgr.Init();
 
+        // 이 둘은 저장 칸을 고른 뒤 BeginGame에서 시작한다.
         mSaveMgr = this.GetOrAddComponent<SaveManager>();
-        mSaveMgr.Init();
-
         mSimulationMgr = this.GetOrAddComponent<SimulationManager>();
-        mSimulationMgr.Init();
 
         mDayNightMgr = this.GetOrAddComponent<DayNightManager>();
         mDayNightMgr.Init();
@@ -86,6 +84,13 @@ public partial class GameInstance : MonoBehaviour
         // 순서 중요: SceneManager는 다른 매니저들이 초기화된 후에 초기화되어야 함
         mSceneMgr = new SceneManager();
         mSceneMgr.Init();
+    }
+
+    // 저장 칸을 불러오고 게임 시간을 돌리기 시작한다. 어느 칸인지는 게임 모드가 정한다. newName은 빈 칸에서 새로 시작할 때만 쓴다.
+    public void BeginGame(int slot, string newName = null)
+    {
+        mSaveMgr.Begin(slot, newName);
+        mSimulationMgr.Init();
     }
 
     // 켜 두는 게임이라 제한이 없으면 GPU가 쉬지 않고 돈다.

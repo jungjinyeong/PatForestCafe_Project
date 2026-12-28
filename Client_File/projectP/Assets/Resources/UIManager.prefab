@@ -32,6 +32,7 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 4022994606662588868}
+  - {fileID: 244292998269323691}
   m_Father: {fileID: 609429094548125970}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -562,7 +563,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UIManager
   mCachedUIDic:
-    m_keys: 0100010012000200140002001700020018000200190002001a0002001b0002001c0002001d000200
+    m_keys: 0100010012000200140002001700020018000200190002001a0002001b0002001c0002001d00020004000100
     m_values:
     - {fileID: 8889270178869720429}
     - {fileID: 1951196854690189723}
@@ -574,6 +575,7 @@ MonoBehaviour:
     - {fileID: 7401313381535453505}
     - {fileID: 2923229514499541080}
     - {fileID: 8985761495304818339}
+    - {fileID: 4848813570784291452}
   mTargetCanvasDic:
     m_keys: 010000000200000003000000
     m_values:
@@ -1716,6 +1718,119 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 7536359878060289626, guid: 59da32dd7627b4543ac54d71999da55e, type: 3}
   m_PrefabInstance: {fileID: 5660431388935628916}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &6265478772105063189
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 8766425280835587652}
+    m_Modifications:
+    - target: {fileID: 5369064904661501718, guid: 85fcd04e33eb57c4589860aff85e550c, type: 3}
+      propertyPath: m_Name
+      value: UI_Root_SaveSelect
+      objectReference: {fileID: 0}
+    - target: {fileID: 6165591233011376830, guid: 85fcd04e33eb57c4589860aff85e550c, type: 3}
+      propertyPath: m_Pivot.x
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 6165591233011376830, guid: 85fcd04e33eb57c4589860aff85e550c, type: 3}
+      propertyPath: m_Pivot.y
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 6165591233011376830, guid: 85fcd04e33eb57c4589860aff85e550c, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6165591233011376830, guid: 85fcd04e33eb57c4589860aff85e550c, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6165591233011376830, guid: 85fcd04e33eb57c4589860aff85e550c, type: 3}
+      propertyPath: m_AnchorMin.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6165591233011376830, guid: 85fcd04e33eb57c4589860aff85e550c, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6165591233011376830, guid: 85fcd04e33eb57c4589860aff85e550c, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6165591233011376830, guid: 85fcd04e33eb57c4589860aff85e550c, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6165591233011376830, guid: 85fcd04e33eb57c4589860aff85e550c, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6165591233011376830, guid: 85fcd04e33eb57c4589860aff85e550c, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6165591233011376830, guid: 85fcd04e33eb57c4589860aff85e550c, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6165591233011376830, guid: 85fcd04e33eb57c4589860aff85e550c, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6165591233011376830, guid: 85fcd04e33eb57c4589860aff85e550c, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6165591233011376830, guid: 85fcd04e33eb57c4589860aff85e550c, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6165591233011376830, guid: 85fcd04e33eb57c4589860aff85e550c, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6165591233011376830, guid: 85fcd04e33eb57c4589860aff85e550c, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6165591233011376830, guid: 85fcd04e33eb57c4589860aff85e550c, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6165591233011376830, guid: 85fcd04e33eb57c4589860aff85e550c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6165591233011376830, guid: 85fcd04e33eb57c4589860aff85e550c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6165591233011376830, guid: 85fcd04e33eb57c4589860aff85e550c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 85fcd04e33eb57c4589860aff85e550c, type: 3}
+--- !u!224 &244292998269323691 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 6165591233011376830, guid: 85fcd04e33eb57c4589860aff85e550c, type: 3}
+  m_PrefabInstance: {fileID: 6265478772105063189}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &4848813570784291452 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1565284544169525609, guid: 85fcd04e33eb57c4589860aff85e550c, type: 3}
+  m_PrefabInstance: {fileID: 6265478772105063189}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e552f011ba308d348918dc94ee662dae, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UIRootSaveSelect
 --- !u!1001 &6354705381861836312
 PrefabInstance:
   m_ObjectHideFlags: 0

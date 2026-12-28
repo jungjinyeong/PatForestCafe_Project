@@ -13,6 +13,7 @@ public enum eUIType
     RootLobby,
     RootLogin,
     RootIngredientIsland,     // 미사용. 번호가 밀리면 UIManager.prefab 등록이 어긋나므로 남겨 둔다.
+    RootSaveSelect,
 
     // 아래에서 '미사용'은 v5 화면으로 바뀌며 없어진 창이다.
     PopupOption = eUILayerType.Popup << 16, // 미사용

@@ -25,6 +25,7 @@
 |---|---|
 | `System` | UIManager가 직접 쥐는 전역 연출(`UITransition`, `UIIndicator`) |
 | `Hud` | HUD 루트와 탑바, 안내 글, 리뷰 알림(`UIHudController`, `UITopbarInfo`, `UIToast`, `UIReviewNotice`) |
+| `Save` | 저장 선택 화면(`UIRootSaveSelect`)과 그 안의 저장 칸, 이름 창 |
 | `Business` | 영수증 정산(`UIPopupSettlement`) |
 | `Side` | 오른쪽 아이콘 줄과 패널, 메뉴 10개의 화면(`UISidePanel`, `UISide{메뉴}View`) |
 | `World` | 월드 위의 카드, 말풍선, 이름표(`UIWorldOverlay`) |

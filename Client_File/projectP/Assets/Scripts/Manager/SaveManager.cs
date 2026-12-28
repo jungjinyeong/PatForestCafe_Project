@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using CTable;
 using UnityEngine;
@@ -10,26 +9,40 @@ using UnityEngine;
 // 게임을 꺼 둔 동안의 수익은 없다 — 모든 곳이 끈 시점부터 이어진다.
 public class SaveManager : MonoBehaviour
 {
-    private const string SAVE_FILE_NAME = "save.json";
     // 저장 형식 버전(SaveData.Version). 1 = 기획서 v5.
     private const int SAVE_VERSION = 1;
     // 연달아 들어온 저장 요청을 한 번으로 묶는 시간(초).
     private const float REQUEST_DELAY = 0.5f;
 
-    private static string SavePath => Path.Combine(Application.persistentDataPath, SAVE_FILE_NAME);
+    // 지금 하는 저장 칸(1~SaveSlotFile.SLOT_COUNT). 0이면 아직 고르지 않았다.
+    // 언어를 바꿔 다시 시작(GameInstance.Restart)해도 같은 칸으로 이어지도록 static이다.
+    private static int sCurrentSlot;
+    public static int CurrentSlot => sCurrentSlot;
 
     // false면 Save()가 아무것도 쓰지 않는다. 가구 테스트 씬(GameModeFurnitureTest)처럼 실제 세이브를 덮어쓰면 안 되는 곳에서 끈다.
     private bool mIsSaveEnabled = true;
     private bool mIsReady;
     private float mRequestLeft = -1f;
     private float mAutoSaveLeft;
+    // 지금 하는 저장의 이름(플레이어가 정함). 비면 칸 번호로 된 기본 이름을 보여 준다.
+    private string mSlotName;
 
-    public void Init()
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetSlot() => sCurrentSlot = 0;
+
+    // slot을 불러온다. 빈 칸이면 새 게임을 시작하고 바로 저장해 칸을 채운다.
+    // 고르기 전에는 아무것도 불러오지도 저장하지도 않는다. GameInstance.BeginGame이 부른다.
+    public void Begin(int slot, string newName)
     {
+        sCurrentSlot = slot;
+        mSlotName = newName;
+        bool isNew = !SaveSlotFile.Exists(slot);
         Load();
         mAutoSaveLeft = Balance.AutoSaveInterval;
         mRequestLeft = -1f;
         mIsReady = true;
+        if (isNew)
+            Save();
     }
 
     // 끄면 자동 저장도 멈춘다(로드한 데이터는 그대로 쓴다).
@@ -77,18 +90,10 @@ public class SaveManager : MonoBehaviour
         if (!mIsSaveEnabled || !mIsReady || GameInstance.Model?.Item == null)
             return;
 
-        string json = JsonUtility.ToJson(CreateSaveData());
-
-        // 쓰는 도중에 꺼져도 이전 저장이 남도록 임시 파일에 다 쓴 뒤 바꿔 끼운다.
-        string tempPath = SavePath + ".tmp";
-        File.WriteAllText(tempPath, json);
-        if (File.Exists(SavePath))
-            File.Replace(tempPath, SavePath, null);
-        else
-            File.Move(tempPath, SavePath);
+        SaveSlotFile.Write(sCurrentSlot, CreateSaveData());
     }
 
-    private static SaveData CreateSaveData()
+    private SaveData CreateSaveData()
     {
         var model = GameInstance.Model;
         var data = new SaveData
@@ -96,6 +101,7 @@ public class SaveManager : MonoBehaviour
             Version = SAVE_VERSION,
             FloorLayoutVersion = FLOOR_LAYOUT_VERSION,
             FurnitureScaleVersion = FURNITURE_SCALE_VERSION,
+            SlotName = mSlotName,
             PlayTime = GameInstance.Time.PlayTime,
             ClockHour = GameInstance.Time.ExactHour,
             CafeExp = model.Cafe.Exp.Value,
@@ -141,6 +147,8 @@ public class SaveManager : MonoBehaviour
             return;
         }
 
+        mSlotName = data.SlotName;
+
         if (data.Version < 1)
         {
             // 옛 세이브는 새 게임 상태를 먼저 깔고, 이어 쓸 수 있는 값만 덮어쓴다.
@@ -184,30 +192,23 @@ public class SaveManager : MonoBehaviour
             model.Village.ReadSave(data);
             model.Chat.ReadSave(data);
         }
-        Logger.Log($"[SaveManager] 불러오기 완료: {SavePath}");
+        Logger.Log($"[SaveManager] 불러오기 완료: {SaveSlotFile.GetPath(sCurrentSlot)}");
     }
 
     private static SaveData ReadFile()
     {
-        if (!File.Exists(SavePath))
+        if (!SaveSlotFile.Exists(sCurrentSlot))
         {
             Logger.Log("[SaveManager] 저장 파일이 없어 새 게임으로 시작합니다.");
             return null;
         }
 
-        try
-        {
-            var data = JsonUtility.FromJson<SaveData>(ReadLegacyKeys(File.ReadAllText(SavePath)));
-            if (data?.Items != null)
-                return data;
-        }
-        catch (ArgumentException e)
-        {
-            Logger.Error($"[SaveManager] 저장 파일을 읽을 수 없습니다: {e.Message}");
-        }
+        var data = SaveSlotFile.Read(sCurrentSlot);
+        if (data != null)
+            return data;
 
         // 다음 저장이 원본을 덮어쓰지 않도록 따로 남기고 새 게임으로 시작한다.
-        File.Copy(SavePath, SavePath + ".broken", true);
+        SaveSlotFile.KeepBroken(sCurrentSlot);
         return null;
     }
 
@@ -326,9 +327,6 @@ public class SaveManager : MonoBehaviour
 
     private static int CountPlaced(SaveData data, eFurnitureType type) =>
         data.PlacedFurniture.Count(p => !p.IsSub && GameInstance.Table.Get<FurnitureRow>(p.Tid)?.FurnitureType == type);
-
-    // 2026-10 재료 이름을 Material → Ingredient로 바꾸기 전 세이브의 키.
-    private static string ReadLegacyKeys(string json) => json.Replace("\"Materials\":", "\"Ingredients\":");
 
     #endregion
 }

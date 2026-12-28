@@ -182,6 +182,8 @@ public class SaveData
 {
     // 저장 형식 버전. 1 = 기획서 v5(2026-12-25~). 0 = 그 이전 — SaveManager가 이어 쓸 수 있는 값만 옮긴다.
     public int Version;
+    // 플레이어가 정한 저장 이름. 비면 칸 번호로 된 기본 이름을 보여 준다.
+    public string SlotName;
 
     public List<ItemSaveEntry> Items = new List<ItemSaveEntry>();
     // 창고(원재료·가공품·빵).

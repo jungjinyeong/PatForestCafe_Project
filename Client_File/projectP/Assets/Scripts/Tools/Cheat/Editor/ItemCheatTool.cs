@@ -7,7 +7,7 @@ using UnityEngine;
 
 // 아이템 치트 툴 — Play 모드에서 재화/아이템/창고(원재료·가공품·빵) 수량을 바로 조절한다.
 // 런타임 모델(GameInstance.Model)을 직접 건드리므로 Play 모드 + GameInstance 초기화 이후에만 동작한다.
-// 주의: 자동 저장/종료 시 저장 때문에 바꾼 수량이 실제 save.json에 남는다.
+// 주의: 자동 저장/종료 시 저장 때문에 바꾼 수량이 지금 하는 저장 칸에 남는다.
 public class ItemCheatTool : EditorWindow
 {
     private enum eTab
@@ -163,7 +163,7 @@ public class ItemCheatTool : EditorWindow
     {
         using (new EditorGUILayout.HorizontalScope())
         {
-            EditorGUILayout.HelpBox("자동 저장·종료 시 저장으로 바꾼 수량이 실제 save.json에 남습니다.", MessageType.None);
+            EditorGUILayout.HelpBox("자동 저장·종료 시 저장으로 바꾼 수량이 지금 하는 저장 칸에 남습니다.", MessageType.None);
 
             if (GUILayout.Button("지금 저장", GUILayout.Width(80), GUILayout.Height(38)) && GameInstance.Save != null)
                 GameInstance.Save.Save();

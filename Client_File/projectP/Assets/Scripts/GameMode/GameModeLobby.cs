@@ -10,6 +10,9 @@ public partial class GameModeLobby : GameModeBase
 {
     private enum eGameModeLobbyState
     {
+        // 저장 칸을 고른다. 저장이 하나도 없는 첫 실행이면 고르지 않고 1번 칸에서 바로 새 게임을 시작한다.
+        SelectSave,
+
         Init,
 
         //준비가 필요한 상태들 - 순차 실행

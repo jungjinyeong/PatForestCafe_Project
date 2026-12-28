@@ -72,6 +72,7 @@ public class GameModeFurnitureTest : GameModeBase
         Current = this;
 
         GameInstance.Save.SetSaveEnabled(false);
+        GameInstance.Instance.BeginGame(1);
         GameInstance.Model.Item.GetWealth(CTable.eMoneyType.Gold)?.Set(TEST_GOLD);
 
         if (mArea == null)

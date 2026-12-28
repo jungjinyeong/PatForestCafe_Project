@@ -7,12 +7,60 @@ public partial class GameModeLobby
 {
     void RegisterStates()
     {
+        mStateMachine.RegisterState(eGameModeLobbyState.SelectSave, OnEnterSelectSave);
         mStateMachine.RegisterState(eGameModeLobbyState.Init, OnEnterInit);
         mStateMachine.RegisterState(eGameModeLobbyState.OpenLobbyUI, OnEnterOpenLobbyUI);
         mStateMachine.RegisterState(eGameModeLobbyState.WaitWaypointGroup, OnEnterWaitWaypointGroup, OnExitWaitWaypointGroup);
         mStateMachine.RegisterState(eGameModeLobbyState.Spawn, OnEnterSpawn);
 
+        mStateMachine.ChangeState(eGameModeLobbyState.SelectSave);
+    }
+
+    private void OnEnterSelectSave()
+    {
+        // 언어를 바꿔 다시 시작했으면 하던 칸을 그대로 잇는다.
+        if (SaveManager.CurrentSlot > 0)
+        {
+            BeginGame(SaveManager.CurrentSlot, null);
+            return;
+        }
+        if (!SaveSlotFile.HasAny())
+        {
+            BeginGame(1, null);
+            return;
+        }
+
+        // HUD와 월드 입력은 게임을 불러온 뒤에만 쓸 수 있다.
+        SetPlayInputEnabled(false);
+        GameInstance.UI.Open<UIRootSaveSelect, UIRootSaveSelect.Param>(eUIType.RootSaveSelect, new UIRootSaveSelect.Param { OnSelect = OnSelectSave });
+    }
+
+    private void OnSelectSave(int slot, string newName)
+    {
+        var transition = GameInstance.UI.Transition;
+        if (transition != null)
+            transition.Play(() => LeaveSelectSave(slot, newName));
+        else
+            LeaveSelectSave(slot, newName);
+    }
+
+    private void LeaveSelectSave(int slot, string newName)
+    {
+        GameInstance.UI.Close(eUIType.RootSaveSelect);
+        SetPlayInputEnabled(true);
+        BeginGame(slot, newName);
+    }
+
+    private void BeginGame(int slot, string newName)
+    {
+        GameInstance.Instance.BeginGame(slot, newName);
         mStateMachine.ChangeState(eGameModeLobbyState.Init);
+    }
+
+    private static void SetPlayInputEnabled(bool isEnabled)
+    {
+        GameInstance.Input.enabled = isEnabled;
+        GameInstance.UI.HudController.gameObject.SetActive(isEnabled);
     }
 
     private void OnEnterInit()
