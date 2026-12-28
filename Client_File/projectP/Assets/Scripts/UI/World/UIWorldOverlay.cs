@@ -36,8 +36,8 @@ public class UIWorldOverlay : MonoBehaviour
         MessageBroker.Default.Receive<WorldBubbleRequest>().Subscribe(r => ShowSpeech(r.Target, r.Text)).AddTo(this);
     }
 
-    // 카드나 말풍선, 상단 바의 설명 카드가 떠 있는지(Esc로 먼저 닫는다).
-    public bool IsAnyOpen => mCard.IsOpen || mKitchenPanel.IsOpen || (mBubble.IsOpen && !mIsSpeech) || GameInstance.UI.HudController.Topbar.IsCardOpen;
+    // 카드나 말풍선, 상단 바의 설명 카드, 직원 패널의 말풍선이 떠 있는지(Esc로 먼저 닫는다).
+    public bool IsAnyOpen => mCard.IsOpen || mKitchenPanel.IsOpen || (mBubble.IsOpen && !mIsSpeech) || GameInstance.UI.HudController.Topbar.IsCardOpen || IsStaffBubbleOpen;
 
     // 유저가 보고 있는 대상인지(커서가 올라가 있거나 카드가 열려 있음).
     public bool IsFocused(IWorldTarget target) => mCard.IsShowing(target) || mHover.IsShowing(target);
@@ -55,14 +55,34 @@ public class UIWorldOverlay : MonoBehaviour
         mKitchenPanel.Close();
         mBubble.Close();
         CloseTopbarCard();
+        CloseStaffBubble();
     }
 
     private static void CloseTopbarCard() => GameInstance.UI.HudController.Topbar.CloseCard();
+
+    // 직원 패널의 말풍선은 패널에 붙어 있지만 게임 화면 위에 뜨므로 카드와 함께 닫는다.
+    private static UISideStaffView StaffView
+    {
+        get
+        {
+            var root = GameInstance.UI.Get<UIRootLobby>(eUIType.RootLobby);
+            return root != null ? root.SidePanel.Staff : null;
+        }
+    }
+
+    private static bool IsStaffBubbleOpen => StaffView != null && StaffView.IsBubbleOpen;
+
+    private static void CloseStaffBubble()
+    {
+        if (StaffView != null)
+            StaffView.CloseBubble();
+    }
 
     public bool ShowCard(IWorldTarget target)
     {
         mBubble.Close();
         CloseTopbarCard();
+        CloseStaffBubble();
         if (target is FurnitureTarget furniture && mKitchenPanel.Open(furniture))
         {
             mCard.Close();
@@ -79,6 +99,7 @@ public class UIWorldOverlay : MonoBehaviour
             return;
         mCard.Close();
         mKitchenPanel.Close();
+        CloseStaffBubble();
         mBubble.Open(target, text);
         mIsSpeech = false;
     }

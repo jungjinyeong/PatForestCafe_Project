@@ -1,134 +1,93 @@
-using System.Collections.Generic;
 using System.Linq;
 using Extension;
 using TMPro;
 using UniRx;
 using UnityEngine;
 
-// 직원 패널: 직원을 고르고, 보낼 곳을 골라 보낸다. 레벨업도 여기서 하고 채용은 태블릿의 냥력사무소에서 한다.
+// 직원 패널: 직원 목록. 직원을 누르면 왼쪽에 말풍선(UIStaffBubble)이 떠서 보낼 곳과 레벨업을 고른다. 채용은 태블릿의 냥력사무소에서 한다.
 public class UISideStaffView : UISideView
 {
     [SerializeField] private UIStaffCell mStaffTemplate;
-
-    [Header("Send")]
-    [SerializeField] private GameObject mSendRoot;
-    [SerializeField] private TextMeshProUGUI mTextQuestion;
-    [SerializeField] private UIInfoRow mRowWage;
-    [SerializeField] private UIInfoRow mRowToday;
-    [SerializeField] private UIStaffPostRow mPostTemplate;
-    [SerializeField] private UIActionButton mBtnSend;
-    [SerializeField] private UIActionButton mBtnLevelUp;
+    [Tooltip("직원 목록이 보이는 영역.")]
+    [SerializeField] private RectTransform mStaffViewport;
+    [SerializeField] private UIStaffBubble mBubble;
 
     [Header("Bottom")]
     [SerializeField] private UIButtonEx mBtnHire;
     [SerializeField] private TextMeshProUGUI mTextWage;
 
     private UITemplateList<UIStaffCell> mStaffCells;
-    private UITemplateList<UIStaffPostRow> mPostRows;
+    // 말풍선이 떠 있는 직원. 없으면 null.
     private StaffData mSelected;
-    // 고른 보낼 곳. 아직 고르지 않았으면 null.
-    private eStaffPost? mDestination;
+
+    public bool IsBubbleOpen => mSelected != null;
 
     public override void Init()
     {
         base.Init();
         mStaffCells = new UITemplateList<UIStaffCell>(mStaffTemplate);
-        mPostRows = new UITemplateList<UIStaffPostRow>(mPostTemplate);
+        mBubble.Init(mStaffViewport, CloseBubble);
         mBtnHire.OnSubscribeOnClick(() => LobbyNavigator.OpenTablet(eTabletApp.Hire)).AddTo(this);
     }
 
-    public override void Open()
+    public override void Close()
     {
-        mSelected = GameInstance.Model.Staff.Staffs.FirstOrDefault();
-        mDestination = null;
-        base.Open();
+        CloseBubble();
+        base.Close();
     }
 
     // 멈춘 시설에서 왔을 때: 보낼 곳을 먼저 정하고, 가장 보내기 좋은 직원(쉬는 직원 → 멈춘 직원)을 고른다.
     public void SelectDestination(eStaffPost post)
     {
-        mSelected = GameInstance.Model.Staff.Staffs.OrderBy(s => s.Post.Value == eStaffPost.Rest ? 0 : StaffModel.GetStopReason(s.Post.Value) != null ? 1 : 2).FirstOrDefault();
-        mDestination = post;
+        var staff = GameInstance.Model.Staff.Staffs.OrderBy(s => s.Post.Value == eStaffPost.Rest ? 0 : StaffModel.GetStopReason(s.Post.Value) != null ? 1 : 2).FirstOrDefault();
+        if (staff != null)
+            OpenBubble(staff, post);
+    }
+
+    public void SelectStaff(StaffData staff) => OpenBubble(staff, null);
+
+    // 월드 카드나 팝업이 열릴 때, Esc를 누를 때도 부른다(UIWorldOverlay).
+    public void CloseBubble()
+    {
+        if (mSelected == null)
+            return;
+        mSelected = null;
+        mBubble.Close();
         Refresh();
     }
 
     protected override void Refresh()
     {
         var staffs = GameInstance.Model.Staff.Staffs.ToList();
-        mStaffCells.Show(staffs, (cell, staff) => cell.Set(staff, staff == mSelected, () => SelectStaff(staff)));
+        mStaffCells.Show(staffs, (cell, staff) => cell.Set(staff, staff == mSelected, () => OnClickStaff(staff)));
 
-        mSendRoot.SetActive(mSelected != null);
-        if (mSelected != null)
-            RefreshSend();
+        int index = staffs.IndexOf(mSelected);
+        if (index >= 0)
+            mBubble.Refresh((RectTransform)mStaffCells[index].transform);
 
         mTextWage.SetTextEx(Localize.Format("Staff_TodayWage", TextFormat.Gold(GameInstance.Model.Staff.GetTodayWage())));
     }
 
-    public void SelectStaff(StaffData staff)
+    // 말풍선이 떠 있는 직원을 다시 누르면 닫힌다.
+    private void OnClickStaff(StaffData staff)
     {
-        mSelected = staff;
-        mDestination = null;
-        Refresh();
-    }
-
-    private void RefreshSend()
-    {
-        var model = GameInstance.Model.Staff;
-        mTextQuestion.SetTextEx(Localize.Format("Staff_Question", mSelected.Name));
-        mRowWage.Set(Localize.Get("Hire_Wage"), TextFormat.Gold(mSelected.WagePerHour));
-        mRowToday.Set(Localize.Get("Common_Today"), Localize.Format("Staff_TodayWork", mSelected.WorkedHours.ToString("0.#"), TextFormat.Gold(mSelected.TodayWage)));
-
-        // 직원이 없는 곳(추천)을 위에, 쉬게 하기를 맨 아래에 둔다. 이동 예정이 있으면 지금 자리를 골라 취소할 수 있다.
-        var current = mSelected.Post.Value;
-        bool isLeaving = model.IsLeaving(mSelected);
-        List<eStaffPost> posts = model.GetOpenPosts().Append(eStaffPost.Rest).Where(p => p != current || isLeaving)
-            .OrderBy(p => p == eStaffPost.Rest ? 3 : p == current ? 0 : model.GetWorker(p) == null && StaffModel.HasWork(p) ? 1 : 2).ToList();
-
-        mPostRows.Show(posts, (row, post) =>
+        if (staff == mSelected)
         {
-            var worker = model.GetWorker(post);
-            string note = post == current ? Localize.Get("Staff_Stay")
-                : worker != null ? Localize.Format("Staff_Swap", worker.Name)
-                : post != eStaffPost.Rest && StaffModel.HasWork(post) ? Localize.Get("Staff_Recommend") : string.Empty;
-            row.Set(post == eStaffPost.Rest ? Localize.Get("Staff_MakeRest") : StaffModel.GetPostName(post), note, mDestination == post, () => { mDestination = post; Refresh(); });
-        });
-
-        mBtnSend.Set(Localize.Get("Staff_BtnSend"), OnClickSend, mDestination.HasValue ? null : Localize.Get("Staff_PickPost"));
-        RefreshLevelUp();
-    }
-
-    private void RefreshLevelUp()
-    {
-        int next = mSelected.Level.Value + 1;
-        if (next > StaffModel.TotalLevelMax)
-        {
-            mBtnLevelUp.Set(Localize.Get("Staff_LevelMax"), null);
+            GameInstance.Sound.PlayUI(eUISound.Close);
+            CloseBubble();
             return;
         }
-
-        long cost = StaffModel.GetLevelUpCost(next);
-        string reason = next > GameInstance.Model.Staff.LevelMax ? Localize.Format("Floor_LockStage", next)
-            : GameInstance.Model.Item.Gold < cost ? Localize.Format("Common_LackGold", TextFormat.Gold(cost - GameInstance.Model.Item.Gold)) : null;
-        var staff = mSelected;
-        mBtnLevelUp.Set(Localize.Format("Staff_BtnLevelUp", TextFormat.Gold(cost)), () => LobbyNavigator.Confirm(
-            Localize.Format("Staff_LevelUpConfirm", TextFormat.Gold(cost), next), () =>
-            {
-                if (GameInstance.Model.Staff.TryLevelUp(staff))
-                    GameInstance.Model.Alert.ShowToast(Localize.Get("Staff_LevelUpDone"));
-            }), reason);
+        GameInstance.Sound.PlayUI(eUISound.Open);
+        SelectStaff(staff);
     }
 
-    private void OnClickSend()
+    // 말풍선은 게임 화면 위에 뜨므로 그 자리의 카드와 팝업을 먼저 닫는다.
+    private void OpenBubble(StaffData staff, eStaffPost? destination)
     {
-        var post = mDestination.Value;
-        bool isStaying = post == mSelected.Post.Value;
-        bool isMoved = GameInstance.Model.Staff.RequestMove(mSelected, post);
-        string text = isStaying ? Localize.Format("Staff_ToastStay", mSelected.Name)
-            : post == eStaffPost.Rest ? Localize.Format(isMoved ? "Staff_ToastRest" : "Staff_ToastRestPending", mSelected.Name)
-            : Localize.Format(isMoved ? "Staff_ToastMove" : "Staff_ToastPending", mSelected.Name, StaffModel.GetPostName(post));
-        GameInstance.Model.Alert.ShowToast(text);
-        GameInstance.Sound.PlayUI(eUISound.Get);
-        mDestination = null;
+        GameInstance.UI.CloseAllPopups();
+        GameInstance.UI.Get<UIRootLobby>(eUIType.RootLobby)?.Overlay.CloseAll();
+        mSelected = staff;
+        mBubble.Open(staff, destination);
         Refresh();
     }
 }
