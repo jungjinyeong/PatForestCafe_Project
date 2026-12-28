@@ -40,6 +40,8 @@ public class SoundManager : MonoBehaviour, IManager
     private const string PREF_KEY_FLOOR_VOLUME = "Option_BgmFloorVolume_";
     private const string PREF_KEY_SFX_VOLUME = "Option_SfxVolume";
     private const string PREF_KEY_BGM = "Option_Bgm";
+    // 자주 나는 클릭 소리(누름·엶·닫음)는 다른 효과음보다 작게 낸다.
+    private const float CLICK_VOLUME = 0.5f;
 
     // 고를 수 있는 곡(None 제외).
     public static readonly eBgm[] BgmList = ((eBgm[])Enum.GetValues(typeof(eBgm))).Where(b => b != eBgm.None).ToArray();
@@ -97,7 +99,8 @@ public class SoundManager : MonoBehaviour, IManager
         if (mUISound == eUISound.None)
             return;
 
-        PlaySfx(GetUIClip(mUISound));
+        bool isClick = mUISound == eUISound.Tap || mUISound == eUISound.Open || mUISound == eUISound.Close;
+        PlaySfx(GetUIClip(mUISound), isClick ? CLICK_VOLUME : 1f);
         mUISound = eUISound.None;
     }
 
