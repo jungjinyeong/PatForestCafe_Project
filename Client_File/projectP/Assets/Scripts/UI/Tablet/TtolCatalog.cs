@@ -11,6 +11,8 @@ public class TtolCatalog : IShopCatalog
     private static readonly eFurnitureCategory[] CATEGORIES =
         { eFurnitureCategory.All, eFurnitureCategory.Display, eFurnitureCategory.Table, eFurnitureCategory.Light, eFurnitureCategory.Deco, eFurnitureCategory.FloorWall };
 
+    private const int MAX_BUY_COUNT = 99;
+
     private static CommonModelManager Model => GameInstance.Model;
 
     public int TabCount => 3;
@@ -55,7 +57,7 @@ public class TtolCatalog : IShopCatalog
         bool isFloorWall = data.Category == eFurnitureCategory.FloorWall;
         bool isOwned = isFloorWall && data.IsUnlimitedUnlocked;
         long price = isOwned ? 0 : data.Price;
-        bool isCafeFloor = Model.Floor.IsCafeFloor(Model.Floor.ViewingFloor.Value);
+        string goldReason = FurnitureCard.GetLockReason(Model.Cafe.Stage.Value, price);
         return new ShopGoods
         {
             Icon = placement.GetFurnitureIcon(tid, isSub, 0),
@@ -64,26 +66,39 @@ public class TtolCatalog : IShopCatalog
             StateLabel = Localize.Get("Placement_Size"),
             StateValue = Localize.Format("Placement_SizeCells", data.Width, data.Height),
             Comment = string.IsNullOrEmpty(data.Desc) ? Localize.Get(isFloorWall ? "Shop_SayFloorWall" : "Shop_SayFurniture") : data.Desc,
-            ButtonText = Localize.Get(!isFloorWall ? "Shop_BtnBuyPlace" : isOwned ? "Shop_BtnApply" : "Shop_BtnBuy"),
-            LockReason = !isCafeFloor ? Localize.Get("Placement_CafeOnly") : FurnitureCard.GetLockReason(Model.Cafe.Stage.Value, price),
+            ButtonText = Localize.Get(isOwned ? "Shop_BtnApply" : "Shop_BtnBuy"),
+            LockReason = isFloorWall ? PlacementModel.GetPlaceLockReason(tid, isSub) ?? goldReason : goldReason,
             ConfirmMessage = isFloorWall && !isOwned ? Localize.Format("Shop_ConfirmFloorWall", TextFormat.Gold(price)) : null,
-            OnBuy = () => BuyFurniture(tid, isSub, isFloorWall),
+            OnBuy = () => BuyFloorWall(tid),
+            CountBuy = isFloorWall ? null : new ShopCountBuy
+            {
+                MaxCount = (int)System.Math.Max(1, System.Math.Min(MAX_BUY_COUNT, Model.Item.Gold / System.Math.Max(1, price))),
+                OnBuy = count => BuyFurniture(tid, isSub, count),
+                OnPlace = count => PlaceFurniture(tid, isSub, count),
+                PlaceLockReason = PlacementModel.GetPlaceLockReason(tid, isSub),
+            },
         };
     }
 
-    // 가구는 팝업을 닫고 들어 올린다(골드는 자리를 정하는 순간 쓴다). 바닥·벽지는 보고 있는 층에 바로 깐다.
-    private static void BuyFurniture(int tid, bool isSub, bool isFloorWall)
+    // 바닥·벽지는 보고 있는 층에 바로 깐다.
+    private static void BuyFloorWall(int tid)
     {
-        if (isFloorWall)
-        {
-            if (Model.Placement.TryBuyAndApplyToFloor(tid))
-                Model.Alert.ShowToast(Localize.Get("Shop_FloorWallDone"));
-            return;
-        }
+        if (Model.Placement.TryBuyAndApplyToFloor(tid))
+            Model.Alert.ShowToast(Localize.Get("Shop_FloorWallDone"));
+    }
 
+    private static void BuyFurniture(int tid, bool isSub, int count)
+    {
+        if (Model.Placement.TryBuyToStorage(tid, isSub, 0, count))
+            Model.Alert.ShowToast(Localize.Format("Shop_FurnitureBought", count));
+    }
+
+    // 팝업을 닫고 들어 올린다. 골드는 자리를 정하는 순간 하나씩 쓴다.
+    private static void PlaceFurniture(int tid, bool isSub, int count)
+    {
         GameInstance.UI.Close(eUIType.PopupTablet);
         Model.Placement.SetEditMode(true);
-        Model.Placement.TryBeginPurchase(tid, isSub, 0);
+        Model.Placement.TryBeginPurchase(tid, isSub, 0, count);
     }
 
     private static ShopGoods CreateOven()

@@ -26,6 +26,8 @@ public partial class CharNpc
     private const float TERRACE_USE_MAX_SECONDS = 5f;
     // 테라스 가구를 하나 쓸 때마다 더 머물 확률이 이만큼씩 줄어든다.
     private const float TERRACE_STAY_RATE = 0.5f;
+    // 의자 앞 칸(좌석 웨이포인트)에서 의자 윗면까지.
+    private static readonly Vector3 SEAT_OFFSET = new Vector3(0f, 1.45f, 0f);
 
     private eGuestStep mStep;
     private int mWantedBreadTid;
@@ -39,6 +41,7 @@ public partial class CharNpc
     private Waypoint mTerraceUseTarget;
     private Waypoint mLastTerraceUse;
     private int mTerraceUseCount;
+    private bool mIsSitting;
 
     private readonly List<Waypoint> mWaypointBuffer = new List<Waypoint>();
 
@@ -333,15 +336,35 @@ public partial class CharNpc
         }
     }
 
+    // 의자 앞 칸에 도착한 뒤 의자 위로 올라앉아 먹는다. 의자보다 앞에 그려야 엉덩이가 가려지지 않는다.
     private void SitOnSeat()
     {
+        if (mReservedSeat != null && !mIsSitting)
+        {
+            mIsSitting = true;
+            SetStandAnchor(mReservedSeat.transform, SEAT_OFFSET);
+            mSpriteRenderer.sortingOrder++;
+        }
         PlayAnimation(CharAnimName.EAT);
         Wait(Random.Range(mTerraceLingerMinSeconds, mTerraceLingerMaxSeconds), ContinueTerraceVisit);
+    }
+
+    // 의자 앞 칸으로 내려온다. 길 찾기는 걸을 수 있는 칸에서 시작해야 한다.
+    private void StandUp()
+    {
+        if (!mIsSitting)
+            return;
+
+        mIsSitting = false;
+        mSpriteRenderer.sortingOrder--;
+        transform.position -= SEAT_OFFSET;
+        ClearAnchors();
     }
 
     // 테라스 가구를 하나 골라 쓴다. 쓸 때마다 더 머물 확률이 줄고, 쓸 가구가 없으면 나간다.
     private void ContinueTerraceVisit()
     {
+        StandUp();
         ReleaseTerraceUse();
         if (Random.value < Mathf.Pow(TERRACE_STAY_RATE, mTerraceUseCount) && TryPickTerraceFurniture(out var target))
         {
@@ -429,6 +452,7 @@ public partial class CharNpc
 
     private void ResetTerraceVisit()
     {
+        StandUp();
         ReleaseTerraceUse();
         mLastTerraceUse = null;
         mTerraceUseCount = 0;
@@ -442,6 +466,7 @@ public partial class CharNpc
     private void LeaveStore()
     {
         SetStep(eGuestStep.Leave);
+        StandUp();
         LeavePaymentLine();
         LeavePickup();
         ReleaseTerraceUse();

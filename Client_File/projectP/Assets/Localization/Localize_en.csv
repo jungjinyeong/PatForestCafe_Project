@@ -1463,7 +1463,8 @@ Placement_GuideRotate,Rotate,회전,조작 안내,
 Placement_GuideStop,Stop placing,그만 놓기,조작 안내,
 Placement_GuidePlace,Place,배치,조작 안내,
 Placement_GuideFlip,Flip,좌우 반전,조작 안내,
-Placement_GuidePickUp,Pick up,가구 집기,조작 안내,
+Placement_GuidePickUp,Pick up,고르기 · 가구를 끌면 옮기기,조작 안내,CHANGED
+Placement_GuidePan,,빈 곳을 끌면 화면 이동,조작 안내,NEW
 Placement_GuideGrid,Toggle grid,그리드 표시,조작 안내,
 Placement_Fold,Fold,접기,트레이 버튼,
 Placement_Unfold,Unfold,펼치기,트레이 버튼,
@@ -1676,6 +1677,7 @@ Card_BtnCustom,,커스텀,버튼,NEW
 Card_MusicPlaying,,지금 나오는 곡 · {0},축음기 상태 {0}=곡,NEW
 Card_MusicOff,,음악이 꺼져 있어요,축음기 상태,NEW
 Card_BtnMusicOff,,음악 끄기,버튼,NEW
+Card_MusicVolume,,{0} 음량 {1}%,축음기 음량 조절 {0}=층 이름 {1}=0~100,NEW
 Card_MenuSelling,,음료 {0}종을 파는 중,메뉴판 상태 {0}=음료 수,NEW
 Card_MenuTop,,오늘의 인기,카드 항목: 오늘 가장 많이 팔린 음료,NEW
 Card_BtnDrinkBook,,음료 책 보기,버튼,NEW
@@ -1772,6 +1774,11 @@ Placement_BtnDone,,배치 끝내기,버튼,NEW
 Placement_BtnReset,,초기화,버튼,NEW
 Placement_BtnConfirm,,놓기,버튼,NEW
 Placement_BtnRotate,,회전,버튼,NEW
+Placement_BtnMove,,옮기기,버튼,NEW
+Placement_CannotRotate,,돌릴 수 없는 가구예요,알림,NEW
+Placement_NoRoomToRotate,,자리가 좁아서 돌릴 수 없어요,알림,NEW
+Placement_TerraceOnly,,테라스에만 놓을 수 있어요,알림,NEW
+Placement_StoreOnly,,매장에만 놓을 수 있어요,알림,NEW
 Placement_OwnedLabel,,보유,항목,NEW
 Placement_PlaceLabel,,사용 장소,항목,NEW
 Placement_OvenLabel,,설치 / 최대,항목(오븐),NEW
@@ -1786,7 +1793,7 @@ Placement_NeedFacility,,층마다 꼭 있어야 하는 시설이에요,알림,NE
 Floor_LockLater,,나중에 열려요,잠긴 까닭,NEW
 Floor_LockStage,,카페 {0}단계에 열려요,잠긴 까닭 {0}=단계,NEW
 Floor_LockOrder,,{0}을(를) 먼저 열어 주세요,잠긴 까닭 {0}=층,NEW
-Option_Bgm,,배경음,설정 항목,NEW
+Option_MasterVolume,,마스터 음량,설정 항목(모든 소리),NEW
 Option_Sfx,,효과음,설정 항목,NEW
 Option_Screen,,화면,설정 항목,NEW
 Option_ScreenFull,,전체 화면으로,버튼,NEW
@@ -1824,7 +1831,10 @@ Shop_NeedStage,,필요한 단계,항목,NEW
 Shop_BtnBuy,,사기,버튼,NEW
 Shop_BtnBuyCount,,{0}개 사기,버튼 {0}=개수,NEW
 Shop_BtnBuyTicket,,1장 사기,버튼,NEW
-Shop_BtnBuyPlace,,사서 놓기,버튼,NEW
+Shop_BtnBuyOnly,,구매만 하기,버튼,NEW
+Shop_BtnPlace,,배치 하기,버튼,NEW
+Shop_Cost,,쓸 골드,항목,NEW
+Shop_FurnitureBought,,{0}개를 사서 보관함에 넣었어요,알림 {0}=개수,NEW
 Shop_BtnApply,,바꾸기,버튼(가진 바닥·벽지),NEW
 Shop_BtnExtend,,늘리기,버튼,NEW
 Shop_BtnUnlock,,해금하기,버튼,NEW

@@ -148,9 +148,11 @@ public partial class PlacementModel : IModelBase
     private readonly List<PlacementUndoEntry> mUndoStack = new List<PlacementUndoEntry>();
     // 드래그 칠하기·지우기처럼 여러 프레임에 걸친 작업을 한 번에 되돌리도록 모으는 중인 묶음(CloseUndoGroup에서 쌓는다).
     private PlacementUndoEntry mOpenUndoGroup;
-    // 들고 있는 가구가 상점에서 [사서 놓기]로 온 것인지. 자리를 정하는 순간 이 값만큼 골드를 쓴다.
+    // 들고 있는 가구가 상점에서 [배치 하기]로 온 것인지. 자리를 정하는 순간 이 값만큼 골드를 쓴다.
     private bool mIsBuying;
     public bool IsBuying => mIsPlacing.Value && mIsBuying;
+    // 사서 놓을 남은 개수(들고 있는 것 포함). 하나를 놓으면 다음 것을 이어서 든다.
+    private int mBuyLeft;
 
     // 이미 놓인 가구를 집었을 때 집기 전 기록(놓기 확정 시 옮기기 되돌리기 기록으로 쓴다).
     private PlacedFurnitureRecord mHoldingMoveBefore;

@@ -397,13 +397,14 @@ public partial class PlacementModel
 
     #region Floor Role
 
-    // 매장/테라스 전용 가구 제한 사용 여부. 테마 가구 일괄 교체(2026-12-23) 동안 모든 가구를 모든 층에 놓을 수 있게 꺼 둔다 — 다시 켜면 아래 규칙이 살아난다.
-    private static readonly bool sIsFloorRoleLimited = false;
+    // 매장 전용 가구 제한 사용 여부. 테마 가구 일괄 교체(2026-12-23) 동안 꺼 두었다 — 켜면 IsStoreOnlyFurniture 규칙이 살아난다.
+    // 테라스 전용 규칙(IsTerraceOnlyFurniture)은 언제나 쓴다.
+    private static readonly bool sIsStoreRoleLimited = false;
 
     // 매장층에만 놓는 가구: 빵 테이블(진열)·계산대·키오스크·오븐. 테라스층에는 배치할 수 없다.
     public static bool IsStoreOnlyFurniture(int tid)
     {
-        if (!sIsFloorRoleLimited)
+        if (!sIsStoreRoleLimited)
             return false;
 
         var row = GameInstance.Table.Get<CTable.FurnitureRow>(tid);
@@ -418,9 +419,6 @@ public partial class PlacementModel
     // 테라스층에만 놓는 가구: 좌석(의자)·휴식 테이블·수입 가구(자판기·포장마차). 매장층에는 배치할 수 없다.
     public static bool IsTerraceOnlyFurniture(int tid)
     {
-        if (!sIsFloorRoleLimited)
-            return false;
-
         var row = GameInstance.Table.Get<CTable.FurnitureRow>(tid);
         if (row == null)
             return false;
@@ -428,6 +426,19 @@ public partial class PlacementModel
         var type = row.FurnitureType;
         return type == CTable.eFurnitureType.Stool || type == CTable.eFurnitureType.DiningTable
             || type == CTable.eFurnitureType.VendingMachine || type == CTable.eFurnitureType.FoodStall;
+    }
+
+    // 지금 보고 있는 층에 이 종류의 가구를 놓을 수 없는 까닭. 놓을 수 있으면 null.
+    public static string GetPlaceLockReason(int tid, bool isSub)
+    {
+        int floor = GameInstance.Model.Floor.ViewingFloor.Value;
+        if (!GameInstance.Model.Floor.IsCafeFloor(floor))
+            return Localize.Get("Placement_CafeOnly");
+        if (isSub)
+            return null;
+        if (GetFloorType(floor) == CTable.eFloorType.Terrace)
+            return IsStoreOnlyFurniture(tid) ? Localize.Get("Placement_StoreOnly") : null;
+        return IsTerraceOnlyFurniture(tid) ? Localize.Get("Placement_TerraceOnly") : null;
     }
 
     // 시설: 계산대·음료 픽업대·키오스크·계단실·출입구·우편함·연구대·가공 시설·자판기·포장마차. 층마다 저절로 놓이고 상점에서 팔지 않는다(테마는 커스텀에서 바꾼다).
@@ -835,6 +846,7 @@ public partial class PlacementModel
             return false;
 
         var placeable = mPlaceable;
+        int buyLeft = 0;
         if (placeable != null && placeable.FurnitureTid > 0)
         {
             var origin = mArea.GetFootprintOrigin(mTarget.position, mFootprint);
@@ -848,7 +860,7 @@ public partial class PlacementModel
                 return true;
             }
 
-            // [사서 놓기]는 자리를 정하는 지금 골드를 쓴다. 그 사이 골드가 모자라졌으면 들고 있는 채로 알려 준다.
+            // [배치 하기]는 자리를 정하는 지금 골드를 쓴다. 그 사이 골드가 모자라졌으면 들고 있는 채로 알려 준다.
             if (mIsBuying)
             {
                 if (!GameInstance.Model.Item.TrySpendGold(GetPrice(placeable.FurnitureTid, placeable.IsSubFurniture)))
@@ -858,6 +870,7 @@ public partial class PlacementModel
                 }
                 AddOwned(placeable.FurnitureTid, placeable.IsSubFurniture, placeable.ColorIndex);
                 mIsBuying = false;
+                buyLeft = mBuyLeft - 1;
             }
 
             var undo = new PlacementUndoEntry();
@@ -896,6 +909,10 @@ public partial class PlacementModel
         mArea = null;
         mHoldingMoveBefore = null;
         mIsPlacing.Value = false;
+
+        // 여러 개를 샀으면 다음 것을 이어서 든다.
+        if (buyLeft > 0)
+            TryBeginPurchase(placeable.FurnitureTid, placeable.IsSubFurniture, placeable.ColorIndex, buyLeft);
         return true;
     }
 
@@ -1009,8 +1026,25 @@ public partial class PlacementModel
         return type.HasValue && !IsFacilityType(type.Value) && type != CTable.eFurnitureType.Oven;
     }
 
-    // [사서 놓기] — 가구를 들고 배치 모드로 간다. 골드는 자리를 정하는 순간(Confirm) 쓴다.
-    public bool TryBeginPurchase(int tid, bool isSub, int colorIndex)
+    // [구매만 하기] — 골드를 바로 쓰고 보관함에 넣는다.
+    public bool TryBuyToStorage(int tid, bool isSub, int colorIndex, int count)
+    {
+        long price = GetPrice(tid, isSub);
+        if (price < 0 || count <= 0 || IsUnlimitedFurniture(tid, isSub))
+            return false;
+        if (!GameInstance.Model.Item.TrySpendGold(price * count))
+        {
+            GameInstance.Model.Alert.ShowRefusal(Localize.Get("Common_NotEnoughGold"));
+            return false;
+        }
+
+        AddOwned(tid, isSub, colorIndex, count);
+        GameInstance.Save.RequestSave();
+        return true;
+    }
+
+    // [배치 하기] — 가구를 들고 배치 모드로 간다. 골드는 자리를 정하는 순간(Confirm) 하나씩 쓴다. 그만 놓으면 남은 것은 사지 않는다.
+    public bool TryBeginPurchase(int tid, bool isSub, int colorIndex, int count = 1)
     {
         long price = GetPrice(tid, isSub);
         if (price < 0 || IsUnlimitedFurniture(tid, isSub))
@@ -1024,6 +1058,7 @@ public partial class PlacementModel
         if (!TryHold(tid, isSub, colorIndex))
             return false;
         mIsBuying = true;
+        mBuyLeft = count;
         return true;
     }
 
@@ -1165,9 +1200,10 @@ public partial class PlacementModel
     {
         // 층마다 별도 TilePlacementArea가 있으므로 "지금 카메라가 보고 있는 층"에 배치한다.
         var area = GetViewingFloorArea();
-        if (area == null || !GameInstance.Model.Floor.IsCafeFloor(area.Floor))
+        string lockReason = area == null ? Localize.Get("Placement_CafeOnly") : GetPlaceLockReason(tid, isSub);
+        if (lockReason != null)
         {
-            GameInstance.Model.Alert.ShowRefusal(Localize.Get("Placement_CafeOnly"));
+            GameInstance.Model.Alert.ShowRefusal(lockReason);
             return false;
         }
 
@@ -1221,14 +1257,69 @@ public partial class PlacementModel
         // Floor가 없는 구 세이브(월드 좌표만 저장)는 저장 좌표를 포함하는 영역을 찾아 층/셀을 역산해 채운다.
         var allAreas = Object.FindObjectsByType<TilePlacementArea>(FindObjectsSortMode.None);
 
+        var offWallFacilities = TakeOffWallRecords(allAreas);
+
         foreach (var kvp in mDicPlacedFurniture.ToList())
             SpawnRecord(kvp.Key, kvp.Value, allAreas, validate: false);
+
+        // 나머지 가구가 칸을 차지한 뒤에 빈 벽을 찾는다. 빈 벽이 없으면 손님 동선이 끊기지 않게 원래 자리에 둔다.
+        foreach (var (placementId, record) in offWallFacilities)
+        {
+            var (cell, position) = (record.Cell, record.Position);
+            if (TrySpawnNearCell(placementId, record, cell, FindAreaByFloor(allAreas, record.Floor), allAreas))
+                continue;
+
+            Logger.Warning($"[PlacementModel] {record.Floor}층에 {GetFurnitureType(record)}을(를) 붙일 빈 벽이 없어 원래 자리에 둡니다.");
+            record.Cell = cell;
+            record.Position = position;
+            SpawnRecord(placementId, record, allAreas, validate: false);
+        }
 
         RespawnFloorTiles(allAreas);
 
         // WaypointGroup.Init(UIRootLobby.RegisterWaypointGroups)은 이 복원보다 먼저 웨이포인트를 훑으므로,
         // 복원한 가구의 손님 목표(진열대 Trigger_Dessert·테라스 좌석·테라스 가구)가 후보에 들어가도록 다시 훑게 한다.
         mPlacedLayoutChanged.OnNext(Unit.Default);
+    }
+
+    // 바닥 가구에서 벽 가구로 바뀐(2026-12-28) 조명·계단실·출입구가 옛 세이브에서 바닥에 놓여 있으면 배치 기록에서 뺀다.
+    // 조명은 보유 수가 그대로라 보관함으로 돌아가고, 계단실·출입구는 손님 동선에 필요하므로 벽으로 옮길 수 있게 돌려준다.
+    private List<(int placementId, PlacedFurnitureRecord record)> TakeOffWallRecords(TilePlacementArea[] allAreas)
+    {
+        var facilities = new List<(int placementId, PlacedFurnitureRecord record)>();
+        foreach (var (placementId, record) in mDicPlacedFurniture.Select(pair => (pair.Key, pair.Value)).ToList())
+        {
+            var type = GetFurnitureType(record);
+            bool isFacility = type == CTable.eFurnitureType.Stairwell || type == CTable.eFurnitureType.Exit;
+            if (record.IsSub || (!isFacility && type != CTable.eFurnitureType.Light))
+                continue;
+
+            var row = GameInstance.Table.Get<CTable.FurnitureRow>(record.Tid);
+            var area = record.Floor > 0 ? FindAreaByFloor(allAreas, record.Floor) : null;
+            if (area == null || PlaceableObject.GetSurface(row) != ePlacementSurface.Wall || IsOnWall(area, record.Cell, row))
+                continue;
+
+            if (isFacility)
+                facilities.Add((placementId, record));
+            else if (record.Fixed)
+                continue;
+
+            mDicPlacedFurniture.Remove(placementId);
+        }
+        return facilities;
+    }
+
+    private static bool IsOnWall(TilePlacementArea area, Vector2Int cell, CTable.FurnitureRow row)
+    {
+        for (int x = 0; x < Mathf.Max(1, row.Width); x++)
+        {
+            for (int y = 0; y < Mathf.Max(1, row.Height); y++)
+            {
+                if (area.GetSurface(new Vector3Int(cell.x + x, cell.y + y, 0)) != ePlacementSurface.Wall)
+                    return false;
+            }
+        }
+        return true;
     }
 
     // 가구배치 리셋 — 남길 가구(고정 가구 + 위에 고정 sub가구가 올라간 베이스)를 뺀 배치 가구를 전부 씬에서 제거하고 배치 기록도 비운 뒤,
@@ -1686,14 +1777,15 @@ public partial class PlacementModel
         }
         candidates.Sort((a, b) => (a - preferredCell).sqrMagnitude.CompareTo((b - preferredCell).sqrMagnitude));
 
-        // 칸마다 프리팹을 만들어 보지 않도록, 표의 크기로 이미 막힌 칸(벽·다른 가구)은 먼저 거른다. 손님 칸 등 나머지 검사는 SpawnRecord가 한다.
+        // 칸마다 프리팹을 만들어 보지 않도록, 표의 크기로 이미 막힌 칸(벽·다른 가구)은 먼저 거른다(벽 가구는 벽 칸만). 손님 칸 등 나머지 검사는 SpawnRecord가 한다.
         var row = GameInstance.Table.Get<CTable.FurnitureRow>(record.Tid);
         var footprint = new Vector2Int(Mathf.Max(1, row?.Width ?? 1), Mathf.Max(1, row?.Height ?? 1));
         int layer = row?.LayoutOrder ?? 0;
+        var surface = PlaceableObject.GetSurface(row);
 
         foreach (var cell in candidates)
         {
-            if (!area.IsBasePlacementValidAt(new Vector3Int(cell.x, cell.y, 0), footprint, ePlacementSurface.Floor, layer, null))
+            if (!area.IsBasePlacementValidAt(new Vector3Int(cell.x, cell.y, 0), footprint, surface, layer, null))
                 continue;
 
             record.Cell = cell;
@@ -2079,6 +2171,51 @@ public partial class PlacementModel
         if (!IsFacilityFurniture(record.Tid, record.IsSub) || !IsLastFacility(record))
             return null;
         return Localize.Get(GetFurnitureType(record) == CTable.eFurnitureType.Kiosk ? "Placement_NeedKiosk" : "Placement_NeedFacility");
+    }
+
+    // 놓인 가구를 고른다. null이면 고른 것을 푼다. 층 기본 배치의 고정 가구는 고르지 않는다.
+    public void Select(PlaceableObject target)
+    {
+        if (mIsPlacing.Value)
+            return;
+
+        bool canSelect = target != null && target.PlacementId >= 0 && target.FurnitureTid > 0 && !target.IsFixed;
+        mSelected.Value = canSelect
+            ? new SelectedFurniture(target.FurnitureTid, target.IsSubFurniture, target.PlacementId, target.ColorIndex)
+            : SelectedFurniture.None;
+    }
+
+    // 고른 가구의 오브젝트. 아직 놓지 않았거나 고른 것이 없으면 null.
+    public PlaceableObject GetSelectedObject()
+    {
+        int placementId = mSelected.Value.IsValid ? mSelected.Value.PlacementId : -1;
+        return placementId >= 0 ? PlaceableObject.FindByPlacementId(placementId) : null;
+    }
+
+    // 끌어서 옮길 수 있는 가구인지. 벽지는 벽 전체를 덮고 있어 끌면 화면이 움직이게 한다(옮기려면 골라서 [옮기기]).
+    public static bool CanDragMove(PlaceableObject target) =>
+        target != null && target.PlacementId >= 0 && !target.IsFixed && !target.IsBulkPlaceable;
+
+    // [회전] — 놓인 자리에서 바로 돌린다. 왼쪽 아래 칸을 기준으로 돌려 여러 번 돌려도 자리가 밀리지 않는다.
+    public bool RotateSelected()
+    {
+        var target = GetSelectedObject();
+        if (target == null || mIsPlacing.Value || !target.CanRotate)
+            return false;
+
+        target.BeginPickUp();
+        if (!mIsPlacing.Value)
+            return false;
+
+        var origin = mArea.GetFootprintOrigin(mTarget.position, mFootprint);
+        RotatePlacing();
+        UpdatePreview(mArea.GetFootprintCenterWorld(origin, mFootprint, mTarget.position.z));
+        if (Confirm())
+            return true;
+
+        Cancel();
+        GameInstance.Model.Alert.ShowRefusal(Localize.Get("Placement_NoRoomToRotate"));
+        return false;
     }
 
     // [회수] — 선택 가구를 보관함으로 돌려놓는다.

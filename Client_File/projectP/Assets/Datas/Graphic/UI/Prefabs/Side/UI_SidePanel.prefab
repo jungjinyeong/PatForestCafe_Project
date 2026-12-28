@@ -11513,7 +11513,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\uBC30\uACBD\uC74C"
+  m_text: "\uB9C8\uC2A4\uD130 \uC74C\uB7C9"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: b51cffa852e44134ca8b251f121437f1, type: 2}
   m_sharedMaterial: {fileID: 1320901315963977687, guid: b51cffa852e44134ca8b251f121437f1, type: 2}
@@ -11597,7 +11597,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 779500f8bbaf1794093a5ff2acc7cb4d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UITextEx
-  mKey: Option_Bgm
+  mKey: Option_MasterVolume
 --- !u!1 &2527067290250566529
 GameObject:
   m_ObjectHideFlags: 0
@@ -28609,7 +28609,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 40388c43a50353c4fb73f5d476421e13, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UISideOptionView
-  mSliderBgm: {fileID: 5523311515456072834}
+  mSliderMaster: {fileID: 5523311515456072834}
   mSliderSfx: {fileID: 2415486444565015058}
   mBtnLanguages:
   - {fileID: 8889186318385496186}

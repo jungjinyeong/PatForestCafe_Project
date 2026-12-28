@@ -3,13 +3,15 @@ using Extension;
 using TMPro;
 using UniRx;
 using UnityEngine;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 
 // 설정 패널: 소리, 언어, 화면, 저장. 바꾸면 바로 적용된다.
 public class UISideOptionView : UISideView
 {
     [Header("Volume")]
-    [SerializeField] private Slider mSliderBgm;
+    [FormerlySerializedAs("mSliderBgm")]
+    [SerializeField] private Slider mSliderMaster;
     [SerializeField] private Slider mSliderSfx;
 
     [Header("Language (eLanguage 순서)")]
@@ -29,13 +31,13 @@ public class UISideOptionView : UISideView
     public override void Init()
     {
         base.Init();
-        mSliderBgm.OnValueChangedAsObservable().Skip(1).Subscribe(GameInstance.Sound.SetBgmVolume).AddTo(this);
+        mSliderMaster.OnValueChangedAsObservable().Skip(1).Subscribe(GameInstance.Sound.SetMasterVolume).AddTo(this);
         mSliderSfx.OnValueChangedAsObservable().Skip(1).Subscribe(GameInstance.Sound.SetSfxVolume).AddTo(this);
     }
 
     public override void Open()
     {
-        mSliderBgm.SetValueWithoutNotify(GameInstance.Sound.BgmVolume);
+        mSliderMaster.SetValueWithoutNotify(GameInstance.Sound.MasterVolume);
         mSliderSfx.SetValueWithoutNotify(GameInstance.Sound.SfxVolume);
         base.Open();
     }

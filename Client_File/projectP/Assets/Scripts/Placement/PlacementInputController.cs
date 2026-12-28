@@ -12,6 +12,8 @@ public class PlacementInputController : MonoBehaviour
 {
     private const string ASSET_ADDRESS = "Input/PlacementInput";
     private const string MAP_NAME = "Placement";
+    // 누른 채 이만큼(화면 픽셀) 움직이면 끌기로 본다. 그보다 덜 움직이고 떼면 누르기다.
+    private const float DRAG_THRESHOLD_PIXELS = 8f;
     private const string PREFS_KEY_BINDING_OVERRIDES = "PlacementInput.BindingOverrides";
 
     public const string ACTION_PLACE = "Place";
@@ -51,6 +53,12 @@ public class PlacementInputController : MonoBehaviour
     private eBulkMode mBulkMode = eBulkMode.None;
     private Vector3Int mBulkStartCell;
     private Vector3Int mBulkLastCell;
+    // 들고 있지 않을 때 누른 자리와 그 자리의 가구(없으면 null).
+    private bool mIsPressing;
+    private Vector2 mPressPosition;
+    private PlaceableObject mPressTarget;
+    // 가구를 끌어서 들었는지. 버튼을 떼는 순간 놓는다.
+    private bool mIsDragHolding;
     // 철거 모드에서 커서가 올라가 붉게 표시 중인 배치물.
     private PlaceableObject mDemolishHover;
     // 철거 모드에서 커서 아래 가구가 없을 때 붉게 표시 중인 바닥 칸(영역 + 칸).
@@ -186,13 +194,16 @@ public class PlacementInputController : MonoBehaviour
         else
         {
             mMap.Disable();
+            mIsPressing = false;
+            mIsDragHolding = false;
             // 배치 모드를 끄면 Tick이 돌지 않으므로 철거 대상 표시를 여기서 지운다.
             SetDemolishHover(null);
             SetDemolishTile(null, default);
         }
     }
 
-    // 들고 있기 방식: 들고 있지 않을 때 LMB/탭 = 가장 위 가구 집기, 들고 있을 때 가구가 커서를 따라오고 LMB = 놓기, RMB = 취소.
+    // 들고 있지 않을 때: LMB 클릭 = 가장 위 가구 고르기(가구 위에 버튼이 뜬다), 가구를 LMB 드래그 = 옮기기(떼면 놓기). 빈 곳 드래그는 화면 이동(LobbyFloorCameraController).
+    // 들고 있을 때(새로 꺼낸 가구, [옮기기]): 가구가 커서를 따라오고 LMB = 놓기, RMB = 취소.
     // 새로 꺼낸 바닥타일/벽지는 LMB 드래그 연속 설치 / Shift+LMB 드래그 사각형 채우기(TickBulk).
     // X/Delete = 철거 모드 토글(들고 있지 않을 때), 철거 모드에서 LMB = 철거(TickDemolish), RMB = 철거 모드 끄기.
     // G = 그리드 오버레이 토글(표시는 PlacementGridOverlay).
@@ -232,7 +243,7 @@ public class PlacementInputController : MonoBehaviour
         if (placement.IsPlacing.Value)
             TickHolding(placement);
         else
-            TickIdle();
+            TickIdle(placement);
     }
 
     // 철거 모드: 커서 아래 가장 위 배치물을 붉게 표시하고, UI 밖에서 LMB를 누르면 철거(보관함으로 회수)한다.
@@ -314,19 +325,40 @@ public class PlacementInputController : MonoBehaviour
             mDemolishHover.SetDemolishHighlight(true);
     }
 
-    // 들고 있지 않을 때: UI 밖을 누르면 그 위치의 가장 위 가구를 집는다. 집은 프레임에는 놓기 판정을 하지 않는다(다음 클릭부터).
-    private void TickIdle()
+    // 들고 있지 않을 때: 가구를 끌면 들고, 끌지 않고 떼면 그 가구를 고른다. 빈 곳을 누르면 고른 것을 푼다.
+    private void TickIdle(PlacementModel placement)
     {
         mBulkMode = eBulkMode.None;
+        mIsDragHolding = false;
 
-        if (!mPlace.WasPressedThisFrame() || IsPointerOverUI() || !TryGetPointerWorld(out var worldPos))
+        if (mPlace.WasPressedThisFrame())
+        {
+            mIsPressing = !IsPointerOverUI() && TryGetPointerWorld(out _);
+            mPressPosition = PointerScreenPosition;
+            mPressTarget = mIsPressing && TryGetPointerWorld(out var worldPos) ? PlaceableObject.FindTopmostAt(worldPos) : null;
+            return;
+        }
+        if (!mIsPressing)
             return;
 
-        var target = PlaceableObject.FindTopmostAt(worldPos);
-        if (target == null)
+        if ((PointerScreenPosition - mPressPosition).sqrMagnitude >= DRAG_THRESHOLD_PIXELS * DRAG_THRESHOLD_PIXELS)
+        {
+            mIsPressing = false;
+            if (!PlacementModel.CanDragMove(mPressTarget))
+                return;
+            GameInstance.Sound.PlayUI(eUISound.Tap);
+            mPressTarget.BeginPickUp();
+            mIsDragHolding = placement.IsPlacing.Value;
             return;
-        GameInstance.Sound.PlayUI(eUISound.Tap);
-        target.BeginPickUp();
+        }
+
+        if (mPlace.IsPressed())
+            return;
+
+        mIsPressing = false;
+        if (mPressTarget != null)
+            GameInstance.Sound.PlayUI(eUISound.Tap);
+        placement.Select(mPressTarget);
     }
 
     // 들고 있을 때: 항상 커서를 따라오고, UI 밖에서 LMB를 누르면 그 칸에 놓는다(놓을 수 없는 칸이면 계속 들고 있음).
@@ -337,6 +369,23 @@ public class PlacementInputController : MonoBehaviour
             return;
 
         placement.UpdatePreview(worldPos);
+
+        if (mIsDragHolding)
+        {
+            if (mPlace.IsPressed())
+                return;
+
+            // 끌던 가구를 뗀 자리에 놓는다. 놓을 수 없는 자리면 원래 자리로 돌아간다.
+            mIsDragHolding = false;
+            if (!IsPointerOverUI() && placement.Confirm())
+                GameInstance.Sound.PlayUI(eUISound.Get);
+            else
+            {
+                GameInstance.Sound.PlayUI(eUISound.Close);
+                placement.Cancel();
+            }
+            return;
+        }
 
         if (placement.IsBulkPlacing)
         {

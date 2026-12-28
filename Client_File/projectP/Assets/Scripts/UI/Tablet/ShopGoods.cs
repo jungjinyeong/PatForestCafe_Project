@@ -23,6 +23,19 @@ public class ShopGoods
     // 사기 전에 묻는 말. null이면 묻지 않는다.
     public string ConfirmMessage;
     public Action OnBuy;
+    // 수량을 골라 사는 상품(가구). null이면 버튼 하나(ButtonText, OnBuy)만 보인다.
+    public ShopCountBuy CountBuy;
+}
+
+// 수량을 고르고 [구매만 하기]와 [배치 하기] 중 하나를 누르는 상품.
+public class ShopCountBuy
+{
+    // 지금 골드로 살 수 있는 만큼(적어도 1).
+    public int MaxCount;
+    public Action<int> OnBuy;
+    public Action<int> OnPlace;
+    // 살 수는 있지만 지금 놓을 수 없는 까닭. 없으면 null.
+    public string PlaceLockReason;
 }
 
 // 가게 하나가 파는 것. 상품은 번호로 구분한다(번호의 뜻은 가게마다 다르다).

@@ -218,7 +218,7 @@
 | 상점과 배달 | ticket, ovenMax, unlockedFloors, resumes, chatLog, reviewQueue | 새 묶음 |
 | 직원 | id, job, level, assignTo, workedToday, unpaidWage | 같음 |
 | 꾸미기 가구 | 놓인 가구마다 켜고 끈 상태(자동, 켜짐, 꺼짐) | 새 값 [제안]. 보관함에 넣으면 자동으로 돌아감 |
-| 배경음악 | 고른 곡 하나 | 새 값 [제안]. 음량처럼 기기 설정에 저장 |
+| 배경음악 | 고른 곡 하나, 층마다 축음기 음량 | 새 값 [제안]. 음량처럼 기기 설정에 저장 |
 | 진행 | day, season, dayState, clock, gold, exp, playTime, currentPlace, lastCafeFloor, weatherToday, weatherTomorrow | clock, 장소 2개, 날씨 2개 추가 |
 | 기록 | unlockedIds, soldCount, failedRecipes, hints, lastSeenAt | 새 묶음 |
 

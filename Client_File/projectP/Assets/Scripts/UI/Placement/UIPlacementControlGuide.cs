@@ -90,6 +90,7 @@ public class UIPlacementControlGuide : MonoBehaviour
         else
         {
             AppendLine(controller, PlacementInputController.ACTION_PLACE, Localize.Get("Placement_GuidePickUp"));
+            AppendLine(controller, PlacementInputController.ACTION_PLACE, Localize.Get("Placement_GuidePan"));
             AppendLine(controller, PlacementInputController.ACTION_DEMOLISH, Localize.Get("Placement_GuideDemolishMode"));
             AppendLine(controller, PlacementInputController.ACTION_TOGGLE_GRID, Localize.Get("Placement_GuideGrid"));
         }

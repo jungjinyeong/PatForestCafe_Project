@@ -16,6 +16,8 @@ public class Intaraction_Toggle : MonoBehaviour, IFurnitureStateSprite, IPlacedB
     [SerializeField] private eToggleMode mMode;
     [Tooltip("꺼짐 그림(꺼진 조명·불 없는 벽난로·닫힌 커튼·밤 창문).")]
     [SerializeField] private Sprite mOffSprite;
+    [Tooltip("켜져 있을 때만 보이는 빛번짐(조명). 없으면 비워 둔다.")]
+    [SerializeField] private SpriteRenderer mGlow;
 
     private readonly SerialDisposable mSubscription = new SerialDisposable();
     private PlaceableObject mPlaceable;
@@ -47,7 +49,7 @@ public class Intaraction_Toggle : MonoBehaviour, IFurnitureStateSprite, IPlacedB
     {
         mPlacementId = placementId;
         mIsNight = GameInstance.DayNight.IsNight.Value;
-        mPlaceable.RefreshOrientationSprite();
+        RefreshPicture();
         // 처음 값은 위에서 썼다. 여기서 받으면 저장된 상태가 불러오자마자 풀린다.
         mSubscription.Disposable = mMode == eToggleMode.Manual ? null : GameInstance.DayNight.IsNight.SkipLatestValueOnSubscribe().Subscribe(OnNightChanged);
     }
@@ -65,15 +67,23 @@ public class Intaraction_Toggle : MonoBehaviour, IFurnitureStateSprite, IPlacedB
             return false;
 
         GameInstance.Model.Placement.SetSwitch(mPlacementId, IsOn ? eFurnitureSwitch.Off : eFurnitureSwitch.On);
-        mPlaceable.RefreshOrientationSprite();
+        RefreshPicture();
         GameInstance.Save.RequestSave();
         return true;
+    }
+
+    // 켜짐·꺼짐 그림과 빛번짐을 지금 상태로 맞춘다.
+    private void RefreshPicture()
+    {
+        mPlaceable.RefreshOrientationSprite();
+        if (mGlow != null)
+            mGlow.enabled = CurrentSprite == null;
     }
 
     private void OnNightChanged(bool isNight)
     {
         mIsNight = isNight;
         GameInstance.Model.Placement.SetSwitch(mPlacementId, eFurnitureSwitch.Auto);
-        mPlaceable.RefreshOrientationSprite();
+        RefreshPicture();
     }
 }

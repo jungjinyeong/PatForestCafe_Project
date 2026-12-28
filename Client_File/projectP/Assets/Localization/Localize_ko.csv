@@ -1435,7 +1435,8 @@ Placement_GuideRotate,회전
 Placement_GuideStop,그만 놓기
 Placement_GuidePlace,배치
 Placement_GuideFlip,좌우 반전
-Placement_GuidePickUp,가구 집기
+Placement_GuidePickUp,고르기 · 가구를 끌면 옮기기
+Placement_GuidePan,빈 곳을 끌면 화면 이동
 Placement_GuideGrid,그리드 표시
 Placement_Fold,접기
 Placement_Unfold,펼치기
@@ -1647,6 +1648,7 @@ Card_BtnCustom,커스텀
 Card_MusicPlaying,지금 나오는 곡 · {0}
 Card_MusicOff,음악이 꺼져 있어요
 Card_BtnMusicOff,음악 끄기
+Card_MusicVolume,{0} 음량 {1}%
 Card_MenuSelling,음료 {0}종을 파는 중
 Card_MenuTop,오늘의 인기
 Card_BtnDrinkBook,음료 책 보기
@@ -1743,6 +1745,11 @@ Placement_BtnDone,배치 끝내기
 Placement_BtnReset,초기화
 Placement_BtnConfirm,놓기
 Placement_BtnRotate,회전
+Placement_BtnMove,옮기기
+Placement_CannotRotate,돌릴 수 없는 가구예요
+Placement_NoRoomToRotate,자리가 좁아서 돌릴 수 없어요
+Placement_TerraceOnly,테라스에만 놓을 수 있어요
+Placement_StoreOnly,매장에만 놓을 수 있어요
 Placement_OwnedLabel,보유
 Placement_PlaceLabel,사용 장소
 Placement_OvenLabel,설치 / 최대
@@ -1757,7 +1764,7 @@ Placement_NeedFacility,층마다 꼭 있어야 하는 시설이에요
 Floor_LockLater,나중에 열려요
 Floor_LockStage,카페 {0}단계에 열려요
 Floor_LockOrder,{0}을(를) 먼저 열어 주세요
-Option_Bgm,배경음
+Option_MasterVolume,마스터 음량
 Option_Sfx,효과음
 Option_Screen,화면
 Option_ScreenFull,전체 화면으로
@@ -1795,7 +1802,10 @@ Shop_NeedStage,필요한 단계
 Shop_BtnBuy,사기
 Shop_BtnBuyCount,{0}개 사기
 Shop_BtnBuyTicket,1장 사기
-Shop_BtnBuyPlace,사서 놓기
+Shop_BtnBuyOnly,구매만 하기
+Shop_BtnPlace,배치 하기
+Shop_Cost,쓸 골드
+Shop_FurnitureBought,{0}개를 사서 보관함에 넣었어요
 Shop_BtnApply,바꾸기
 Shop_BtnExtend,늘리기
 Shop_BtnUnlock,해금하기

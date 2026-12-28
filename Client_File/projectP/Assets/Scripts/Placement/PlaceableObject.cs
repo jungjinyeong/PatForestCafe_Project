@@ -21,6 +21,7 @@ public class PlaceableObject : MonoBehaviour
     public const int SORTING_FLOOR_TILE = -3;
     private const int SORTING_CARPET = -2;
     private const int SORTING_WALL = 0;
+    // 벽지와 벽 가구(조명·창문·계단실·출입구)는 정렬 순서가 같다. 벽지 프리팹의 재질(Wallpaper.mat)이 먼저 그려지는 순번(Render Queue 2999)이라 벽지가 언제나 뒤다.
     // sub가구(소품)는 올라가는 베이스 가구(1)보다 위.
     private const int SORTING_SUB = 2;
 
@@ -139,9 +140,7 @@ public class PlaceableObject : MonoBehaviour
             ? new Vector2Int(Mathf.Max(1, row.Width), Mathf.Max(1, row.Height))
             : Vector2Int.one;
         mGroupId = row != null ? row.GroupId : 0;
-        Surface = row != null && (row.FurnitureType == CTable.eFurnitureType.Wall || row.FixedType == CTable.eFurnitureFixedType.WallFixed)
-            ? ePlacementSurface.Wall
-            : ePlacementSurface.Floor;
+        Surface = GetSurface(row);
         LayoutOrder = row != null ? Mathf.Max(0, row.LayoutOrder) : LAYER_FURNITURE_MIN;
         IsBulkPlaceable = PlacementModel.IsUnlimitedFurniture(tid, false);
         mVisual = visualOverride != null ? visualOverride : GameInstance.Model.Placement.GetFurnitureVisual(tid, false);
@@ -150,6 +149,14 @@ public class PlaceableObject : MonoBehaviour
         CacheBaseLayout();
         SetOrientation(CTable.eFurnitureDirection.Down, false);
         ApplySortingOrder();
+    }
+
+    // 표의 행이 벽에 붙는 가구인지 바닥에 놓는 가구인지.
+    public static ePlacementSurface GetSurface(CTable.FurnitureRow row)
+    {
+        return row != null && (row.FurnitureType == CTable.eFurnitureType.Wall || row.FixedType == CTable.eFurnitureFixedType.WallFixed)
+            ? ePlacementSurface.Wall
+            : ePlacementSurface.Floor;
     }
 
     // CSV에 아직 연결되지 않은 아트 설정을 가구 테스트 씬(GameModeFurnitureTest)에서 그림/회전만 확인할 때 쓴다.
@@ -383,7 +390,9 @@ public class PlaceableObject : MonoBehaviour
             return;
 
         if (Surface == ePlacementSurface.Wall)
+        {
             mSpriteRenderer.sortingOrder = SORTING_WALL;
+        }
         else if (LayoutOrder == LAYER_TILE)
             mSpriteRenderer.sortingOrder = SORTING_FLOOR_TILE;
         else if (LayoutOrder == LAYER_CARPET)

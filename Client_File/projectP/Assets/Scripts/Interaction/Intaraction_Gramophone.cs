@@ -1,12 +1,14 @@
 using UnityEngine;
 
-// 축음기 — 놓여 있으면 고른 배경음악이 흐른다. 꺼져 있을 때 누르면 바로 틀고, 카드에서 곡을 바꾸거나 끈다.
-// 곡은 게임 전체에 하나라서 여러 대를 놓아도 같은 곡이 나온다(SoundManager).
+// 축음기 — 놓여 있으면 고른 배경음악이 흐른다. 꺼져 있을 때 누르면 바로 틀고, 카드에서 곡을 바꾸거나 끄고 이 층의 음량을 정한다.
+// 곡은 게임 전체에 하나라서 여러 대를 놓아도 같은 곡이 나온다. 음량은 층마다 따로다(SoundManager).
 [RequireComponent(typeof(PlaceableObject))]
 public class Intaraction_Gramophone : MonoBehaviour, IPlacedBehaviour, IFurnitureTap, IFurnitureCard
 {
     private const float NOTE_SECONDS = 2.4f;
     private const int NOTE_STEPS = 16;
+    // 음량은 10%씩 바꾼다.
+    private const int VOLUME_STEPS = 10;
     private static readonly string[] NOTE_ICONS = { "world_note", "world_note_pair" };
 
     [Tooltip("음표가 나오는 자리(나팔 입구).")]
@@ -15,6 +17,7 @@ public class Intaraction_Gramophone : MonoBehaviour, IPlacedBehaviour, IFurnitur
     private PlaceableObject mPlaceable;
     private SpriteRenderer[] mNotes;
     private bool mIsPlaced;
+    private int mFloor;
     private bool mIsAnimating;
 
     private void Awake()
@@ -33,7 +36,7 @@ public class Intaraction_Gramophone : MonoBehaviour, IPlacedBehaviour, IFurnitur
             StopAnimation();
     }
 
-    public void OnPlaced(int placementId) => SetPlaced(true);
+    public void OnPlaced(int placementId) => SetPlaced(true, GameInstance.Model.Placement.GetFloorOf(placementId));
     public void OnRemoved(int placementId) => SetPlaced(false);
 
     public bool HandleTap()
@@ -58,20 +61,35 @@ public class Intaraction_Gramophone : MonoBehaviour, IPlacedBehaviour, IFurnitur
                 OnClick = () => GameInstance.Sound.SelectBgm(bgm),
             });
         }
+        card.Stepper = new WorldCardStepper
+        {
+            Text = Localize.Format("Card_MusicVolume", GameInstance.Model.Floor.GetName(mFloor), Mathf.RoundToInt(sound.GetFloorVolume(mFloor) * 100f)),
+            OnDecrease = () => StepVolume(-1),
+            OnIncrease = () => StepVolume(1),
+        };
         if (isPlaying)
             card.AddButton(Localize.Get("Card_BtnMusicOff"), () => GameInstance.Sound.SelectBgm(eBgm.None), eCardButtonStyle.Main);
     }
 
     private static string GetName(eBgm bgm) => Localize.Get("Bgm_" + bgm);
 
-    private void SetPlaced(bool isPlaced)
+    private void StepVolume(int delta)
+    {
+        int step = Mathf.RoundToInt(GameInstance.Sound.GetFloorVolume(mFloor) * VOLUME_STEPS) + delta;
+        GameInstance.Sound.SetFloorVolume(mFloor, step / (float)VOLUME_STEPS);
+    }
+
+    // floor: 놓을 때만 준다. 치울 때는 배치 기록이 이미 없을 수 있어 놓을 때의 층을 쓴다(가구는 층을 넘어 옮기지 못한다).
+    private void SetPlaced(bool isPlaced, int floor = 0)
     {
         if (mIsPlaced == isPlaced)
             return;
         mIsPlaced = isPlaced;
+        if (isPlaced)
+            mFloor = floor;
         // 게임을 다시 시작할 때는 SoundManager가 먼저 사라질 수 있다.
         if (GameInstance.Sound != null)
-            GameInstance.Sound.ChangeBgmPlayerCount(isPlaced ? 1 : -1);
+            GameInstance.Sound.ChangeBgmPlayerCount(mFloor, isPlaced ? 1 : -1);
     }
 
     // 몸통은 한 칸씩 들썩이고 음표 두 개가 번갈아 떠오른다.

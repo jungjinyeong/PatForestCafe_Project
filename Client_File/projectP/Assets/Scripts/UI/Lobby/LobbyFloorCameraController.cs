@@ -9,7 +9,7 @@ using TMPro;
 using Extension;
 
 // 로비 카메라(카페 층, 조리실, 밭, 목장, 마을). 보고 있는 층 종류에 따라 카메라 배경색을 바꾼다. 층 이동(MoveToFloor — LobbyNavigator.GoFloor가 부른다), 마우스 휠 줌,
-// A/D·←/→ 좌우 이동, ↑/↓ 위아래 이동(W/S는 층 이동 단축키), 마우스 드래그 이동(가운데 버튼은 항상, 왼쪽 버튼은 배치 모드가 아닐 때)을 담당한다. 이동은 그 층 배치 영역(WaypointGroup.ZoneAreas) 끝까지만 되고, 층을 바꾸면 가운데로 돌아간다.
+// A/D·←/→ 좌우 이동, ↑/↓ 위아래 이동(W/S는 층 이동 단축키), 마우스 드래그 이동(가운데 버튼은 항상, 왼쪽 버튼은 배치 모드에서는 빈 곳만)을 담당한다. 이동은 그 층 배치 영역(WaypointGroup.ZoneAreas) 끝까지만 되고, 층을 바꾸면 가운데로 돌아간다.
 // 밭과 목장은 그림 한 장(491×360)이 게임 화면을 꽉 채우는 배율로 고정하고 줌과 이동을 하지 않는다.
 // 마을은 그림 한 장(1920×540)의 높이를 화면에 맞추고 옆으로만 움직인다. 처음에는 우리 카페가 보인다.
 // 액자(LobbyViewFrame)가 있으면 월드 중심이 액자 안쪽 가운데에 보이도록 카메라를 옮긴다(줌/해상도가 바뀌어도 매 프레임 맞춘다).
@@ -225,7 +225,7 @@ public class LobbyFloorCameraController : MonoBehaviour
     }
 
     // 마우스로 화면을 잡아 끌면 그만큼 반대로 카메라가 움직인다(잡은 바닥이 커서를 따라온다).
-    // 가운데 버튼은 언제나, 왼쪽 버튼은 배치 모드가 아닐 때만(배치 모드의 왼쪽 = 설치, 오른쪽 = 취소).
+    // 가운데 버튼은 언제나, 왼쪽 버튼은 배치 모드에서 가구를 옮기거나 놓는 데 쓰지 않을 때만(CanDragPanWithLeft).
     // UI 위에서 누른 경우는 시작하지 않는다. 임계 거리 전까지는 움직이지 않아 손님 클릭 등과 섞이지 않는다.
     private void TickDragPan()
     {
@@ -238,7 +238,7 @@ public class LobbyFloorCameraController : MonoBehaviour
             ButtonControl pressed = null;
             if (mouse.middleButton.wasPressedThisFrame)
                 pressed = mouse.middleButton;
-            else if (mouse.leftButton.wasPressedThisFrame && !GameInstance.Model.Placement.IsEditMode.Value)
+            else if (mouse.leftButton.wasPressedThisFrame && CanDragPanWithLeft(mouse.position.ReadValue()))
                 pressed = mouse.leftButton;
 
             if (pressed == null || !mCamera.enabled || !CanPan())
@@ -277,6 +277,17 @@ public class LobbyFloorCameraController : MonoBehaviour
         float worldPerPixel = mCamera.orthographicSize * 2f / Screen.height;
         mPanX -= delta.x * worldPerPixel;
         mPanY -= delta.y * worldPerPixel;
+    }
+
+    // 배치 모드의 왼쪽 버튼은 들고 있는 가구를 놓거나, 철거하거나, 가구를 끌어 옮기는 데 먼저 쓴다. 남은 빈 곳(벽지 포함)을 끌면 화면이 움직인다.
+    private bool CanDragPanWithLeft(Vector2 screenPos)
+    {
+        var placement = GameInstance.Model.Placement;
+        if (placement.IsPlacing.Value)
+            return false;
+        if (!placement.IsEditMode.Value)
+            return true;
+        return !placement.IsDemolishMode.Value && !PlacementModel.CanDragMove(PlaceableObject.FindTopmostAt(mCamera.ScreenToWorldPoint(screenPos)));
     }
 
     // 팝업이 떠 있거나 로비 화면이 아닐 때는 움직이지 않는다. 가구를 들고 있을 때의 확정/취소 팝업은 예외.

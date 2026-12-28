@@ -13,6 +13,8 @@ public class UIWorldOverlay : MonoBehaviour
     [SerializeField] private UIWorldBubble mBubble;
     [SerializeField] private UIWorldHover mHover;
     [SerializeField] private UIWorldGain mGain;
+    [Tooltip("배치 모드에서 고른 가구 위에 뜨는 버튼.")]
+    [SerializeField] private UIPlacementFurnitureBar mFurnitureBar;
 
     private readonly SerialDisposable mPendingCard = new SerialDisposable();
     // 떠 있는 말풍선이 손님이 스스로 한 말인지. 유저가 연 것이 아니라서 Esc로 닫을 것으로 세지 않는다.
@@ -30,6 +32,7 @@ public class UIWorldOverlay : MonoBehaviour
         mBubble.Init(mArea, mCamera);
         mHover.Init(mArea, mCamera);
         mGain.Init(mArea, mCamera);
+        mFurnitureBar.Init(mArea, mCamera);
         mPendingCard.AddTo(this);
 
         GameInstance.Model.Floor.ViewingFloor.Subscribe(_ => CloseOpened()).AddTo(this);
