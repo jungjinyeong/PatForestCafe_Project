@@ -9,7 +9,7 @@ public enum eUIType
 {
     Min = 0,
 
-    RootIntro = eUILayerType.Menu << 16,
+    RootIntro = eUILayerType.Menu << 16,    // 나고 프롤로그(UIRootPrologue)
     RootLobby,
     RootLogin,
     RootIngredientIsland,     // 미사용. 번호가 밀리면 UIManager.prefab 등록이 어긋나므로 남겨 둔다.

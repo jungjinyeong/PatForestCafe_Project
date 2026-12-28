@@ -35,6 +35,9 @@ public class Intaraction_Mailbox : MonoBehaviour, IFurnitureStateSprite, IPlaced
     // 아직 놓이지 않았으면 null → PlaceableObject는 아트 설정(FurnitureVisualData) 그림을 그대로 쓴다.
     public Sprite CurrentSprite => mIsPlaced ? (mHasOrder ? mOrderSprite : mEmptySprite) : null;
 
+    // 배달 요청이 없을 때의 그림.
+    public Sprite EmptySprite => mEmptySprite;
+
     private void Awake()
     {
         mPlaceable = GetComponent<PlaceableObject>();

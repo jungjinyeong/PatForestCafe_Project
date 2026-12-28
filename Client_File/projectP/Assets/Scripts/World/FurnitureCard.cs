@@ -29,6 +29,10 @@ public static class FurnitureCard
             default: BuildOther(target, card); break;
         }
 
+        // 가구는 매장과 테라스에서만 옮긴다(길게 누르기와 같은 규칙).
+        if (GameInstance.Model.Floor.IsCafeFloor(GameInstance.Model.Placement.GetFloorOf(target.PlacementId)))
+            AddMoveButton(target, card);
+
         if (SkinModel.HasSkin(target.Type))
         {
             int placementId = target.PlacementId;
@@ -142,7 +146,6 @@ public static class FurnitureCard
             card.AddButton(Localize.Get("Card_BtnOven"), LobbyNavigator.GoToOven, eCardButtonStyle.Main);
         else
             card.AddButton(Localize.Get("Card_BtnBread"), () => LobbyNavigator.OpenStorage(eStorageKind.Bread), eCardButtonStyle.Main);
-        AddMoveButton(target, card);
     }
 
     private static void BuildOven(FurnitureTarget target, WorldCardContent card)
@@ -294,10 +297,9 @@ public static class FurnitureCard
             GameInstance.Sound.PlayUI(eUISound.Get);
             GameInstance.Model.Alert.ShowToast(Localize.Get("Card_RefillDone"));
         }, eCardButtonStyle.Main, shop.Stock.Value < Balance.VendingStock ? null : Localize.Get("Card_RefillFull"));
-        AddMoveButton(target, card);
     }
 
-    // 테이블·의자·장식: 이름과 [옮기기]. 내용이 있는 가구(축음기·메뉴판)는 부품이 채운다.
+    // 테이블·의자·장식: 이름만. 내용이 있는 가구(축음기·메뉴판)는 부품이 채운다.
     private static void BuildOther(FurnitureTarget target, WorldCardContent card)
     {
         int floor = GameInstance.Model.Placement.GetFloorOf(target.PlacementId);
@@ -317,14 +319,13 @@ public static class FurnitureCard
         {
             card.Status = Localize.Get("Card_FurnitureInfo");
         }
-        AddMoveButton(target, card);
     }
 
     private static void AddMoveButton(FurnitureTarget target, WorldCardContent card)
     {
         string reason = GameInstance.Model.Placement.GetMoveLockReason(target.Placeable);
         var placeable = target.Placeable;
-        card.AddButton(Localize.Get("Card_BtnMove"), () => LobbyNavigator.StartMove(placeable), eCardButtonStyle.Normal, reason);
+        card.AddMoveButton(() => LobbyNavigator.StartMove(placeable), reason);
     }
 
     // 단계나 골드가 모자라면 그 이유, 아니면 null.

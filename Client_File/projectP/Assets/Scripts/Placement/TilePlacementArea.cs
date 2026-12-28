@@ -169,6 +169,85 @@ public class TilePlacementArea : MonoBehaviour
 
     public Vector3Int WorldToCell(Vector3 worldPos) => mTilemap.WorldToCell(worldPos);
 
+    #region Walking
+
+    // 걸을 수 있는 칸(배치 칸 중 바닥). 방 모양은 실행 중에 바뀌지 않으므로 처음 한 번만 모은다.
+    private HashSet<Vector3Int> mWalkableCells;
+
+    // 가구가 놓이거나 치워질 때마다 바뀌는 번호. 걷던 손님이 길을 다시 찾을 때를 안다.
+    public int LayoutVersion { get; private set; }
+
+    private HashSet<Vector3Int> WalkableCells
+    {
+        get
+        {
+            if (mWalkableCells != null)
+                return mWalkableCells;
+
+            mWalkableCells = new HashSet<Vector3Int>();
+            if (mTilemap == null)
+                return mWalkableCells;
+
+            foreach (var cell in mTilemap.cellBounds.allPositionsWithin)
+            {
+                if (IsFloorPaintable(cell))
+                    mWalkableCells.Add(new Vector3Int(cell.x, cell.y, 0));
+            }
+            return mWalkableCells;
+        }
+    }
+
+    public bool IsWalkableCell(Vector3Int cell) => WalkableCells.Contains(cell);
+
+    public bool IsWalkable(Vector3 worldPos) => IsWalkableCell(WorldToWalkCell(worldPos));
+
+    // 캐릭터의 z와 상관없이 같은 칸이 나오게 한다.
+    public Vector3Int WorldToWalkCell(Vector3 worldPos)
+    {
+        var cell = mTilemap.WorldToCell(worldPos);
+        cell.z = 0;
+        return cell;
+    }
+
+    // 손님이 돌아가야 하는 일반 가구가 있는 칸인지(바닥타일·카펫은 밟는다).
+    public bool HasFurniture(Vector3Int cell)
+    {
+        if (!mOccupants.TryGetValue(cell, out CellOccupant occupant))
+            return false;
+
+        foreach (var pair in occupant.Bases)
+        {
+            if (pair.Key >= ACCESS_BLOCKING_LAYER)
+                return true;
+        }
+        return false;
+    }
+
+    // worldPos의 칸. 걸을 수 없는 칸이면 가장 가까운 걸을 수 있는 칸. 이 층에 바닥이 없으면 false.
+    public bool TryGetNearestWalkableCell(Vector3 worldPos, out Vector3Int nearest)
+    {
+        nearest = default;
+        if (mTilemap == null)
+            return false;
+
+        nearest = WorldToWalkCell(worldPos);
+        if (IsWalkableCell(nearest))
+            return true;
+
+        float bestDistance = float.MaxValue;
+        foreach (var cell in WalkableCells)
+        {
+            float distance = ((Vector2)(mTilemap.GetCellCenterWorld(cell) - worldPos)).sqrMagnitude;
+            if (distance >= bestDistance)
+                continue;
+            nearest = cell;
+            bestDistance = distance;
+        }
+        return bestDistance < float.MaxValue;
+    }
+
+    #endregion
+
     #region Floor Tiles
 
     // 바닥타일을 칠할 수 있는 칸: 배치 칸이고 벽이 아닌 바닥. 다른 가구/카펫과는 겹쳐도 된다(그 아래에 깔린다).
@@ -313,6 +392,7 @@ public class TilePlacementArea : MonoBehaviour
 
         Vector3Int origin = GetFootprintOrigin(worldPos, footprintCells);
         var cells = GetOrCreateCellList(placementId);
+        LayoutVersion++;
 
         foreach (var cell in IterateFootprintCells(origin, footprintCells))
         {
@@ -395,6 +475,7 @@ public class TilePlacementArea : MonoBehaviour
         }
 
         mCellsByPlacementId.Remove(placementId);
+        LayoutVersion++;
     }
 
     // basePlacementId가 차지한 셀 위에 올라가 있는 sub가구들의 placementId(중복 없음). 베이스 철거 시 함께 회수하는 데 쓴다.
@@ -444,6 +525,7 @@ public class TilePlacementArea : MonoBehaviour
 
     public void ClearAllOccupants()
     {
+        LayoutVersion++;
         mOccupants.Clear();
         mCellsByPlacementId.Clear();
         mAccessReservedBy.Clear();

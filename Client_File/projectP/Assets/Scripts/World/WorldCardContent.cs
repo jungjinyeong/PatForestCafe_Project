@@ -43,7 +43,7 @@ public class WorldCardLine
     public Action OnClick;
 }
 
-// 월드 카드 한 장의 내용. 순서는 고정이다: 이름, 상태 1줄, 정보 최대 3줄, 버튼 최대 2개, 커스텀.
+// 월드 카드 한 장의 내용. 순서는 고정이다: 이름, 상태 1줄, 정보 최대 3줄, 버튼 최대 2개, 옮기기, 커스텀.
 // 카드가 열려 있는 동안 계속 다시 채우므로 대상은 지금 상태만 보고 채우면 된다.
 public class WorldCardContent
 {
@@ -88,4 +88,8 @@ public class WorldCardContent
         if (Buttons.Count < MAX_BUTTONS)
             Buttons.Add(new WorldCardButton { Text = text, OnClick = onClick, Style = style, DisabledReason = disabledReason });
     }
+
+    // [옮기기]는 버튼 최대 개수에 넣지 않는다. 다른 버튼을 모두 넣은 뒤에 부른다.
+    public void AddMoveButton(Action onClick, string disabledReason) =>
+        Buttons.Add(new WorldCardButton { Text = Localize.Get("Card_BtnMove"), OnClick = onClick, Style = eCardButtonStyle.Normal, DisabledReason = disabledReason });
 }

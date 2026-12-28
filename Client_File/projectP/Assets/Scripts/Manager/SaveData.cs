@@ -249,6 +249,10 @@ public class SaveData
     // 층 모양 버전과 가구 크기 버전(SaveManager.FLOOR_LAYOUT_VERSION / FURNITURE_SCALE_VERSION). 낮으면 배치를 다시 깐다.
     public int FloorLayoutVersion;
     public int FurnitureScaleVersion;
+    // 나고 프롤로그를 아직 끝내지 않은 새 게임. 이 값이 없던 세이브는 false라 프롤로그가 나오지 않는다.
+    public bool IsProloguePending;
+    // 프롤로그를 이어 할 장면. 이 값이 없던 세이브는 0(첫 장면)이다.
+    public int PrologueScene;
 
     // ── Version 0 세이브를 읽을 때만 쓴다. 새로 저장할 때는 비어 있다. ──
     public List<ItemSaveEntry> Ingredients = new List<ItemSaveEntry>();

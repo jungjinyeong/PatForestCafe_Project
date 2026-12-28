@@ -8,6 +8,7 @@ public partial class GameModeLobby
     void RegisterStates()
     {
         mStateMachine.RegisterState(eGameModeLobbyState.SelectSave, OnEnterSelectSave);
+        mStateMachine.RegisterState(eGameModeLobbyState.Prologue, OnEnterPrologue);
         mStateMachine.RegisterState(eGameModeLobbyState.Init, OnEnterInit);
         mStateMachine.RegisterState(eGameModeLobbyState.OpenLobbyUI, OnEnterOpenLobbyUI);
         mStateMachine.RegisterState(eGameModeLobbyState.WaitWaypointGroup, OnEnterWaitWaypointGroup, OnExitWaitWaypointGroup);
@@ -54,13 +55,26 @@ public partial class GameModeLobby
     private void BeginGame(int slot, string newName)
     {
         GameInstance.Instance.BeginGame(slot, newName);
-        mStateMachine.ChangeState(eGameModeLobbyState.Init);
+        mStateMachine.ChangeState(eGameModeLobbyState.Prologue);
     }
 
     private static void SetPlayInputEnabled(bool isEnabled)
     {
         GameInstance.Input.enabled = isEnabled;
         GameInstance.UI.HudController.gameObject.SetActive(isEnabled);
+    }
+
+    private void OnEnterPrologue()
+    {
+        if (!GameInstance.Save.IsProloguePending || !PrologueDirector.TryPlay(OnPrologueFinished))
+            mStateMachine.ChangeState(eGameModeLobbyState.Init);
+    }
+
+    // 화면이 덮인 동안 불린다. 프롤로그가 바꾼 카메라·시간·입력은 이미 원래대로 돌아와 있다.
+    private void OnPrologueFinished()
+    {
+        GameInstance.Save.CompletePrologue();
+        mStateMachine.ChangeState(eGameModeLobbyState.Init);
     }
 
     private void OnEnterInit()

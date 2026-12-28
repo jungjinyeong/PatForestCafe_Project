@@ -27,6 +27,11 @@ public class SaveManager : MonoBehaviour
     // 지금 하는 저장의 이름(플레이어가 정함). 비면 칸 번호로 된 기본 이름을 보여 준다.
     private string mSlotName;
 
+    // 나고 프롤로그를 봐야 하는지. 저장 파일 없이 시작한 새 게임에서만 켜지고, 끝까지 보거나 건너뛰면 꺼진다.
+    public bool IsProloguePending { get; private set; }
+    // 마지막으로 시작한 프롤로그 장면(PrologueDirector.ePrologueScene). 껐다 켜면 그 장면 처음부터 이어 한다.
+    public int PrologueScene { get; private set; }
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetSlot() => sCurrentSlot = 0;
 
@@ -47,6 +52,26 @@ public class SaveManager : MonoBehaviour
 
     // 끄면 자동 저장도 멈춘다(로드한 데이터는 그대로 쓴다).
     public void SetSaveEnabled(bool isEnabled) => mIsSaveEnabled = isEnabled;
+
+    // 프롤로그를 끝까지 봤거나 건너뛰었다. 다시 나오지 않게 바로 저장한다.
+    public void CompletePrologue()
+    {
+        if (!IsProloguePending)
+            return;
+
+        IsProloguePending = false;
+        Save();
+    }
+
+    // 프롤로그 장면을 시작했다. 중간에 꺼도 여기서 이어지게 바로 저장한다.
+    public void SetPrologueScene(int scene)
+    {
+        if (!IsProloguePending || PrologueScene == scene)
+            return;
+
+        PrologueScene = scene;
+        Save();
+    }
 
     // 게임이 바뀌는 동안(재시작·종료 처리) 더 저장하지 않게 한다.
     public void StopAutoSave() => mIsReady = false;
@@ -101,6 +126,8 @@ public class SaveManager : MonoBehaviour
             Version = SAVE_VERSION,
             FloorLayoutVersion = FLOOR_LAYOUT_VERSION,
             FurnitureScaleVersion = FURNITURE_SCALE_VERSION,
+            IsProloguePending = IsProloguePending,
+            PrologueScene = PrologueScene,
             SlotName = mSlotName,
             PlayTime = GameInstance.Time.PlayTime,
             ClockHour = GameInstance.Time.ExactHour,
@@ -140,6 +167,10 @@ public class SaveManager : MonoBehaviour
 
     private void Load()
     {
+        // 읽을 수 없는 파일(.broken)로 새로 시작할 때는 하던 사람이므로 프롤로그를 틀지 않는다.
+        IsProloguePending = !SaveSlotFile.Exists(sCurrentSlot);
+        PrologueScene = 0;
+
         var data = ReadFile();
         if (data == null)
         {
@@ -147,6 +178,8 @@ public class SaveManager : MonoBehaviour
             return;
         }
 
+        IsProloguePending = data.IsProloguePending;
+        PrologueScene = data.PrologueScene;
         mSlotName = data.SlotName;
 
         if (data.Version < 1)

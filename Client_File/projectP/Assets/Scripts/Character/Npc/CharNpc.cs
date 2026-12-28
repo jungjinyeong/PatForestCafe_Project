@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// 손님 — 이동·층 이동·드나들기(이 파일), 사는 순서와 테라스(CharNpc+Behavior), 결제 줄과 산 물건(CharNpc+Payment).
+// 손님 — 이동·층 이동·드나들기(이 파일), 벽을 피해 걷는 길(CharNpc+Path), 사는 순서와 테라스(CharNpc+Behavior), 결제 줄과 산 물건(CharNpc+Payment).
 // 흐름: 1층 출입구 → 목표 매장층 → (빵을 찾으면 진열대 → 키오스크) → 계산대에서 음료 주문 → 픽업대 → 테라스 또는 퇴장.
 // 모든 시간은 영업 쪽 시간(GameInstance.Time.WorldDelta)으로 흐른다. 이동은 MoveTo(목표, 도착 콜백) 하나로 처리한다.
 public partial class CharNpc : CharBase, IWorldTarget
@@ -40,7 +40,7 @@ public partial class CharNpc : CharBase, IWorldTarget
     private int mSubPathIndex;
     private Action mArriveAction;
     private Action mLostAction;
-    // 웨이포인트가 아닌 지점(결제 대기 줄 칸 등)으로 곧장 걸어갈 때.
+    // 웨이포인트가 아닌 지점(결제 대기 줄 칸 등)으로 걸어갈 때.
     private bool mHasPointTarget;
     private Vector3 mPointTarget;
     // 지점이 시설 기준 자리(결제 줄 칸·키오스크 옆)면 그 시설 기준 상대 위치로 따라간다(영업 중 가구를 옮겨도 목표가 같이 움직인다).
@@ -153,6 +153,7 @@ public partial class CharNpc : CharBase, IWorldTarget
         mLostAction = onLost;
         mHasPointTarget = false;
         ClearAnchors();
+        ClearFloorPath();
         mIsMoving = true;
         mBlockedSeconds = 0f;
         mStuckSeconds = 0f;
@@ -160,7 +161,7 @@ public partial class CharNpc : CharBase, IWorldTarget
         BeginSegmentTo(target);
     }
 
-    // 웨이포인트가 아닌 지점까지 곧장 걸어간다(장애물 회피는 웨이포인트 이동과 같다). 도착하면 onArrive.
+    // 웨이포인트가 아닌 지점까지 걸어간다(길 찾기는 웨이포인트 이동과 같다). 도착하면 onArrive.
     // anchor: 그 지점이 딸린 시설(결제 웨이포인트·키오스크). 주면 시설이 옮겨져도 같은 상대 위치로 가고, 도착 뒤에도 따라간다.
     private void MoveToPoint(Vector3 point, Action onArrive, Transform anchor = null)
     {
@@ -173,6 +174,7 @@ public partial class CharNpc : CharBase, IWorldTarget
         mLostAction = null;
         mPointTarget = new Vector3(point.x, point.y, transform.position.z);
         ClearAnchors();
+        ClearFloorPath();
         if (anchor != null)
         {
             mPointAnchor = anchor;
@@ -192,7 +194,7 @@ public partial class CharNpc : CharBase, IWorldTarget
 
         if (mPointAnchor != null)
         {
-            var anchored = mPointAnchor.position + mPointAnchorOffset;
+            var anchored = KeepInRoom(mPointAnchor.position, mPointAnchor.position + mPointAnchorOffset);
             mPointTarget = new Vector3(anchored.x, anchored.y, transform.position.z);
         }
 
@@ -203,7 +205,7 @@ public partial class CharNpc : CharBase, IWorldTarget
             mHasPointTarget = false;
             mIsMoving = false;
             if (mPointAnchor != null)
-                SetStandAnchor(mPointAnchor, mPointAnchorOffset);
+                SetStandAnchor(mPointAnchor, mPointTarget - mPointAnchor.position);
             mPointAnchor = null;
 
             var action = mArriveAction;
@@ -212,7 +214,7 @@ public partial class CharNpc : CharBase, IWorldTarget
             return;
         }
 
-        StepTowards(toTarget.normalized);
+        WalkTowards(mPointTarget);
     }
 
     private void MoveTowardsSubTarget()
@@ -235,8 +237,7 @@ public partial class CharNpc : CharBase, IWorldTarget
         if (IsOnHeldFurniture(target, out _))
             return;
 
-        Vector3 desiredDirection = (target.position - transform.position).normalized;
-        float distanceToTarget = Vector3.Distance(transform.position, target.position);
+        float distanceToTarget = Vector2.Distance(transform.position, target.position);
 
         if (distanceToTarget <= mArrivalThreshold)
         {
@@ -249,10 +250,10 @@ public partial class CharNpc : CharBase, IWorldTarget
             return;
         }
 
-        StepTowards(desiredDirection);
+        WalkTowards(target.position);
     }
 
-    // 한 프레임 이동. 앞·좌·우가 모두 막히면 잠시 멈췄다가(가구 사이에 끼는 경우) 일정 시간 뒤에는 장애물을 무시하고 곧장 간다.
+    // 길을 찾을 수 없을 때(배치 영역이 없는 씬 등)의 한 프레임 이동. 앞·좌·우가 모두 막히면 잠시 멈췄다가(가구 사이에 끼는 경우) 일정 시간 뒤에는 장애물을 무시하고 곧장 간다.
     private void StepTowards(Vector3 desiredDirection)
     {
         Vector3 moveDirection = GetAvoidanceDirection(desiredDirection);
@@ -363,6 +364,7 @@ public partial class CharNpc : CharBase, IWorldTarget
         mHasPointTarget = false;
         mIsMoving = false;
         ClearAnchors();
+        ClearFloorPath();
 
         if (point != null)
         {
