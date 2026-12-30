@@ -144,6 +144,7 @@ public class SaveManager : MonoBehaviour
         foreach (var item in model.Storage.GetAll().Where(i => !i.IsInfinite))
             data.Storage.Add(new ItemSaveEntry { Tid = item.Tid, Count = item.Count.Value + heldBreads.Count(b => b == item.Tid) });
 
+        model.Bread.WriteSave(data);
         model.Placement.WriteSave(data);
         model.Skin.WriteSave(data);
         model.Stand.WriteSave(data);
@@ -203,6 +204,7 @@ public class SaveManager : MonoBehaviour
         var model = GameInstance.Model;
         foreach (var entry in data.Items)
             model.Item.SetByTid(entry.Tid, entry.Count);
+        model.Bread.ReadSave(data);
         foreach (var entry in data.Storage)
             model.Storage.Set(entry.Tid, entry.Count);
 

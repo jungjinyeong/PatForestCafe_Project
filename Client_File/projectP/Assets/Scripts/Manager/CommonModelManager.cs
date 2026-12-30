@@ -5,6 +5,7 @@ public class CommonModelManager : MonoBehaviour, IManager
 {
     public ItemModel Item { get; private set; }
     public StorageModel Storage { get; private set; }
+    public BreadModel Bread { get; private set; }
     public DrinkModel Drink { get; private set; }
     public RecipeBookModel RecipeBook { get; private set; }
     public CafeModel Cafe { get; private set; }
@@ -29,6 +30,7 @@ public class CommonModelManager : MonoBehaviour, IManager
     {
         Item = Register(new ItemModel());
         Storage = Register(new StorageModel());
+        Bread = Register(new BreadModel());
         Drink = Register(new DrinkModel());
         RecipeBook = Register(new RecipeBookModel());
         Cafe = Register(new CafeModel());
@@ -57,6 +59,7 @@ public class CommonModelManager : MonoBehaviour, IManager
         mModels.Clear();
         Item = null;
         Storage = null;
+        Bread = null;
         Drink = null;
         RecipeBook = null;
         Cafe = null;

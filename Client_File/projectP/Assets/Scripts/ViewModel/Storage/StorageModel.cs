@@ -28,7 +28,8 @@ public class StorageItemData
     // 무한 재료(물·얼음)는 줄지 않고 창고에도 보이지 않는다.
     public bool IsInfinite => Ingredient != null && Ingredient.IsInfinite;
     public bool IsFull => !IsInfinite && mCount.Value >= Balance.StorageMax;
-    public string Name => Ingredient != null ? Ingredient.Name : Bread != null ? Bread.Name : Tid.ToString();
+    public string Name => Ingredient != null ? Ingredient.Name
+        : Bread != null ? BreadModel.GetName(Bread.Tid, GameInstance.Model.Bread.GetExtras(Tid)) : Tid.ToString();
     public Sprite Icon => Ingredient != null ? ExtensionUI.GetAtlasSprite(Ingredient.Atlas, Ingredient.Icon)
         : Bread != null ? ExtensionUI.GetAtlasSprite(Bread.Atlas, Bread.Icon) : null;
 
@@ -39,10 +40,11 @@ public class StorageItemData
         Kind = row.Kind == eIngredientKind.Processed ? eStorageKind.Processed : eStorageKind.Raw,
     };
 
-    public static StorageItemData Create(DessertRow row) => new StorageItemData
+    // baseTid: 이름과 그림을 가져올 표의 빵. 추가 재료를 넣은 빵은 tid와 다르다.
+    public static StorageItemData CreateBread(int tid, int baseTid) => new StorageItemData
     {
-        Tid = row.Tid,
-        Bread = GameInstance.Table.Get<MenuItemRow>(row.Tid),
+        Tid = tid,
+        Bread = GameInstance.Table.Get<MenuItemRow>(baseTid),
         Kind = eStorageKind.Bread,
     };
 
@@ -76,8 +78,15 @@ public class StorageModel : IModelBase
         if (breads != null)
         {
             foreach (var row in breads.All.Values)
-                mItems[row.Tid] = StorageItemData.Create(row);
+                AddBread(row.Tid, row.Tid);
         }
+    }
+
+    // 추가 재료를 넣은 빵이 처음 생길 때 창고 칸을 만든다(BreadModel).
+    public void AddBread(int tid, int baseTid)
+    {
+        if (!mItems.ContainsKey(tid))
+            mItems[tid] = StorageItemData.CreateBread(tid, baseTid);
     }
 
     public StorageItemData Get(int tid) => mItems.TryGetValue(tid, out var item) ? item : null;
@@ -93,11 +102,13 @@ public class StorageModel : IModelBase
     public IEnumerable<StorageItemData> GetAll() => mItems.Values;
 
     // 창고 탭에 보이는 칸(무한 재료 제외). 빵은 Dessert.csv SortOrder, 재료는 Tid 순.
+    // 추가 재료를 넣은 빵은 원래 빵 바로 뒤에 오고, 가지고 있을 때만 보인다.
     public List<StorageItemData> GetByKind(eStorageKind kind)
     {
-        var list = mItems.Values.Where(i => i.Kind == kind && !i.IsInfinite);
+        var bread = GameInstance.Model.Bread;
+        var list = mItems.Values.Where(i => i.Kind == kind && !i.IsInfinite && (i.Count.Value > 0 || !bread.IsMix(i.Tid)));
         return kind == eStorageKind.Bread
-            ? list.OrderBy(i => GameInstance.Table.Get<DessertRow>(i.Tid)?.SortOrder ?? 0).ToList()
+            ? list.OrderBy(i => bread.GetRow(i.Tid)?.SortOrder ?? 0).ThenBy(i => i.Tid).ToList()
             : list.OrderBy(i => i.Tid).ToList();
     }
 

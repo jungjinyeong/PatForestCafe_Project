@@ -22,6 +22,7 @@ public partial class OvenModel
             mStoredOvens.Remove(stored);
             oven.TrayCount.Value = stored.TrayCount;
             oven.BreadTid.Value = stored.BreadTid;
+            oven.Quantity.Value = ClampQuantity(oven, stored.Quantity);
         }
         mOvens[placementId] = oven;
         RefreshIdleState(oven);
@@ -41,17 +42,24 @@ public partial class OvenModel
     }
 
     // 트레이 업그레이드와 고른 빵은 남겨 두고, 오븐에서 기다리던 빵은 창고로 옮긴다.
-    // 배치 초기화·되돌리기처럼 굽던 중에 치워지면 넣었던 가공품을 돌려준다.
+    // 배치 초기화·되돌리기처럼 굽던 중에 치워지면 넣었던 재료를 돌려준다.
     private void Store(OvenData oven)
     {
         var storage = GameInstance.Model.Storage;
         if (oven.DoneCount > 0)
             storage.Return(oven.DoneTid, oven.DoneCount);
-        var baking = oven.IsBaking ? GameInstance.Table.Get<DessertRow>(oven.BakingTid) : null;
+        var bread = GameInstance.Model.Bread;
+        var baking = oven.IsBaking ? bread.GetRow(oven.BakingTid) : null;
         if (baking != null)
-            storage.Return(baking.ProcessedTid, oven.BakingCount / Balance.BreadPerTray * GetProcessedPerTray(baking));
+        {
+            foreach (var need in BreadModel.GetNeeds(baking, bread.GetExtras(oven.BakingTid)))
+                storage.Return(need.Key, need.Value * oven.BakingCount);
+        }
 
-        mStoredOvens.Add(new StoredOven { PlacementId = oven.PlacementId, TrayCount = oven.TrayCount.Value, BreadTid = oven.BreadTid.Value });
+        mStoredOvens.Add(new StoredOven
+        {
+            PlacementId = oven.PlacementId, TrayCount = oven.TrayCount.Value, BreadTid = oven.BreadTid.Value, Quantity = oven.Quantity.Value,
+        });
         oven.Dispose();
     }
 
@@ -117,7 +125,7 @@ public partial class OvenModel
         return true;
     }
 
-    // 가공품이 되는 트레이 수만큼만 굽는다. 가공품은 시작할 때 쓴다.
+    // 고른 수만큼 굽고, 재료가 모자라면 되는 만큼만 굽는다. 재료는 시작할 때 쓴다.
     private static bool TryStartBake(OvenData oven)
     {
         var bread = oven.Bread;
@@ -127,24 +135,29 @@ public partial class OvenModel
             return false;
         }
 
-        int perTray = GetProcessedPerTray(bread);
-        int trays = Mathf.Min(oven.TrayCount.Value, GameInstance.Model.Storage.GetCount(bread.ProcessedTid) / perTray);
-        if (trays < 1)
+        var extras = GameInstance.Model.Bread.GetExtras(oven.BreadTid.Value);
+        int count = Mathf.Min(oven.Quantity.Value, BreadModel.GetMakeableCount(bread, extras));
+        if (count < 1)
         {
             oven.State.Value = eOvenState.LackProcessed;
             return false;
         }
 
-        GameInstance.Model.Storage.TryConsume(bread.ProcessedTid, trays * perTray);
-        oven.BakingTid = bread.Tid;
-        oven.BakingCount = trays * Balance.BreadPerTray;
+        GameInstance.Model.Storage.TryConsume(BreadModel.GetNeeds(bread, extras).ToDictionary(n => n.Key, n => n.Value * count));
+        oven.BakingTid = oven.BreadTid.Value;
+        oven.BakingCount = count;
         oven.Progress = 0f;
         oven.State.Value = eOvenState.Baking;
         return true;
     }
 
-    // 트레이 한 칸에 드는 가공품 수.
-    public static int GetProcessedPerTray(DessertRow bread) => Mathf.Max(1, bread.ProcessedCount * Balance.BreadPerTray);
+    // 고른 빵 1개를 만들기에도 모자란 첫 재료. 없으면 0.
+    public static int GetLackTid(OvenData oven)
+    {
+        var bread = oven.Bread;
+        return bread == null ? 0 : BreadModel.GetNeeds(bread, GameInstance.Model.Bread.GetExtras(oven.BreadTid.Value))
+            .FirstOrDefault(n => !GameInstance.Model.Storage.HasEnough(n.Key, n.Value)).Key;
+    }
 
     // 영업 중이 아닐 때도 카드에 보이는 상태를 맞춘다(빵을 고르거나 가공품이 들어온 직후).
     public void RefreshIdleState(OvenData oven)
@@ -152,9 +165,8 @@ public partial class OvenModel
         if (oven == null || oven.IsBaking || oven.DoneCount > 0)
             return;
 
-        var bread = oven.Bread;
-        oven.State.Value = bread == null ? eOvenState.Empty
-            : GameInstance.Model.Storage.GetCount(bread.ProcessedTid) >= GetProcessedPerTray(bread) ? eOvenState.Baking
+        oven.State.Value = oven.Bread == null ? eOvenState.Empty
+            : GetLackTid(oven) == 0 ? eOvenState.Baking
             : eOvenState.LackProcessed;
     }
 
@@ -168,12 +180,17 @@ public partial class OvenModel
 
     #region 조작
 
-    public bool SetBread(OvenData oven, int breadTid)
+    // extras: 추가 재료 Tid. quantity: 한 번에 굽는 수.
+    public bool SetBread(OvenData oven, int baseTid, IReadOnlyCollection<int> extras, int quantity)
     {
-        if (oven == null || !GameInstance.Model.RecipeBook.IsDiscovered(breadTid) || GameInstance.Table.Get<DessertRow>(breadTid) == null)
+        var bread = GameInstance.Table.Get<DessertRow>(baseTid);
+        if (oven == null || bread == null || !GameInstance.Model.RecipeBook.IsDiscovered(baseTid))
+            return false;
+        if (extras.Count > Balance.BreadExtraMax || extras.Except(BreadModel.GetUsableExtras(bread).Select(e => e.Tid)).Any())
             return false;
 
-        oven.BreadTid.Value = breadTid;
+        oven.BreadTid.Value = GameInstance.Model.Bread.GetOrCreate(baseTid, extras);
+        oven.Quantity.Value = ClampQuantity(oven, quantity);
         RefreshIdleState(oven);
         mChanged.OnNext(Unit.Default);
         GameInstance.Save.RequestSave();
@@ -200,7 +217,11 @@ public partial class OvenModel
         if (!CanUpgradeTray(oven) || !GameInstance.Model.Item.TrySpendGold(GetTrayCost(oven.TrayCount.Value + 1)))
             return false;
 
+        // 최대로 굽던 오븐은 늘어난 최대로 이어서 굽는다.
+        bool isMax = oven.Quantity.Value >= oven.MaxQuantity;
         oven.TrayCount.Value++;
+        if (isMax)
+            oven.Quantity.Value = oven.MaxQuantity;
         mChanged.OnNext(Unit.Default);
         GameInstance.Save.RequestSave();
         return true;
@@ -233,7 +254,7 @@ public partial class OvenModel
     {
         data.OvenMax = mOvenMax.Value;
         foreach (var stored in mStoredOvens)
-            data.StoredOvens.Add(new OvenSaveEntry { PlacementId = -1, TrayCount = stored.TrayCount, BreadTid = stored.BreadTid });
+            data.StoredOvens.Add(new OvenSaveEntry { PlacementId = -1, TrayCount = stored.TrayCount, BreadTid = stored.BreadTid, Quantity = stored.Quantity });
         foreach (var oven in mOvens.Values)
         {
             data.Ovens.Add(new OvenSaveEntry
@@ -246,6 +267,7 @@ public partial class OvenModel
                 Progress = oven.Progress,
                 DoneTid = oven.DoneTid,
                 DoneCount = oven.DoneCount,
+                Quantity = oven.Quantity.Value,
             });
         }
     }
@@ -259,7 +281,7 @@ public partial class OvenModel
         mOvenMax.Value = Mathf.Max(mOvenMax.Value, data.OvenMax);
         mStoredOvens.Clear();
         foreach (var entry in data.StoredOvens)
-            mStoredOvens.Add(new StoredOven { PlacementId = -1, TrayCount = ClampTrayCount(entry.TrayCount), BreadTid = GetSavedBread(entry.BreadTid) });
+            mStoredOvens.Add(new StoredOven { PlacementId = -1, TrayCount = ClampTrayCount(entry.TrayCount), BreadTid = GetSavedBread(entry.BreadTid), Quantity = entry.Quantity });
 
         var placedIds = new HashSet<int>(GameInstance.Model.Placement.GetAllPlacements().Select(p => p.Key));
         foreach (var entry in data.Ovens)
@@ -271,13 +293,14 @@ public partial class OvenModel
             var oven = new OvenData(isPlaced ? entry.PlacementId : -1);
             oven.TrayCount.Value = ClampTrayCount(entry.TrayCount);
             oven.BreadTid.Value = GetSavedBread(entry.BreadTid);
-            if (GameInstance.Table.Get<DessertRow>(entry.BakingTid) != null)
+            oven.Quantity.Value = ClampQuantity(oven, entry.Quantity);
+            if (GameInstance.Model.Bread.GetRow(entry.BakingTid) != null)
             {
                 oven.BakingTid = entry.BakingTid;
                 oven.BakingCount = Mathf.Max(0, entry.BakingCount);
                 oven.Progress = Mathf.Max(0f, entry.Progress);
             }
-            if (GameInstance.Table.Get<DessertRow>(entry.DoneTid) != null)
+            if (GameInstance.Model.Bread.GetRow(entry.DoneTid) != null)
             {
                 oven.DoneTid = entry.DoneTid;
                 oven.DoneCount = Mathf.Max(0, entry.DoneCount);
@@ -297,7 +320,10 @@ public partial class OvenModel
     private static int ClampTrayCount(int trayCount) => Mathf.Clamp(trayCount, 1, Mathf.Max(1, TrayLimit));
 
     // 표에서 빠진 빵이면 고르지 않은 것으로 본다.
-    private static int GetSavedBread(int breadTid) => GameInstance.Table.Get<DessertRow>(breadTid) != null ? breadTid : 0;
+    private static int GetSavedBread(int breadTid) => GameInstance.Model.Bread.GetRow(breadTid) != null ? breadTid : 0;
+
+    // 고른 수가 없던 세이브(0)는 최대로 굽는다.
+    private static int ClampQuantity(OvenData oven, int quantity) => quantity <= 0 ? oven.MaxQuantity : Mathf.Min(quantity, oven.MaxQuantity);
 
     #endregion
 }

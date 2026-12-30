@@ -155,7 +155,6 @@ public static class FurnitureCard
         if (oven == null)
             return;
 
-        string breadName = oven.Bread != null ? model.Storage.GetName(oven.BreadTid.Value) : string.Empty;
         string goodsName = oven.Bread != null ? model.Storage.GetName(oven.Bread.ProcessedTid) : string.Empty;
 
         void ChangeBread() => LobbyNavigator.OpenBreadSelect(oven.PlacementId);
@@ -167,9 +166,14 @@ public static class FurnitureCard
                 return;
 
             case eOvenState.LackProcessed:
-                card.Status = Localize.Format("Card_OvenLack", goodsName);
+                int lackTid = OvenModel.GetLackTid(oven);
+                card.Status = Localize.Format("Card_OvenLack", model.Storage.GetName(lackTid));
                 card.IsWarning = true;
-                card.AddButton(Localize.Get("Card_BtnGoKitchen"), () => LobbyNavigator.GoPlace(eFloorType.Kitchen), eCardButtonStyle.Main);
+                // 가공품은 조리실로, 추가 재료로 넣은 과일·꿀은 창고의 그 재료로 보낸다.
+                if (model.Storage.Get(lackTid)?.Kind == eStorageKind.Raw)
+                    card.AddButton(Localize.Get("Card_BtnLackStorage"), () => LobbyNavigator.OpenStorage(lackTid), eCardButtonStyle.Main);
+                else
+                    card.AddButton(Localize.Get("Card_BtnGoKitchen"), () => LobbyNavigator.GoPlace(eFloorType.Kitchen), eCardButtonStyle.Main);
                 card.AddButton(Localize.Get("Card_BtnChangeBread"), ChangeBread);
                 break;
 
@@ -195,7 +199,7 @@ public static class FurnitureCard
                 break;
         }
 
-        card.AddLine(Localize.Get("Card_OvenBatch"), Localize.Format("Card_OvenTray", oven.BreadPerBake, oven.TrayCount.Value, OvenModel.TrayLimit));
+        card.AddLine(Localize.Get("Card_OvenBatch"), Localize.Format("Card_OvenTray", oven.Quantity.Value, oven.TrayCount.Value, OvenModel.TrayLimit));
         card.AddLine(goodsName, Localize.Format("Common_Count", model.Storage.GetCount(oven.Bread?.ProcessedTid ?? 0)));
         card.AddLine(Localize.Get("Card_Price"), TextFormat.Gold(model.Business.GetSalePrice(oven.BreadTid.Value)));
     }

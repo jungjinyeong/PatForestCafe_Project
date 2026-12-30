@@ -34,7 +34,7 @@ public static class BookCatalog
         switch (book)
         {
             case eBookType.Ingredient: return Model.Storage.GetByKind(INGREDIENT_TABS[tab]).Select(i => i.Tid).ToList();
-            case eBookType.Dessert: return Model.Storage.GetByKind(eStorageKind.Bread).Select(i => i.Tid).ToList();
+            case eBookType.Dessert: return Model.Storage.GetByKind(eStorageKind.Bread).Select(i => i.Tid).Where(tid => !Model.Bread.IsMix(tid)).ToList();
             case eBookType.Drink: return Model.Drink.GetAll().Select(d => d.Row.Tid).OrderBy(tid => tid).ToList();
             case eBookType.Facility: return FACILITIES.Select(f => (int)f).Concat(Model.Kitchen.Facilities.Select(f => f.Row.FurnitureTid)).ToList();
             default: return new List<int>();

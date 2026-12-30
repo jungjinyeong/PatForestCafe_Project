@@ -124,7 +124,8 @@ public partial class BusinessModel
         mToday.DessertSold++;
         mToday.BreadGold += gold;
         mToday.Gold += gold;
-        AddSold(breadTid, 1);
+        // 기록은 원래 빵으로 모은다(책장의 판매 수).
+        AddSold(GameInstance.Model.Bread.GetBaseTid(breadTid), 1);
         GameInstance.Model.Cafe.AddExp(Balance.ExpPerBread);
         NotifyStats();
         return gold;
@@ -160,11 +161,7 @@ public partial class BusinessModel
         NotifyStats();
     }
 
-    public int GetSalePrice(int menuTid)
-    {
-        var row = GameInstance.Table.Get<MenuItemRow>(menuTid);
-        return row != null ? ApplySaleRate((int)row.Price) : 0;
-    }
+    public int GetSalePrice(int menuTid) => ApplySaleRate(GameInstance.Model.Bread.GetPrice(menuTid));
 
     public int GetTotalSold(int tid) => mTotalSold.TryGetValue(tid, out int count) ? count : 0;
 

@@ -68,7 +68,7 @@ public partial class CharNpc
 
     private static Sprite GetMenuIcon(int menuTid)
     {
-        var row = GameInstance.Table.Get<CTable.MenuItemRow>(menuTid);
+        var row = GameInstance.Table.Get<CTable.MenuItemRow>(GameInstance.Model.Bread.GetBaseTid(menuTid));
         return row != null ? ExtensionUI.GetAtlasSprite(row.Atlas, row.Icon) : null;
     }
 

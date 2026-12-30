@@ -204,8 +204,9 @@ public class AlertModel : IModelBase
         var lacking = new List<int>();
         foreach (var oven in GameInstance.Model.Oven.Ovens)
         {
-            if (oven.State.Value == eOvenState.LackProcessed && oven.Bread != null && !lacking.Contains(oven.Bread.ProcessedTid))
-                lacking.Add(oven.Bread.ProcessedTid);
+            int tid = OvenModel.GetLackTid(oven);
+            if (oven.State.Value == eOvenState.LackProcessed && tid != 0 && !lacking.Contains(tid))
+                lacking.Add(tid);
         }
         foreach (int tid in lacking)
             Add(list, eAlertType.ProcessShort, tid, Localize.Format("Alert_OvenShort", GameInstance.Model.Storage.GetName(tid)), GameInstance.Model.Storage.GetIcon(tid));

@@ -84,13 +84,19 @@ public partial class CharNpc
     #region 빵
 
     // 빵을 사는 손님이면 배운 빵 중 하나를 고르게 고른다. 사지 않으면 0.
+    // 추가 재료를 넣은 빵도 진열돼 있으면 원래 빵을 찾는 손님이 그중 하나를 고른다.
     private static int PickBread()
     {
         if (Random.value >= (GameInstance.Model.Cafe.StageRow?.BreadBuyRate ?? 0f))
             return 0;
 
         var breads = GameInstance.Model.RecipeBook.GetKnownBreads();
-        return breads.Count > 0 ? breads[Random.Range(0, breads.Count)] : 0;
+        if (breads.Count == 0)
+            return 0;
+
+        int baseTid = breads[Random.Range(0, breads.Count)];
+        var displayed = GameInstance.Model.Stand.GetDisplayedKinds(baseTid);
+        return displayed.Count > 0 ? displayed[Random.Range(0, displayed.Count)] : baseTid;
     }
 
     // 찾는 빵이 놓인 진열대. 키오스크가 없는 층에서는 빵을 팔지 않는다. onlyGroup이 있으면 그 층에서만 찾는다.

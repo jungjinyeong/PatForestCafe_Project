@@ -16,6 +16,7 @@ public partial class OvenModel : IModelBase
         public int PlacementId;
         public int TrayCount;
         public int BreadTid;
+        public int Quantity;
     }
 
     public IReadOnlyCollection<OvenData> Ovens => mOvens.Values;

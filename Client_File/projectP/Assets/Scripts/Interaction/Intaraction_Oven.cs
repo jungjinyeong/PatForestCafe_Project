@@ -1,7 +1,7 @@
 using UniRx;
 using UnityEngine;
 
-// 오븐 — 굽는 동안 막대를, 비어 있으면 물음표를, 가공품이 모자라거나 창고가 가득 차면 노란 말풍선을 띄운다.
+// 오븐 — 굽는 동안 막대를, 비어 있으면 물음표를, 재료가 모자라거나 창고가 가득 차면 노란 말풍선을 띄운다.
 public class Intaraction_Oven : MonoBehaviour, IPlacedBehaviour
 {
     [Header("Gauge")]
@@ -44,7 +44,7 @@ public class Intaraction_Oven : MonoBehaviour, IPlacedBehaviour
                 Show(GameIcons.Get("world_question"), false, eBadgeMark.None);
                 break;
             case eOvenState.LackProcessed:
-                Show(GameInstance.Model.Storage.GetIcon(Data.Bread?.ProcessedTid ?? 0), true, eBadgeMark.Bang);
+                Show(GameInstance.Model.Storage.GetIcon(OvenModel.GetLackTid(Data)), true, eBadgeMark.Bang);
                 break;
             case eOvenState.WaitStorage:
                 Show(GameIcons.Get("world_box"), true, eBadgeMark.Bang);

@@ -92,6 +92,17 @@ public class OvenSaveEntry
     public float Progress;
     public int DoneTid;
     public int DoneCount;
+    // 한 번에 굽기로 고른 수. 이 값이 없던 세이브는 0이고, 최대로 굽는다.
+    public int Quantity;
+}
+
+// 추가 재료를 넣은 빵 종류. 창고·진열대·오븐의 빵 Tid가 이 번호를 가리킨다.
+[Serializable]
+public class BreadMixSaveEntry
+{
+    public int Tid;
+    public int BaseTid;
+    public List<int> Extras = new List<int>();
 }
 
 [Serializable]
@@ -188,6 +199,8 @@ public class SaveData
     public List<ItemSaveEntry> Items = new List<ItemSaveEntry>();
     // 창고(원재료·가공품·빵).
     public List<ItemSaveEntry> Storage = new List<ItemSaveEntry>();
+
+    public List<BreadMixSaveEntry> BreadMixes = new List<BreadMixSaveEntry>();
 
     public List<PlacedFurnitureSaveEntry> PlacedFurniture = new List<PlacedFurnitureSaveEntry>();
     // 바닥타일은 가구 배치(PlacedFurniture)가 아니라 칸 단위로 저장한다.

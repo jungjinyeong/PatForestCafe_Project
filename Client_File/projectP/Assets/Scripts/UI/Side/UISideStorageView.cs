@@ -98,6 +98,11 @@ public class UISideStorageView : UISideView
     private void RefreshBread(StorageItemData item)
     {
         var model = GameInstance.Model;
+        if (model.Bread.IsMix(item.Tid))
+        {
+            RefreshMixedBread(item);
+            return;
+        }
         mRowSource.Set(Localize.Get("Card_Price"), TextFormat.Gold(model.Business.GetSalePrice(item.Tid)));
 
         var floors = model.Stand.Stands.Where(s => s.CountOf(item.Tid) > 0).Select(s => model.Floor.GetName(model.Placement.GetFloorOf(s.PlacementId))).Distinct().ToList();
@@ -107,6 +112,17 @@ public class UISideStorageView : UISideView
             mBtnAction.Set(Localize.Get("Storage_BtnOven"), LobbyNavigator.GoToOven);
         else
             mBtnAction.Set(Localize.Get("Storage_BtnRecipe"), () => LobbyNavigator.OpenShopItem(eZzikTab.Recipe, item.Tid));
+    }
+
+    // 추가 재료를 넣은 빵: 무엇을 넣었는지와 특성을 보여 주고, 가격은 개수 옆에 적는다.
+    private void RefreshMixedBread(StorageItemData item)
+    {
+        var bread = GameInstance.Model.Bread;
+        var extras = bread.GetExtras(item.Tid);
+        mTextCount.SetTextEx(Localize.Format("Storage_CountPrice", item.Count.Value, TextFormat.Gold(GameInstance.Model.Business.GetSalePrice(item.Tid))));
+        mRowSource.Set(Localize.Get("Oven_Extra"), BreadModel.GetExtraText(extras, 2));
+        mRowUse.Set(Localize.Get("Oven_Trait"), BreadModel.GetTagText(bread.GetRow(item.Tid), extras));
+        mBtnAction.Set(Localize.Get("Storage_BtnOven"), LobbyNavigator.GoToOven);
     }
 
     private void RefreshIngredient(StorageItemData item)

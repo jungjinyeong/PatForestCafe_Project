@@ -65,6 +65,10 @@ public class StandModel : IModelBase
     public IEnumerable<StandData> GetOnFloor(int floor) =>
         mStands.Values.Where(s => GameInstance.Model.Placement.GetFloorOf(s.PlacementId) == floor);
 
+    // 진열대에 놓인 것 가운데 이 빵과 여기에 추가 재료를 넣은 빵의 종류.
+    public List<int> GetDisplayedKinds(int baseTid) => mStands.Values.SelectMany(s => s.Slots)
+        .Where(tid => tid != 0 && GameInstance.Model.Bread.GetBaseTid(tid) == baseTid).Distinct().ToList();
+
     // 손님이 빵 하나를 집는다.
     public bool TryTake(int placementId, int breadTid)
     {
@@ -165,7 +169,7 @@ public class StandModel : IModelBase
             int index = 0;
             foreach (int tid in entry.BreadTids)
             {
-                if (GameInstance.Table.Get<DessertRow>(tid) == null)
+                if (GameInstance.Model.Bread.GetRow(tid) == null)
                     continue;
                 if (stand != null && index < stand.Slots.Length)
                     stand.Slots[index++] = tid;
