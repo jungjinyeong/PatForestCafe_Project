@@ -45,7 +45,7 @@ public class LobbyFloorCameraController : MonoBehaviour
     [Header("Pan (A/D · ←/→, ↑/↓)")]
     [Tooltip("초당 이동량(보이는 화면 폭 배수). 줌을 당길수록 같은 키 입력에 덜 움직인다.")]
     [SerializeField] private float mPanSpeed = 0.6f;
-    [Tooltip("배치 영역 바깥으로 더 볼 수 있는 좌우 여유(월드 단위).")]
+    [Tooltip("배치 영역 바깥으로 더 볼 수 있는 상하좌우 여유(월드 단위). 벽 외곽선이 배치 영역보다 1칸 바깥에 있어 1 이상이어야 상단 바에 가리지 않는다.")]
     [SerializeField] private float mPanMargin = 1f;
     [Tooltip("마우스 드래그 이동을 시작하는 최소 거리(화면 픽셀). 이보다 덜 움직이면 클릭으로 본다.")]
     [SerializeField] private float mDragThresholdPixels = 8f;
@@ -468,7 +468,7 @@ public class LobbyFloorCameraController : MonoBehaviour
         mPanX = ClampPanAxis(mPanX, camX + (visible.xMin - 0.5f) * width, camX + (visible.xMax - 0.5f) * width,
             mFloorMinX, mFloorMaxX, mVillage != null ? 0f : mPanMargin);
         mPanY = ClampPanAxis(mPanY, camY + (visible.yMin - 0.5f) * height, camY + (visible.yMax - 0.5f) * height,
-            mFloorMinY, mFloorMaxY, 0f);
+            mFloorMinY, mFloorMaxY, mVillage != null ? 0f : mPanMargin);
         if (mVillage != null)
             mPanY = 0f;
 
