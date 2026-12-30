@@ -1644,9 +1644,18 @@ public partial class PlacementModel
             requiredTypes = requiredTypes.Concat(MAIN_FLOOR_FACILITY_TYPES);
             if (NeedsFirstStand)
                 requiredTypes = requiredTypes.Append(CTable.eFurnitureType.DessertTable);
+            if (!HasAnyOven())
+                requiredTypes = requiredTypes.Append(CTable.eFurnitureType.Oven);
         }
         return requiredTypes.Where(type => !placedTypes.Contains(type)).ToList();
     }
+
+    // 놓은 오븐이나 보관 중인 오븐이 한 대라도 있는지. 첫 오븐은 기본 배치로만 받고 상점에서 살 수 없으므로,
+    // 기본 배치 때 못 받은 세이브에는 1F 필수 시설로 채워 준다. 유저가 보관함에 넣어 둔 오븐은 다시 꺼내 놓지 않는다.
+    private bool HasAnyOven() =>
+        mDicPlacedFurniture.Values.Any(r => GetFurnitureType(r) == CTable.eFurnitureType.Oven)
+        || mOwnedFurniture.Any(p => !p.Key.isSub && p.Value > 0
+            && GameInstance.Table.Get<CTable.FurnitureRow>(p.Key.tid)?.FurnitureType == CTable.eFurnitureType.Oven);
 
     // 조리실에 빠진 가공 시설. 잠긴 시설도 자리에 놓여 있어야 눌러서 열 수 있다. 조리실이 아니면 빈 목록.
     public List<CTable.KitchenFacilityRow> GetMissingKitchenFacilities(int floor)
