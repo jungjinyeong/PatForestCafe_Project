@@ -238,6 +238,12 @@ MonoBehaviour:
   mSpriteRenderer: {fileID: 4331014328504709347}
   mValidColor: {r: 1, g: 1, b: 1, a: 1}
   mInvalidColor: {r: 1, g: 0.4, b: 0.4, a: 0.6}
+  mRotatingParts:
+  - Renderer: {fileID: 1929261428625159312}
+    Positions: []
+  mFrontLayer: {fileID: 0}
+  mOverlayAnchors: []
+  mShadowMaterial: {fileID: 2100000, guid: 8e16b0b0e5ea7164cb3f67dff18234de, type: 2}
   mClearanceOffsets: []
 --- !u!114 &7486157629526882399
 MonoBehaviour:
@@ -320,5 +326,10 @@ PrefabInstance:
 --- !u!4 &263102174828797691 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 2154729111376534711, guid: 7399514b789cd4d45b3948eec6fb4012, type: 3}
+  m_PrefabInstance: {fileID: 2180191633491296844}
+  m_PrefabAsset: {fileID: 0}
+--- !u!212 &1929261428625159312 stripped
+SpriteRenderer:
+  m_CorrespondingSourceObject: {fileID: 326376494951020252, guid: 7399514b789cd4d45b3948eec6fb4012, type: 3}
   m_PrefabInstance: {fileID: 2180191633491296844}
   m_PrefabAsset: {fileID: 0}

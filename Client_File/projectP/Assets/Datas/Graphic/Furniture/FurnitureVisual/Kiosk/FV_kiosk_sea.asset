@@ -18,9 +18,22 @@ MonoBehaviour:
     m_SubObjectType: 
     m_SubObjectGUID: 
     m_EditorAssetChanged: 0
-  mOrientMode: 0
+  mOrientMode: 1
   mFront: {fileID: 21300000, guid: be364a7efa80e2e4faa197d6d0ca9db8, type: 3}
-  mBack: {fileID: 0}
-  mSide: {fileID: 0}
+  mBack: {fileID: 21300000, guid: ee82b3e468934165a19301fbc5f2ce91, type: 3}
+  mSide: {fileID: 21300000, guid: 4694361ffc8948c0bab2a45c3e08e015, type: 3}
+  mSideLeft: {fileID: 21300000, guid: 33eca3eb35e240749eb968203489cc93, type: 3}
+  mBackFrontLayer: {fileID: 0}
+  mSideFrontLayer: {fileID: 0}
+  mSideLeftFrontLayer: {fileID: 0}
+  mStateDirections:
+  - State: {fileID: 21300000, guid: f4b7ea72eb6f5e44c89d032239cab673, type: 3}
+    Back: {fileID: 0}
+    Side: {fileID: 21300000, guid: 2005477f52b24ab2baa7e1c5ff6df6d0, type: 3}
+    SideLeft: {fileID: 21300000, guid: cce534a983a7410895f031966c179dee, type: 3}
+  mShadowFront: {fileID: 21300000, guid: fb901085a44246c9965345df9f8b9310, type: 3}
+  mShadowBack: {fileID: 21300000, guid: fb901085a44246c9965345df9f8b9310, type: 3}
+  mShadowSide: {fileID: 21300000, guid: f3bd637752c24682b8eca5c731977c9d, type: 3}
+  mShadowSideLeft: {fileID: 21300000, guid: 23b318ef1a1a42a7a30242cd7d15ca00, type: 3}
   mFloorTile: {fileID: 0}
   mColorVariants: []

@@ -1135,7 +1135,8 @@ public partial class PlacementModel
             AddOwned(tid, false, 0);
     }
 
-    // 시설의 테마를 바꾼다(SkinModel). 배치 id·칸은 그대로 두고 가구 종류만 갈아 끼운다.
+    // 시설의 테마를 바꾼다(SkinModel). 배치 id는 그대로 두고 가구 종류만 갈아 끼운다.
+    // 칸 수가 다르면(ㄷ자 계산대) 앞줄 가운데를 맞춘 자리에서 가장 가까운 빈자리에 놓고, 놓을 자리가 없으면 원래대로 두고 false.
     public bool ChangeSkin(int placementId, int newTid)
     {
         if (!mDicPlacedFurniture.TryGetValue(placementId, out var record) || record.IsSub)
@@ -1150,10 +1151,17 @@ public partial class PlacementModel
         if (target != null)
             ReleaseObject(target);
 
+        var (oldCell, oldPosition, oldDirection, oldFlipX) = (record.Cell, record.Position, record.Direction, record.FlipX);
+        var oldFootprint = GetRotatedFootprint(oldTid, oldDirection);
+        var newFootprint = GetRotatedFootprint(newTid, oldDirection);
         record.Tid = newTid;
-        if (!SpawnRecord(placementId, record, allAreas, validate: false))
+        bool isSpawned = area == null || oldFootprint == newFootprint
+            ? SpawnRecord(placementId, record, allAreas, validate: false)
+            : TrySpawnNearCell(placementId, record, oldCell + new Vector2Int((oldFootprint.x - newFootprint.x) / 2, 0), area, allAreas);
+        if (!isSpawned)
         {
             record.Tid = oldTid;
+            (record.Cell, record.Position, record.Direction, record.FlipX) = (oldCell, oldPosition, oldDirection, oldFlipX);
             SpawnRecord(placementId, record, allAreas, validate: false);
             return false;
         }
@@ -1173,6 +1181,14 @@ public partial class PlacementModel
         mInventoryVersion.Value++;
         mPlacedLayoutChanged.OnNext(Unit.Default);
         return true;
+    }
+
+    // 표의 칸 수를 놓인 방향으로 돌린 것.
+    private static Vector2Int GetRotatedFootprint(int tid, CTable.eFurnitureDirection direction)
+    {
+        var row = GameInstance.Table.Get<CTable.FurnitureRow>(tid);
+        var size = new Vector2Int(Mathf.Max(1, row?.Width ?? 1), Mathf.Max(1, row?.Height ?? 1));
+        return (int)direction % 2 == 0 ? size : new Vector2Int(size.y, size.x);
     }
 
     // 표의 골드 비용. 표에 없으면 -1.
@@ -1788,7 +1804,7 @@ public partial class PlacementModel
 
         // 칸마다 프리팹을 만들어 보지 않도록, 표의 크기로 이미 막힌 칸(벽·다른 가구)은 먼저 거른다(벽 가구는 벽 칸만). 손님 칸 등 나머지 검사는 SpawnRecord가 한다.
         var row = GameInstance.Table.Get<CTable.FurnitureRow>(record.Tid);
-        var footprint = new Vector2Int(Mathf.Max(1, row?.Width ?? 1), Mathf.Max(1, row?.Height ?? 1));
+        var footprint = GetRotatedFootprint(record.Tid, record.Direction);
         int layer = row?.LayoutOrder ?? 0;
         var surface = PlaceableObject.GetSurface(row);
 

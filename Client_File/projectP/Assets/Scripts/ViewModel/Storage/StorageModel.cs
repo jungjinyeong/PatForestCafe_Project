@@ -123,6 +123,21 @@ public class StorageModel : IModelBase
         return false;
     }
 
+    // 가지고 있거나 지금 구할 길이 열려 있는 재료인지(책장의 찾은 재료, 배달 주문에 나올 추가 재료).
+    public bool IsIngredientFound(int tid)
+    {
+        var row = GameInstance.Table.Get<IngredientRow>(tid);
+        if (row == null || GetCount(tid) > 0)
+            return row != null;
+        switch (row.Place)
+        {
+            case eIngredientPlace.Farm:
+            case eIngredientPlace.Ranch: return GameInstance.Model.Farm.IsSeedUnlocked(tid);
+            case eIngredientPlace.Kitchen: return GameInstance.Model.Kitchen.GetMaker(tid)?.IsUnlocked.Value ?? false;
+            default: return row.UnlockStage <= GameInstance.Model.Cafe.Stage.Value;
+        }
+    }
+
     public bool HasEnough(int tid, int amount)
     {
         var item = Get(tid);

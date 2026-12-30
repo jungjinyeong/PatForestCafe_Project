@@ -44,14 +44,22 @@ public class SkinModel : IModelBase
         if (current == null || skin == null || current.FurnitureType != skin.FurnitureType || record.Tid == furnitureTid)
             return false;
 
-        if (!IsOwned(furnitureTid) && !GameInstance.Model.Item.TrySpendGold(skin.Price))
+        bool isBuying = !IsOwned(furnitureTid);
+        if (isBuying && !GameInstance.Model.Item.TrySpendGold(skin.Price))
             return false;
 
-        // 바꾼 뒤에는 원래 테마를 가진 수가 0이 될 수 있으므로 둘 다 산 것으로 남긴다.
-        mOwnedSkins.Add(record.Tid);
-        mOwnedSkins.Add(furnitureTid);
+        // 더 큰 테마(ㄷ자 계산대)를 놓을 자리가 없으면 바뀌지 않는다. 낸 골드는 돌려준다.
         if (!GameInstance.Model.Placement.ChangeSkin(placementId, furnitureTid))
+        {
+            if (isBuying)
+                GameInstance.Model.Item.AddGold(skin.Price);
+            GameInstance.Model.Alert.ShowToast(Localize.Get("Skin_NoRoom"));
             return false;
+        }
+
+        // 바꾼 뒤에는 원래 테마를 가진 수가 0이 될 수 있으므로 둘 다 산 것으로 남긴다.
+        mOwnedSkins.Add(current.Tid);
+        mOwnedSkins.Add(furnitureTid);
 
         mChanged.OnNext(Unit.Default);
         GameInstance.Save.RequestSave();

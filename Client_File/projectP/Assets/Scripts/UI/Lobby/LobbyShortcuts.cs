@@ -57,12 +57,14 @@ public class LobbyShortcuts : MonoBehaviour
             LobbyNavigator.TogglePlace(CTable.eFloorType.Village);
     }
 
-    // 확인 창 → 들고 있는 가구 → 열린 카드 → 팝업 → 메뉴 → 카페 순서로 하나씩 닫는다.
+    // 확인 창 → 커피머신 위의 추가 재료 창 → 들고 있는 가구 → 열린 카드 → 팝업 → 메뉴 → 카페 순서로 하나씩 닫는다.
     private void GoBack()
     {
         var placement = GameInstance.Model.Placement;
         if (GameInstance.UI.IsPopupOpen(eUIType.PopupConfirm))
             GameInstance.UI.Close(eUIType.PopupConfirm);
+        else if (GameInstance.UI.IsPopupOpen(eUIType.PopupDrinkExtra))
+            GameInstance.UI.Close(eUIType.PopupDrinkExtra);
         else if (placement.IsPlacing.Value)
             placement.Cancel();
         else if (mRoot.Overlay.IsAnyOpen)

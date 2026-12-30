@@ -7,6 +7,8 @@ using UniRx;
 public partial class DeliveryModel : IModelBase
 {
     public const int LEVEL_COUNT = 3;
+    // 원두의 세기 항목. 옛 세이브의 탬핑 값을 옮길 때 쓴다.
+    private const int TAMPING_TID = 1;
 
     private readonly ReactiveCollection<DeliveryOrderData> mOrders = new ReactiveCollection<DeliveryOrderData>();
     private readonly ReactiveCollection<DeliveryCupData> mCups = new ReactiveCollection<DeliveryCupData>();

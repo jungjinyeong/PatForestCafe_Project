@@ -9,7 +9,7 @@ public interface IWorldTarget
     Transform TargetTransform { get; }
     // 카드가 가리지 않아야 하는 그림 영역(월드 좌표).
     Bounds TargetBounds { get; }
-    // 커서를 올리면 보이는 이름과, 테두리를 두를 그림.
+    // 커서를 올리면 보이는 이름(이름표가 늘 붙어 있어 따로 띄우지 않으면 null)과, 테두리를 두를 그림.
     string TargetName { get; }
     SpriteRenderer TargetRenderer { get; }
     // 바로 받을 것(수확, 가공 보너스)이 있는지.

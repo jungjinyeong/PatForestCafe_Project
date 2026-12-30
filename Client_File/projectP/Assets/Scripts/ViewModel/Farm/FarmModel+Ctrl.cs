@@ -35,6 +35,13 @@ public partial class FarmModel
     // "밭 3번", "목장 1번"
     public static string GetSlotName(FarmSlotData slot) => Localize.Format("Farm_SlotName", GetPlaceName(slot.Place), slot.Index);
 
+    // "1번 젖소", "2번 커피나무", "3번 빈칸"
+    public static string GetGrowerName(FarmSlotData slot)
+    {
+        var row = slot.Row;
+        return Localize.Format("Chat_SlotName", slot.Index, row != null ? row.GrowerName : Localize.Get("Chat_SlotNone"));
+    }
+
     public static string GetPlaceName(eIngredientPlace place)
     {
         switch (place)

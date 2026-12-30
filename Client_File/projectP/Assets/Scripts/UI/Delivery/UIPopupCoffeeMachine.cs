@@ -34,14 +34,16 @@ public class UIPopupCoffeeMachine : UIWndBase, IUIParam<UIPopupCoffeeMachine.Par
     [SerializeField] private GameObject mBaseRoot;
     [SerializeField] private UIItemCell[] mBaseCells;
     [SerializeField] private GameObject mExtraRoot;
+    [Tooltip("추가 재료 한 칸. 누르면 고르는 창이 뜬다.")]
     [SerializeField] private UIItemCell mExtraTemplate;
     [Tooltip("HOT / ICE.")]
     [SerializeField] private UITabBar mTemps;
 
     [Header("Strength")]
-    [Tooltip("약 / 중 / 강.")]
-    [SerializeField] private UITabBar mBlends;
-    [SerializeField] private UITabBar mTamps;
+    [Tooltip("세기 한 줄. 고른 음료의 재료에 맞는 항목만 나온다.")]
+    [SerializeField] private UIStrengthRow mStrengthTemplate;
+    [Tooltip("음료를 고르기 전의 안내.")]
+    [SerializeField] private GameObject mEmptyStrength;
     [SerializeField] private UIActionButton mBtnMake;
 
     [Header("Pickup")]
@@ -56,6 +58,7 @@ public class UIPopupCoffeeMachine : UIWndBase, IUIParam<UIPopupCoffeeMachine.Par
     private UITemplateList<UIOrderSlip> mSlips;
     private UITemplateList<UIItemCell> mDrinkCells;
     private UITemplateList<UIItemCell> mExtraCells;
+    private UITemplateList<UIStrengthRow> mStrengthRows;
     private List<DeliveryOrderData> mOrders = new List<DeliveryOrderData>();
     private DeliveryOrderData mOrder;
     // 지금 고르고 있는 조건. 만들면 그대로 컵이 되고 새로 만든다. 음료를 고르기 전에는 DrinkTid가 0.
@@ -74,11 +77,10 @@ public class UIPopupCoffeeMachine : UIWndBase, IUIParam<UIPopupCoffeeMachine.Par
         mSlips = new UITemplateList<UIOrderSlip>(mSlipTemplate);
         mDrinkCells = new UITemplateList<UIItemCell>(mDrinkTemplate);
         mExtraCells = new UITemplateList<UIItemCell>(mExtraTemplate);
+        mStrengthRows = new UITemplateList<UIStrengthRow>(mStrengthTemplate);
 
         mTabs.Init(_ => Refresh());
         mTemps.Init(index => { mCraft.Temp = TEMPS[index]; Refresh(); });
-        mBlends.Init(index => { mCraft.Blend = index + 1; Refresh(); });
-        mTamps.Init(index => { mCraft.Tamp = index + 1; Refresh(); });
         foreach (var slot in mCups)
         {
             var cup = slot;
@@ -127,8 +129,6 @@ public class UIPopupCoffeeMachine : UIWndBase, IUIParam<UIPopupCoffeeMachine.Par
         ClearExtras();
         mTemps.Mark(0);
         mCraft.Temp = TEMPS[0];
-        mBlends.Mark(0);
-        mTamps.Mark(0);
     }
 
     private void ClearExtras()
@@ -142,6 +142,7 @@ public class UIPopupCoffeeMachine : UIWndBase, IUIParam<UIPopupCoffeeMachine.Par
         RefreshOrders();
         RefreshDrinks();
         RefreshIngredients();
+        RefreshStrengths();
         RefreshMake();
         RefreshCups();
     }
@@ -194,7 +195,7 @@ public class UIPopupCoffeeMachine : UIWndBase, IUIParam<UIPopupCoffeeMachine.Par
     private void RefreshIngredients()
     {
         var storage = GameInstance.Model.Storage;
-        int extraKinds = mCraft.Extras.Count(level => level > 0);
+        int extraKinds = mCraft.GetExtraIndexes().Count;
         mTabs.SetText(0, Localize.Get("Delivery_TabBase"));
         mTabs.SetText(EXTRA_TAB, extraKinds > 0 ? $"{Localize.Get("Delivery_TabExtra")} {extraKinds}" : Localize.Get("Delivery_TabExtra"));
         bool isExtra = mTabs.Selected == EXTRA_TAB;
@@ -213,18 +214,34 @@ public class UIPopupCoffeeMachine : UIWndBase, IUIParam<UIPopupCoffeeMachine.Par
         }
 
         var extras = DeliveryModel.GetExtras();
-        mExtraCells.Show(extras.Count, (cell, i) =>
+        var picked = mCraft.GetExtraIndexes();
+        mExtraCells.Show(Balance.DeliveryExtraMax, (cell, i) =>
         {
-            var extra = extras[i];
-            int level = mCraft.GetExtra(i);
-            bool isLacking = extra.IngredientTid != 0 && storage.GetCount(extra.IngredientTid) == 0;
-            cell.Set(GetExtraIcon(extra), level == 0 ? extra.Name : Localize.Get(level == 1 ? "Delivery_Small" : "Delivery_Large"), () => OnClickExtra(i, isLacking), level > 0);
-            cell.SetDim(isLacking);
+            if (i >= picked.Count)
+            {
+                cell.Set(GameIcons.Get("lab_plus"), string.Empty, () => OpenExtra(UIPopupDrinkExtra.NONE));
+                return;
+            }
+            int index = picked[i];
+            var extra = extras[index];
+            int level = mCraft.GetExtra(index);
+            cell.Set(DeliveryModel.GetExtraIcon(extra), extra.Name, () => OpenExtra(index), true);
+            cell.SetCount(Localize.Get(level == 1 ? "Delivery_Small" : "Delivery_Large"));
+            cell.SetDim(!DeliveryModel.HasExtra(extra, level));
         });
     }
 
-    private static Sprite GetExtraIcon(DeliveryExtraRow extra) => extra.IngredientTid != 0
-        ? GameInstance.Model.Storage.GetIcon(extra.IngredientTid) : ExtensionUI.GetAtlasSprite("IngredientAtlas", extra.Icon);
+    // 고른 재료에 맞는 세기만 보여 준다. 음료를 바꿔도 같은 항목의 단계는 남는다.
+    private void RefreshStrengths()
+    {
+        var strengths = DeliveryModel.GetStrengths(mCraft.DrinkTid);
+        mEmptyStrength.SetActive(strengths.Count == 0);
+        mStrengthRows.Show(strengths, (row, strength) => row.Set(strength, mCraft.GetStrength(strength.Tid), level =>
+        {
+            mCraft.Strengths[strength.Tid] = level;
+            Refresh();
+        }));
+    }
 
     // 기본 재료는 레시피대로 들어가 바꿀 수 없으므로, 누르면 무엇인지만 알려 준다.
     private static string GetSlotText(int tid, bool isEmptyCup)
@@ -235,16 +252,11 @@ public class UIPopupCoffeeMachine : UIWndBase, IUIParam<UIPopupCoffeeMachine.Par
         return item.IsInfinite ? item.Name : Localize.Format("Delivery_SlotStock", item.Name, item.Count.Value);
     }
 
-    // 누를 때마다 조금 → 많이 → 빼기.
-    private void OnClickExtra(int index, bool isLacking)
+    // 추가 재료 고르기 창을 커피머신 위에 띄운다. index: 바꿀 재료(빈 칸이면 NONE).
+    private void OpenExtra(int index)
     {
-        if (isLacking && mCraft.GetExtra(index) == 0)
-        {
-            GameInstance.Model.Alert.ShowRefusal(Localize.Get("Common_NoStock"));
-            return;
-        }
-        mCraft.Extras[index] = (mCraft.GetExtra(index) + 1) % 3;
-        Refresh();
+        GameInstance.Sound.PlayUI(eUISound.Open);
+        UIMgr.Open<UIPopupDrinkExtra, UIPopupDrinkExtra.Param>(eUIType.PopupDrinkExtra, new UIPopupDrinkExtra.Param { Craft = mCraft, Index = index, OnChanged = Refresh });
     }
 
     private void RefreshMake()
@@ -275,7 +287,9 @@ public class UIPopupCoffeeMachine : UIWndBase, IUIParam<UIPopupCoffeeMachine.Par
         GameInstance.Sound.PlayUI(eUISound.Get);
 
         // 같은 음료를 이어서 만들 수 있도록 음료와 세기는 두고 추가 재료만 비운다.
-        mCraft = new DeliveryCupData { DrinkTid = cup.DrinkTid, Temp = cup.Temp, Blend = cup.Blend, Tamp = cup.Tamp };
+        mCraft = new DeliveryCupData { DrinkTid = cup.DrinkTid, Temp = cup.Temp };
+        foreach (var strength in cup.Strengths)
+            mCraft.Strengths[strength.Key] = strength.Value;
         ClearExtras();
         mTabs.Mark(0);
         mCup = cup;

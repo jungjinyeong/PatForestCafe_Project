@@ -18,9 +18,18 @@ MonoBehaviour:
     m_SubObjectType: 
     m_SubObjectGUID: 
     m_EditorAssetChanged: 0
-  mOrientMode: 0
+  mOrientMode: 1
   mFront: {fileID: 21300000, guid: 33cc72815e5b7104c897ae88e9142cc7, type: 3}
-  mBack: {fileID: 0}
-  mSide: {fileID: 0}
+  mBack: {fileID: 21300000, guid: 619290875e3a44c593a9d98165d3303c, type: 3}
+  mSide: {fileID: 21300000, guid: 50cc4f8110a14bf4b43c6f53feec2bc0, type: 3}
+  mSideLeft: {fileID: 21300000, guid: 149752b3fb6d4fbe83e28c8e9ca9ee39, type: 3}
+  mBackFrontLayer: {fileID: 0}
+  mSideFrontLayer: {fileID: 0}
+  mSideLeftFrontLayer: {fileID: 0}
+  mStateDirections: []
+  mShadowFront: {fileID: 21300000, guid: 8a21561ab2194d708cfe412a189865ba, type: 3}
+  mShadowBack: {fileID: 21300000, guid: f304a21288c84bd2944ebac8bd76457b, type: 3}
+  mShadowSide: {fileID: 21300000, guid: bdb76060c5bf4a0a89beaab1cf072c5d, type: 3}
+  mShadowSideLeft: {fileID: 21300000, guid: bdb76060c5bf4a0a89beaab1cf072c5d, type: 3}
   mFloorTile: {fileID: 0}
   mColorVariants: []

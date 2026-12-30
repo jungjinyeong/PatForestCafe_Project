@@ -4,9 +4,9 @@ using Sirenix.Utilities.Editor;
 using UnityEditor;
 using UnityEngine;
 
-// [FurnitureDirectionPreview] 필드(FurnitureVisualData '옆면') 아래에 방향별 결과 그림을 나란히 그린다.
+// [FurnitureDirectionPreview] 필드(FurnitureVisualData '옆면 (왼쪽)') 아래에 방향별 결과 그림을 나란히 그린다.
 // 그림 고르는 규칙은 PlaceableObject.ApplyOrientationSprite와 같다:
-// - 일반 가구: Down = 정면, Right = 옆면, Up = 뒷면, Left = 옆면 좌우반전
+// - 일반 가구: Down = 정면, Right = 옆면, Up = 뒷면, Left = 왼쪽 옆면(없으면 옆면 좌우반전)
 // - 벽가구: 정면 / 정면 좌우반전
 // - 회전 없음: 정면만
 // 비어 있는 그림은 정면, 정면도 없으면 프리팹의 SpriteRenderer 그림으로 대신한다(대신 쓴 칸은 라벨에 표시).
@@ -74,7 +74,7 @@ public class FurnitureDirectionPreviewDrawer : OdinAttributeDrawer<FurnitureDire
                 cells.Add(MakeCell("정면 (Down)", visual.Front, false, visual, prefabSprite));
                 cells.Add(MakeCell("오른쪽 (Right)", visual.Side, false, visual, prefabSprite));
                 cells.Add(MakeCell("뒷면 (Up)", visual.Back, false, visual, prefabSprite));
-                cells.Add(MakeCell("왼쪽 (Left)", visual.Side, true, visual, prefabSprite));
+                cells.Add(MakeCell("왼쪽 (Left)", visual.SideLeft != null ? visual.SideLeft : visual.Side, visual.SideLeft == null, visual, prefabSprite));
                 break;
             case CTable.eFurnitureOrientMode.FlipXOnly:
                 cells.Add(MakeCell("원본", visual.Front, false, visual, prefabSprite));

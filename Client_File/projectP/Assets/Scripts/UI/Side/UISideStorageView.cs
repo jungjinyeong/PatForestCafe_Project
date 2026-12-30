@@ -6,15 +6,18 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// 창고 패널: 원재료 / 가공품 / 빵 탭, 4열 칸, 고른 물건 설명. 첫 버튼은 지금 상태에 맞는 해결 화면으로 보낸다.
+// 창고 패널: 원재료 / 가공품 / 빵 탭, 4열 칸(가진 것만), 고른 물건 설명. 첫 버튼은 지금 상태에 맞는 해결 화면으로 보낸다.
 public class UISideStorageView : UISideView
 {
     [SerializeField] private UITabBar mTabs;
     [SerializeField] private ScrollRect mScroll;
     [SerializeField] private UIItemCell mCellTemplate;
     [SerializeField] private TextMeshProUGUI mTextMax;
+    [Tooltip("이 탭에 가진 것이 없을 때의 안내.")]
+    [SerializeField] private GameObject mEmpty;
 
     [Header("Info")]
+    [SerializeField] private GameObject mInfoRoot;
     [SerializeField] private UIPixelIcon mIcon;
     [SerializeField] private TextMeshProUGUI mTextName;
     [SerializeField] private TextMeshProUGUI mTextCount;
@@ -60,7 +63,8 @@ public class UISideStorageView : UISideView
 
     protected override void Refresh()
     {
-        var items = GameInstance.Model.Storage.GetByKind(mKind);
+        var items = GetItems(mKind);
+        mEmpty.SetActive(items.Count == 0);
         mCells.Show(items, (cell, item) =>
         {
             int count = item.Count.Value;
@@ -70,16 +74,22 @@ public class UISideStorageView : UISideView
         RefreshInfo(GameInstance.Model.Storage.Get(mSelectedTid));
     }
 
+    // 가지고 있는 것만 보여 준다. 고른 물건은 0개여도 남긴다(모자란 재료 알림에서 왔거나, 보는 동안 다 썼을 때).
+    private List<StorageItemData> GetItems(eStorageKind kind) =>
+        GameInstance.Model.Storage.GetByKind(kind).Where(i => i.Count.Value > 0 || i.Tid == mSelectedTid).ToList();
+
     private void SetKind(eStorageKind kind)
     {
         mKind = kind;
         mTabs.Mark((int)kind);
-        mSelectedTid = GameInstance.Model.Storage.GetByKind(kind).FirstOrDefault()?.Tid ?? 0;
+        mSelectedTid = 0;
+        mSelectedTid = GetItems(kind).FirstOrDefault()?.Tid ?? 0;
         mScroll.verticalNormalizedPosition = 1f;
     }
 
     private void RefreshInfo(StorageItemData item)
     {
+        mInfoRoot.SetActive(item != null);
         if (item == null)
             return;
 

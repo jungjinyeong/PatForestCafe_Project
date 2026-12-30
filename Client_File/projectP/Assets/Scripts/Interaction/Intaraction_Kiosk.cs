@@ -27,8 +27,9 @@ public class Intaraction_Kiosk : PaymentFacility, IPlacedBehaviour, IFurnitureSt
     // 영업하지 않을 때의 그림.
     public Sprite OffSprite => mOffSprite;
 
-    private void Awake()
+    protected override void Awake()
     {
+        base.Awake();
         mPlaceable = GetComponent<PlaceableObject>();
     }
 

@@ -18,17 +18,17 @@ public class ServiceLine
 
     private readonly List<Member> mMembers = new List<Member>();
     private readonly Transform mFront;
-    private readonly Vector3 mSlotStep;
+    private readonly Func<Vector3> mGetSlotStep;
     private Vector3 mLastFrontPosition;
 
     public bool HasRoom => mMembers.Count < MAX_WAITING + 1;
 
     // front: 시설 앞 칸(결제 웨이포인트) — 시설이 옮겨져도 칸 위치가 따라가도록 매번 현재 위치를 읽는다.
-    // slotStep: 대기 칸 사이 간격·방향(보통 시설에서 멀어지는 아래쪽).
-    public ServiceLine(Transform front, Vector3 slotStep)
+    // getSlotStep: 대기 칸 사이 간격·방향(보통 시설에서 멀어지는 쪽). 시설을 돌리면 바뀌므로 매번 읽는다.
+    public ServiceLine(Transform front, Func<Vector3> getSlotStep)
     {
         mFront = front;
-        mSlotStep = slotStep;
+        mGetSlotStep = getSlotStep;
         mLastFrontPosition = front != null ? front.position : Vector3.zero;
     }
 
@@ -70,13 +70,14 @@ public class ServiceLine
     {
         if (mFront != null)
             mLastFrontPosition = mFront.position;
-        return mLastFrontPosition + mSlotStep * Mathf.Max(0, slot);
+        return mLastFrontPosition + mGetSlotStep() * Mathf.Max(0, slot);
     }
 
     // 줄이 꽉 찼을 때 기다리는 자리: 맨 끝 대기 칸 한 칸 뒤에서 옆으로 조금씩 흩어진다.
     public Vector3 GetOverflowPosition()
     {
-        var side = new Vector3(-mSlotStep.y, mSlotStep.x, 0f).normalized;
+        var step = mGetSlotStep();
+        var side = new Vector3(-step.y, step.x, 0f).normalized;
         return GetSlotPosition(MAX_WAITING + 1) + side * UnityEngine.Random.Range(-0.6f, 0.6f);
     }
 
@@ -95,18 +96,18 @@ public class ServiceLine
 public class ServiceLineSet
 {
     private readonly Dictionary<Waypoint, ServiceLine> mLines = new Dictionary<Waypoint, ServiceLine>();
-    private readonly Vector3 mSlotStep;
+    private readonly Func<Vector3> mGetSlotStep;
 
-    public ServiceLineSet(Vector3 slotStep)
+    public ServiceLineSet(Func<Vector3> getSlotStep)
     {
-        mSlotStep = slotStep;
+        mGetSlotStep = getSlotStep;
     }
 
     public ServiceLine Get(Waypoint front)
     {
         if (!mLines.TryGetValue(front, out var line))
         {
-            line = new ServiceLine(front != null ? front.transform : null, mSlotStep);
+            line = new ServiceLine(front != null ? front.transform : null, mGetSlotStep);
             mLines[front] = line;
         }
         return line;

@@ -34,7 +34,9 @@ public class Intaraction_Counter : PaymentFacility
         }
 
         mBadge ??= WorldBadge.Create(transform, mBadgeOffset);
-        if (mBadge != null)
-            mBadge.Show(GameIcons.Get("world_cup"), true, GameInstance.Model.Drink.CanMakeAny() ? eBadgeMark.None : eBadgeMark.Bang);
+        if (mBadge == null)
+            return;
+        mBadge.SetPosition(ToFacingOverlay(mBadgeOffset));
+        mBadge.Show(GameIcons.Get("world_cup"), true, GameInstance.Model.Drink.CanMakeAny() ? eBadgeMark.None : eBadgeMark.Bang);
     }
 }

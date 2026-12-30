@@ -12,6 +12,7 @@ public class PlaceableObject : MonoBehaviour
     public const int LAYER_FURNITURE_MIN = LAYER_CARPET + 1;
     // 배치 칸 1칸의 월드 크기(배치 Grid cellSize). 손님 칸/회전 계산은 가구 루트 스케일과 무관하게 월드 거리로 칸을 센다.
     private const float CELL_WORLD_SIZE = 1f;
+    private const int DIRECTION_COUNT = 4;
     // sub가구는 베이스 레이어와 별개로 항상 가장 위에서 선택된다.
     private const int SUB_PICK_RANK = 1000;
 
@@ -21,6 +22,8 @@ public class PlaceableObject : MonoBehaviour
     public const int SORTING_FLOOR_TILE = -3;
     private const int SORTING_CARPET = -2;
     private const int SORTING_WALL = 0;
+    // 그림자는 카펫과 순서가 같다. 그림자 재질(FurnitureShadow.mat)이 나중에 그려지는 순번(Render Queue 3001)이라 언제나 카펫 위, 벽 타일맵(-1) 아래다.
+    private const int SORTING_SHADOW = SORTING_CARPET;
     // 벽지와 벽 가구(조명·창문·계단실·출입구)는 정렬 순서가 같다. 벽지 프리팹의 재질(Wallpaper.mat)이 먼저 그려지는 순번(Render Queue 2999)이라 벽지가 언제나 뒤다.
     // sub가구(소품)는 올라가는 베이스 가구(1)보다 위.
     private const int SORTING_SUB = 2;
@@ -36,6 +39,24 @@ public class PlaceableObject : MonoBehaviour
     private const float MOVE_LOCKED_ALPHA = 0.5f;
     // 들고 있는 동안 그림이 떠오르는 높이.
     private const float HOLD_HEIGHT = 4f * WorldMotion.DOT;
+
+    [Tooltip("가구와 함께 도는 자식 그림(계산대 뒤의 나고). 나머지 자식 그림은 본체 그림을 따라간다.")]
+    [SerializeField] private RotatingPart[] mRotatingParts = new RotatingPart[0];
+    [Tooltip("안에 사람이 서는 가구(ㄷ자 계산대)의 앞쪽 부분. 그림은 아트 설정의 '앞쪽 그림'에서 방향마다 고른다. 없으면 비워 둔다.")]
+    [SerializeField] private SpriteRenderer mFrontLayer;
+    [Tooltip("막대·말풍선이 따라갈 기준점(계산기 위)의 방향별 자리. 순서는 정면, 오른쪽, 뒷면, 왼쪽. 비워 두면 가로 위치만 돌린다.")]
+    [SerializeField] private Vector2[] mOverlayAnchors = new Vector2[0];
+
+    [Tooltip("가구 밑 그림자의 재질. 그림자 그림은 아트 설정에서 방향마다 고른다.")]
+    [SerializeField] private Material mShadowMaterial;
+
+    [System.Serializable]
+    private struct RotatingPart
+    {
+        public SpriteRenderer Renderer;
+        [Tooltip("방향별 자리(정면, 오른쪽, 뒷면, 왼쪽). 비워 두면 정면 자리를 가구 중심으로 돌린다.")]
+        public Vector2[] Positions;
+    }
 
     [Header("Clearance")]
     [Tooltip("다른 가구를 놓지 못하게 비워둘 칸. 가구 정면이 아래(Down)일 때 기준, 가구 좌하단 칸이 (0,0). 예: 왼쪽 (-1,0), 아래 (0,-1).\n" +
@@ -89,6 +110,10 @@ public class PlaceableObject : MonoBehaviour
     private Vector2 mBaseColliderOffset;
     private Vector2 mBaseColliderSize;
     private Sprite mBaseSprite;
+    private int[] mRotatingPartBaseOrders;
+    // 바닥 그림자. 아트 설정에 그림자가 있을 때만 만든다. 그림이 떠오르거나 뛰어도 바닥에 남도록 mPictureParts에는 넣지 않는다.
+    private SpriteRenderer mShadow;
+    private Vector3 mPictureBasePosition;
 
     // 방향 = Down 기준 반시계 90° 회전 횟수(eFurnitureDirection 값). R은 시계 방향(Down→Left→Up→Right)으로 돈다.
     private CTable.eFurnitureDirection mDirection = CTable.eFurnitureDirection.Down;
@@ -272,6 +297,26 @@ public class PlaceableObject : MonoBehaviour
 
         RefreshAccessOffsets();
         ApplyOrientationSprite();
+        ApplyRotatingPartOrder();
+        ApplyPicturePositions();
+    }
+
+    // 정면(Down) 기준 방향 벡터를 지금 방향으로 돌린다(결제 줄이 서는 방향 등).
+    public Vector3 RotateToFacing(Vector3 vector)
+    {
+        Vector2 rotated = RotateCounterClockwise(vector, (int)mDirection);
+        return new Vector3(rotated.x, rotated.y, vector.z);
+    }
+
+    // 정면 기준으로 정한 막대·말풍선 자리를 지금 방향의 그림에 맞춘다.
+    // 가로 위치만 가구를 따라 돌고 높이는 그대로 둔다. 옆면에서는 가구 길이가 비스듬히 눌려 보이므로 절반만 옮긴다.
+    public Vector3 ToFacingOverlay(Vector3 offset)
+    {
+        if (mOverlayAnchors.Length == DIRECTION_COUNT)
+            return offset + (Vector3)(mOverlayAnchors[(int)mDirection] - mOverlayAnchors[0]);
+
+        Vector2 along = RotateCounterClockwise(new Vector2(offset.x, 0f), (int)mDirection);
+        return new Vector3(along.x, offset.y + along.y * 0.5f, offset.z);
     }
 
     // 회전 기준값은 프리팹 원래 상태(Down)에서 한 번만 잡는다(Awake). 이후 회전은 항상 이 값에서 다시 계산한다.
@@ -289,6 +334,8 @@ public class PlaceableObject : MonoBehaviour
         mBaseColliderOffset = mCollider != null ? mCollider.offset : Vector2.zero;
         mBaseColliderSize = mCollider != null ? mCollider.size : Vector2.one;
         mBaseSprite = mSpriteRenderer != null ? mSpriteRenderer.sprite : null;
+        mPictureBasePosition = mSpriteRenderer != null ? mSpriteRenderer.transform.localPosition : Vector3.zero;
+        mRotatingPartBaseOrders = System.Array.ConvertAll(mRotatingParts, part => part.Renderer != null ? part.Renderer.sortingOrder : 0);
 
         foreach (Transform child in transform)
         {
@@ -351,7 +398,7 @@ public class PlaceableObject : MonoBehaviour
     }
 
     // 회전 방식별 그림(아트 설정 FurnitureVisualData). 벽지처럼 여러 가구가 프리팹 하나를 같이 쓰는 경우에도 이 경로로 그림만 바꿔 끼운다.
-    // - DirectionalSprite: Down = Front, Up = Back, Right = Side, Left = Side 좌우반전. 픽셀아트라 그림 자체는 돌리지 않는다.
+    // - DirectionalSprite: Down = Front, Up = Back, Right = Side, Left = SideLeft(없으면 Side 좌우반전). 픽셀아트라 그림 자체는 돌리지 않는다.
     // - FlipXOnly: Front + 좌우반전
     // 그림이 비어 있으면 Front, Front도 없으면 프리팹에 지정된 그림을 쓴다.
     private void ApplyOrientationSprite()
@@ -359,28 +406,52 @@ public class PlaceableObject : MonoBehaviour
         if (mSpriteRenderer == null)
             return;
 
-        var mode = OrientMode;
+        // 상태 그림(키오스크·출입구 영업 상태, 우편함 주문 유무). 돌려 놓은 가구는 그 상태의 방향별 그림을 쓴다.
+        Sprite state = mStateSprite?.CurrentSprite;
         Sprite sprite = null;
         bool flipX = mFlipX;
 
-        if (mode == CTable.eFurnitureOrientMode.DirectionalSprite)
-        {
-            if (mDirection == CTable.eFurnitureDirection.Up)
-                sprite = mVisual.GetBack(mColorIndex);
-            else if (mDirection == CTable.eFurnitureDirection.Right || mDirection == CTable.eFurnitureDirection.Left)
-                sprite = mVisual.GetSide(mColorIndex);
-            flipX = mDirection == CTable.eFurnitureDirection.Left;
-        }
+        if (OrientMode == CTable.eFurnitureOrientMode.DirectionalSprite)
+            sprite = mVisual.GetDirectional(mDirection, mColorIndex, state, out flipX);
+
+        if (sprite == null)
+            sprite = state;
 
         if (sprite == null && mVisual != null)
             sprite = mVisual.GetFront(mColorIndex);
 
-        // 상태 그림(키오스크·출입구 영업 상태, 우편함 주문 유무)이 있으면 그걸 우선한다.
-        if (mStateSprite != null && mStateSprite.CurrentSprite != null)
-            sprite = mStateSprite.CurrentSprite;
-
         mSpriteRenderer.sprite = sprite != null ? sprite : mBaseSprite;
         mSpriteRenderer.flipX = flipX;
+        if (mFrontLayer != null)
+            mFrontLayer.sprite = mVisual != null ? mVisual.GetFrontLayer(mDirection) : null;
+        ApplyShadowSprite();
+    }
+
+    private void ApplyShadowSprite()
+    {
+        // 벽에 거는 가구와 바닥에 깔리는 가구는 아트 설정에 그림자가 없다.
+        Sprite shadow = mVisual != null ? mVisual.GetShadow(mDirection) : null;
+        if (mShadow == null)
+        {
+            if (shadow == null || mShadowMaterial == null)
+                return;
+            mShadow = CreateShadow();
+        }
+        mShadow.sprite = shadow;
+    }
+
+    private SpriteRenderer CreateShadow()
+    {
+        var shadowObject = new GameObject("Shadow");
+        shadowObject.layer = gameObject.layer;
+        shadowObject.transform.SetParent(transform, false);
+        var shadow = shadowObject.AddComponent<SpriteRenderer>();
+        shadow.sharedMaterial = mShadowMaterial;
+        shadow.sortingLayerID = mSpriteRenderer.sortingLayerID;
+        shadow.sortingOrder = SORTING_SHADOW;
+        shadow.color = new Color(1f, 1f, 1f, mSpriteRenderer.color.a);
+        shadowObject.transform.localPosition = mPictureBasePosition + new Vector3(0f, GetFootShift(), 0f);
+        return shadow;
     }
 
     // 벽지/바닥타일/카펫처럼 면에 깔리는 가구만 정렬 순서를 레이어에 맞춰 덮어쓴다.
@@ -615,6 +686,11 @@ public class PlaceableObject : MonoBehaviour
         if (mIsMoveLocked)
             color.a *= MOVE_LOCKED_ALPHA;
         mSpriteRenderer.color = color;
+        if (mFrontLayer != null)
+            mFrontLayer.color = color;
+        // 그림자는 색은 그대로 두고 흐려지는 정도만 따라간다.
+        if (mShadow != null)
+            mShadow.color = new Color(1f, 1f, 1f, color.a);
     }
 
     // 누르고 있는 동안 한 칸 내려간다.
@@ -638,10 +714,57 @@ public class PlaceableObject : MonoBehaviour
             return;
 
         mPictureHeight = height;
+        ApplyPicturePositions();
+    }
+
+    // 돌려서 세로 칸 수가 달라지면 그림의 바닥을 새 칸의 맨 아랫줄에 맞춘다.
+    private void ApplyPicturePositions()
+    {
+        float footShift = GetFootShift();
+        var shift = new Vector3(0f, mPictureHeight + footShift, 0f);
+        if (mShadow != null)
+            mShadow.transform.localPosition = mPictureBasePosition + new Vector3(0f, footShift, 0f);
         foreach (var (part, position) in mPictureParts)
         {
-            if (part != null)
-                part.localPosition = position + new Vector3(0f, height, 0f);
+            if (part == null)
+                continue;
+
+            part.localPosition = TryGetRotatedPosition(part, position, out var rotated)
+                ? rotated + new Vector3(0f, mPictureHeight, 0f)
+                : position + shift;
+        }
+    }
+
+    // sub가구는 돌지 않고 mBaseFootprint도 쓰지 않는다.
+    private float GetFootShift() => mIsSubFurniture ? 0f : (mBaseFootprint.y - mFootprint.y) * 0.5f;
+
+    private bool TryGetRotatedPosition(Transform part, Vector3 basePosition, out Vector3 rotated)
+    {
+        foreach (var rotating in mRotatingParts)
+        {
+            if (rotating.Renderer == null || rotating.Renderer.transform != part)
+                continue;
+
+            rotated = rotating.Positions != null && rotating.Positions.Length == DIRECTION_COUNT
+                ? (Vector3)rotating.Positions[(int)mDirection]
+                : RotateToFacing(basePosition);
+            return true;
+        }
+        rotated = basePosition;
+        return false;
+    }
+
+    // 정면에서는 가구 뒤에 가려지고, 돌리면 옆이나 앞으로 나오므로 본체와 같은 순서로 올린다.
+    private void ApplyRotatingPartOrder()
+    {
+        for (int i = 0; i < mRotatingParts.Length; i++)
+        {
+            if (mRotatingParts[i].Renderer == null)
+                continue;
+
+            mRotatingParts[i].Renderer.sortingOrder = mDirection == CTable.eFurnitureDirection.Down || mSpriteRenderer == null
+                ? mRotatingPartBaseOrders[i]
+                : mSpriteRenderer.sortingOrder;
         }
     }
 

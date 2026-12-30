@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9a68d77fdd620a74aaa3ef9b8f54637f, type: 3}
+  m_Name: FV_counter_u_modern
+  m_EditorClassIdentifier: Assembly-CSharp::FurnitureVisualData
+  mPrefab:
+    m_AssetGUID: a3c1ebea96d92bc4fb1296bf0a6974cf
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  mOrientMode: 1
+  mFront: {fileID: 21300000, guid: c5a4754f8d12446cbe3c188b20937f9f, type: 3}
+  mBack: {fileID: 21300000, guid: 3fb7c6e1fd404207806f9be06d036c95, type: 3}
+  mSide: {fileID: 21300000, guid: ac6c1f224d8d46409bfbbfa3b86dbb7a, type: 3}
+  mSideLeft: {fileID: 21300000, guid: 8c96877eb786434cb9bb405383440a84, type: 3}
+  mBackFrontLayer: {fileID: 21300000, guid: fa29f07f254e45c89ae93fd24c93736f, type: 3}
+  mSideFrontLayer: {fileID: 21300000, guid: 60d04dffa8944e2fa6575d1d15691a7a, type: 3}
+  mSideLeftFrontLayer: {fileID: 21300000, guid: 194560b2f27146c69ee88d3e1eeeff11, type: 3}
+  mStateDirections: []
+  mShadowFront: {fileID: 21300000, guid: 1dd36c890cb049f3af57aeb457ff6fcb, type: 3}
+  mShadowBack: {fileID: 21300000, guid: 69c58c412f224f4aac21592317390378, type: 3}
+  mShadowSide: {fileID: 21300000, guid: 520f41e4bd574611aa1c937235f39ad6, type: 3}
+  mShadowSideLeft: {fileID: 21300000, guid: bde63eb409734dfbaeb7cd082cb36d97, type: 3}
+  mFloorTile: {fileID: 0}
+  mColorVariants: []

@@ -27,6 +27,7 @@ public static class Balance
     public static float BakeTime => Get("BakeTime", 90f) * ProductionTimeRate;
     public static int BreadPerTray => GetInt("BreadPerTray", 10);
     public static int BreadExtraMax => GetInt("BreadExtraMax", 4);
+    public static int DeliveryExtraMax => GetInt("DeliveryExtraMax", 4);
     public static int StorageMax => GetInt("StorageMax", 999);
     public static int StandSlots => GetInt("StandSlots", 6);
 

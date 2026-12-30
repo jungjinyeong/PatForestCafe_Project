@@ -5,7 +5,7 @@ using TMPro;
 using UniRx;
 using UnityEngine;
 
-// 조리실 가공 시설을 누르면 창 대신 시설 둘레에 뜨는 조작판.
+// 조리실 가공 시설을 누르면 창 대신 시설 둘레에 뜨는 조작판. 열 때 자리를 잡고, 그 뒤에는 화면을 움직이거나 줌해도 따라가지 않는다.
 // 위에는 지금 하는 일과 가공품 칸, 아래에는 재료·목표·담당 직원·한 번 더 받기가 붙는다. 아직 열지 않은 시설은 UIWorldCard를 쓴다.
 public class UIKitchenPanel : MonoBehaviour
 {
@@ -45,6 +45,10 @@ public class UIKitchenPanel : MonoBehaviour
     private Camera mCamera;
     private FurnitureTarget mTarget;
     private Intaraction_KitchenFacility mFacility;
+    // 열 때 잡은 자리(mArea 기준): 가운데 x, 위쪽 칸의 아래 끝, 나무판의 위 끝.
+    private float mAnchorX;
+    private float mTopBottom;
+    private float mPlankTop;
     // 열릴 때 아래에서 올라오는 동안 제자리에서 벗어난 높이.
     private readonly SerialDisposable mRising = new SerialDisposable();
     private float mOffsetY;
@@ -86,6 +90,8 @@ public class UIKitchenPanel : MonoBehaviour
             GameInstance.Sound.PlayUI(eUISound.Open);
             mRising.Disposable = UIMotion.RiseCard(offset => mOffsetY = offset).Subscribe();
         }
+        // 이미 열린 시설을 다시 누르면 지금 시설이 보이는 자리로 옮겨 온다.
+        Anchor();
         Draw();
         return true;
     }
@@ -240,14 +246,21 @@ public class UIKitchenPanel : MonoBehaviour
 
     private void OpenStaff() => LobbyNavigator.OpenStaff(mFacility.Data.Post);
 
-    private void Place()
+    // 지금 화면에서 시설이 보이는 자리를 기억한다.
+    private void Anchor()
     {
         var bounds = mTarget.TargetBounds;
         Vector2 min = ToArea(bounds.min);
         Vector2 max = ToArea(bounds.max);
-        float centerX = (min.x + max.x) * 0.5f;
-        PlaceAt(mTop, centerX, max.y + TOP_GAP);
-        PlaceAt(mPlank, centerX, min.y - BOTTOM_GAP - mPlank.rect.height);
+        mAnchorX = (min.x + max.x) * 0.5f;
+        mTopBottom = max.y + TOP_GAP;
+        mPlankTop = min.y - BOTTOM_GAP;
+    }
+
+    private void Place()
+    {
+        PlaceAt(mTop, mAnchorX, mTopBottom);
+        PlaceAt(mPlank, mAnchorX, mPlankTop - mPlank.rect.height);
     }
 
     // bottom: 아래 끝의 높이. 게임 화면 밖으로 나가지 않게 한다.

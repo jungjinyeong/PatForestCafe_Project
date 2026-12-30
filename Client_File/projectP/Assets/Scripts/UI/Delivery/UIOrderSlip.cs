@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using CTable;
 using Extension;
 using TMPro;
@@ -14,7 +15,7 @@ public class UIOrderSlip : MonoBehaviour
     [SerializeField] private TextMeshProUGUI mTextName;
     [SerializeField] private UIInfoRow mRowTemp;
     [SerializeField] private UIInfoRow mRowExtra;
-    [Tooltip("블렌더와 탬핑을 짐작하는 한 줄.")]
+    [Tooltip("세기 항목마다 단계를 짐작하는 말.")]
     [SerializeField] private TextMeshProUGUI mTextHint;
     [Tooltip("보낼 컵을 고르는 동안 힌트 대신 보이는 \"여기로 보내기\".")]
     [SerializeField] private GameObject mSendMark;
@@ -34,7 +35,8 @@ public class UIOrderSlip : MonoBehaviour
         mIcon.Set(GameInstance.Model.Drink.GetIcon(order.ResultTid));
         mTextName.SetTextEx(order.DrinkName);
         mRowTemp.Set(Localize.Get("Delivery_Temp"), UIOrderCard.GetTempText(order.Temp), craft != null && craft.Temp == order.Temp ? UIColors.GOOD : UIColors.TEXT);
-        mRowExtra.Set(Localize.Get("Delivery_Extra"), UIOrderCard.GetExtraText(order), craft != null && craft.IsSameExtras(order) ? UIColors.GOOD : UIColors.TEXT);
+        var extras = UIOrderCard.GetExtraTexts(order);
+        mRowExtra.Set(Localize.Get("Delivery_Extra"), extras.Count > 0 ? string.Join("\n", extras) : Localize.Get("Common_None"), craft != null && craft.IsSameExtras(order) ? UIColors.GOOD : UIColors.TEXT);
         mTextHint.SetTextEx(GetHintText(order));
         mTextHint.gameObject.SetActive(!isSending);
         mSendMark.SetActive(isSending);
@@ -42,7 +44,7 @@ public class UIOrderSlip : MonoBehaviour
 
     public bool Contains(Vector2 screenPosition) => gameObject.activeInHierarchy && RectTransformUtility.RectangleContainsScreenPoint((RectTransform)transform, screenPosition, null);
 
-    // "부드럽고 진하게"
+    // “진하게, 거품 가득, 아주 달게”
     private static string GetHintText(DrinkCraftData craft) =>
-        $"“{Localize.Get("Delivery_HintBlend" + craft.Blend)} {Localize.Get("Delivery_HintTamp" + craft.Tamp)}”";
+        $"“{string.Join(", ", DeliveryModel.GetStrengths(craft.DrinkTid).Select(s => DrinkStrengthText.GetHint(s, craft.GetStrength(s.Tid))))}”";
 }

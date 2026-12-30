@@ -45,7 +45,7 @@ public static class BookCatalog
     {
         switch (book)
         {
-            case eBookType.Ingredient: return IsIngredientFound(id);
+            case eBookType.Ingredient: return Model.Storage.IsIngredientFound(id);
             case eBookType.Dessert:
             case eBookType.Drink: return Model.RecipeBook.IsDiscovered(id);
             default:
@@ -139,21 +139,6 @@ public static class BookCatalog
         if (Model.Drink.GetIceCount(drinkTid) > 0)
             tids.Add(DrinkModel.ICE_INGREDIENT_TID);
         return string.Join(", ", tids.GroupBy(tid => tid).Select(g => g.Count() > 1 ? $"{Model.Storage.GetName(g.Key)} {g.Count()}" : Model.Storage.GetName(g.Key)));
-    }
-
-    // 가지고 있거나 지금 구할 길이 열려 있으면 찾은 것으로 본다.
-    private static bool IsIngredientFound(int tid)
-    {
-        var row = GameInstance.Table.Get<IngredientRow>(tid);
-        if (row == null || Model.Storage.GetCount(tid) > 0)
-            return row != null;
-        switch (row.Place)
-        {
-            case eIngredientPlace.Farm:
-            case eIngredientPlace.Ranch: return Model.Farm.IsSeedUnlocked(tid);
-            case eIngredientPlace.Kitchen: return Model.Kitchen.GetMaker(tid)?.IsUnlocked.Value ?? false;
-            default: return row.UnlockStage <= Model.Cafe.Stage.Value;
-        }
     }
 
     private static int GetPlacedCount(int id) => Model.Kitchen.GetByFurniture(id) != null

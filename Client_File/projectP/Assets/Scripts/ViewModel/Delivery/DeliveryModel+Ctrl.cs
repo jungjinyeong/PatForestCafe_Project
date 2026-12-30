@@ -1,13 +1,14 @@
 using System.Collections.Generic;
 using System.Linq;
 using CTable;
+using Extension;
 using UniRx;
 using UnityEngine;
 
 public partial class DeliveryModel
 {
-    // 추가 재료가 0·1·2가지 붙을 확률(%).
-    private static readonly int[] EXTRA_KIND_WEIGHTS = { 40, 45, 15 };
+    // 추가 재료가 0·1·2·3·4가지 붙을 확률(%). 한 잔에 넣을 수 있는 수(Balance.DeliveryExtraMax)를 넘지 않는다.
+    private static readonly int[] EXTRA_KIND_WEIGHTS = { 30, 35, 20, 10, 5 };
 
     public IEnumerable<DeliveryOrderData> NewOrders => mOrders.Where(o => !o.IsAccepted);
     public IEnumerable<DeliveryOrderData> AcceptedOrders => mOrders.Where(o => o.IsAccepted);
@@ -20,6 +21,16 @@ public partial class DeliveryModel
     {
         var table = GameInstance.Table?.GetTable<DeliveryExtraRow>();
         return table == null ? new List<DeliveryExtraRow>() : table.All.Values.OrderBy(r => r.Tid).ToList();
+    }
+
+    // 그 음료의 재료에 맞는 세기 항목(원두 → 탬핑, 우유 → 거품 …).
+    public static List<DrinkStrengthRow> GetStrengths(int drinkTid)
+    {
+        var table = GameInstance.Table?.GetTable<DrinkStrengthRow>();
+        if (table == null || drinkTid == 0)
+            return new List<DrinkStrengthRow>();
+        var tids = GameInstance.Model.Drink.GetBaseIngredientTids(drinkTid);
+        return table.All.Values.Where(r => r.Ingredients.Any(tids.Contains)).OrderBy(r => r.Tid).ToList();
     }
 
     #region 요청
@@ -40,15 +51,17 @@ public partial class DeliveryModel
             OrderNo = mNextOrderNo++,
             DrinkTid = GameInstance.Model.Drink.GetGroupTid(drinkTid),
             Temp = GameInstance.Model.Drink.Get(drinkTid).Row.DrinkTempType,
-            Blend = Random.Range(1, LEVEL_COUNT + 1),
-            Tamp = Random.Range(1, LEVEL_COUNT + 1),
         };
+        foreach (var strength in GetStrengths(order.DrinkTid))
+            order.Strengths[strength.Tid] = Random.Range(1, LEVEL_COUNT + 1);
 
+        // 아직 구할 수 없는 재료는 주문에 나오지 않는다.
         var extras = GetExtras();
         for (int i = 0; i < extras.Count; i++)
             order.Extras.Add(0);
-        int kinds = Mathf.Min(PickIndex(EXTRA_KIND_WEIGHTS), extras.Count);
-        foreach (int index in Enumerable.Range(0, extras.Count).OrderBy(_ => Random.value).Take(kinds))
+        int kinds = Mathf.Min(PickIndex(EXTRA_KIND_WEIGHTS), Balance.DeliveryExtraMax);
+        foreach (int index in Enumerable.Range(0, extras.Count)
+            .Where(i => extras[i].IngredientTid == 0 || GameInstance.Model.Storage.IsIngredientFound(extras[i].IngredientTid)).OrderBy(_ => Random.value).Take(kinds))
             order.Extras[index] = Random.Range(1, 3);
 
         mOrders.Add(order);
@@ -102,6 +115,13 @@ public partial class DeliveryModel
         }
         return counts;
     }
+
+    public static Sprite GetExtraIcon(DeliveryExtraRow extra) => extra.IngredientTid != 0
+        ? GameInstance.Model.Storage.GetIcon(extra.IngredientTid) : ExtensionUI.GetAtlasSprite("IngredientAtlas", extra.Icon);
+
+    // 창고에 그만큼 있는지. 재료를 세지 않는 것(소금)은 늘 있다.
+    public static bool HasExtra(DeliveryExtraRow extra, int level) =>
+        extra.IngredientTid == 0 || GameInstance.Model.Storage.HasEnough(extra.IngredientTid, GetExtraCount(extra, level));
 
     public static int GetExtraCount(DeliveryExtraRow extra, int level) => level == 1 ? extra.SmallCount : level >= 2 ? extra.LargeCount : 0;
 
@@ -157,7 +177,7 @@ public partial class DeliveryModel
         return true;
     }
 
-    // ★1 = 보냄(다른 음료도 1개), ★2 = 블렌더·탬핑이 맞음, ★3 = 온도와 추가 재료의 종류·양까지 같음.
+    // ★1 = 보냄(다른 음료도 1개), ★2 = 그 음료의 세기 항목이 모두 맞음, ★3 = 온도와 추가 재료의 종류·양까지 같음.
     public static int Evaluate(DrinkCraftData cup, DrinkCraftData order, out string reasonKey)
     {
         if (cup.DrinkTid != order.DrinkTid)
@@ -165,10 +185,10 @@ public partial class DeliveryModel
             reasonKey = "Delivery_ReviewWrongDrink";
             return 1;
         }
-        if (cup.Blend != order.Blend || cup.Tamp != order.Tamp)
+        var wrongs = GetStrengths(order.DrinkTid).Where(s => cup.GetStrength(s.Tid) != order.GetStrength(s.Tid)).ToList();
+        if (wrongs.Count > 0)
         {
-            reasonKey = cup.Blend != order.Blend && cup.Tamp != order.Tamp ? "Delivery_ReviewBoth"
-                : cup.Blend != order.Blend ? "Delivery_ReviewBlend" : "Delivery_ReviewTamp";
+            reasonKey = wrongs.Count > 1 ? "Delivery_ReviewBoth" : wrongs[0].ReviewKey;
             return 1;
         }
         if (cup.Temp != order.Temp || !cup.IsSameExtras(order))
@@ -282,22 +302,28 @@ public partial class DeliveryModel
     {
         entry.DrinkTid = craft.DrinkTid;
         entry.Temp = craft.Temp;
-        entry.Blend = craft.Blend;
-        entry.Tamp = craft.Tamp;
+        entry.Strengths = GetStrengths(craft.DrinkTid).Select(r => new DrinkStrengthSaveEntry { Tid = r.Tid, Level = craft.GetStrength(r.Tid) }).ToList();
         entry.Extras = new List<int>(craft.Extras);
         return entry;
     }
 
-    // 옛 형식(블렌더·탬핑이 없는 요청)이나 표에 없는 음료면 버린다.
+    // 세기를 읽을 수 없는 옛 형식이나 표에 없는 음료면 버린다.
     private static bool Read(DeliveryOrderSaveEntry entry, DrinkCraftData craft)
     {
-        if (GameInstance.Model.Drink.Get(entry.DrinkTid) == null || entry.Blend < 1 || entry.Tamp < 1)
+        bool isOld = entry.Strengths.Count == 0;
+        if (GameInstance.Model.Drink.Get(entry.DrinkTid) == null || isOld && (entry.Blend < 1 || entry.Tamp < 1))
             return false;
 
         craft.DrinkTid = GameInstance.Model.Drink.GetGroupTid(entry.DrinkTid);
         craft.Temp = entry.Temp;
-        craft.Blend = Mathf.Min(entry.Blend, LEVEL_COUNT);
-        craft.Tamp = Mathf.Min(entry.Tamp, LEVEL_COUNT);
+        // 블렌더·탬핑으로 저장된 것은 원두 항목에 탬핑을, 나머지 항목에 블렌더 단계를 옮긴다.
+        if (isOld)
+        {
+            foreach (var strength in GetStrengths(craft.DrinkTid))
+                craft.Strengths[strength.Tid] = Mathf.Clamp(strength.Tid == TAMPING_TID ? entry.Tamp : entry.Blend, 1, LEVEL_COUNT);
+        }
+        foreach (var strength in entry.Strengths)
+            craft.Strengths[strength.Tid] = Mathf.Clamp(strength.Level, 1, LEVEL_COUNT);
         craft.Extras.AddRange(entry.Extras.Select(e => Mathf.Clamp(e, 0, 2)));
         return true;
     }

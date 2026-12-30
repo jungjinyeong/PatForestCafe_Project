@@ -157,9 +157,19 @@ public class DeliveryOrderSaveEntry
     public bool IsAccepted;
     public int DrinkTid;
     public eDrinkTempType Temp;
+    public List<DrinkStrengthSaveEntry> Strengths = new List<DrinkStrengthSaveEntry>();
+    // 옛 세이브의 블렌더·탬핑. 읽기만 한다(Strengths가 비어 있을 때).
     public int Blend;
     public int Tamp;
     public List<int> Extras = new List<int>();
+}
+
+// 세기 항목(DrinkStrength.csv) 하나와 고른 단계(1~3).
+[Serializable]
+public class DrinkStrengthSaveEntry
+{
+    public int Tid;
+    public int Level;
 }
 
 [Serializable]

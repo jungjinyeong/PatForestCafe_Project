@@ -51,9 +51,12 @@ public class UIWorldHover : MonoBehaviour
         if (mOutline == null)
             mOutline = WorldOutline.Create(mOutlineMaterial);
         mOutline.Show(target?.TargetRenderer);
-        mTag.gameObject.SetActive(target != null);
-        if (target != null)
-            PlaceTag(target);
+        // 이름이 늘 보이는 대상(밭·목장 칸)은 이름을 주지 않는다. 테두리만 두른다.
+        string text = target?.TargetName;
+        bool hasName = !string.IsNullOrEmpty(text);
+        mTag.gameObject.SetActive(hasName);
+        if (hasName)
+            PlaceTag(target, text);
     }
 
     private void OnDisable()
@@ -74,9 +77,8 @@ public class UIWorldHover : MonoBehaviour
         return RectTransformUtility.RectangleContainsScreenPoint(mArea, pointer, null) ? WorldPicker.Pick(mCamera.ScreenToWorldPoint(pointer)) : null;
     }
 
-    private void PlaceTag(IWorldTarget target)
+    private void PlaceTag(IWorldTarget target, string text)
     {
-        string text = target.TargetName;
         if (mTextName.text != text)
         {
             mTextName.SetTextEx(text);

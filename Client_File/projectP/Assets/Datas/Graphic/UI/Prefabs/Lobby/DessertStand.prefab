@@ -153,9 +153,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ec6c4ea78a0a87b46a0ccef94246c067, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Intaraction_DessertStand
-  mTableId: 0
   mRootTransform: {fileID: 6132976024911813634}
-  mDessertPrefab: {fileID: 3164068087852033290, guid: 20c412f2edafebc48ab7d402ddf95141, type: 3}
+  mSpawnSpacingX: 0.6
+  mSpawnSpacingY: 0.4
+  mSpawnPerRow: 3
+  mSortingOffset: 1
+  mGaugeOffset: {x: 0, y: -0.2, z: 0}
+  mGaugeSize: {x: 1.5, y: 0.1875}
 --- !u!1 &6132976024911813640
 GameObject:
   m_ObjectHideFlags: 0
@@ -202,5 +206,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Waypoint
   mWaypointType: 196609
   mScale: 1
-  mTableId: 0
   mNeighbors: []

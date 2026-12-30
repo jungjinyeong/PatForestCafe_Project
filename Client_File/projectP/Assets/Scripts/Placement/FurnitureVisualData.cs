@@ -30,10 +30,52 @@ public class FurnitureVisualData : ScriptableObject
     [LabelText("뒷면")]
     [PropertyTooltip("뒷면(위를 보는 방향) 그림. 비어 있으면 정면 그림을 쓴다. 회전 방식이 '일반 가구'일 때만 쓴다.")]
     [SerializeField] private Sprite mBack;
-    [LabelText("옆면")]
-    [PropertyTooltip("옆면 그림(오른쪽을 보는 방향 기준, 왼쪽은 FlipX). 비어 있으면 정면 그림을 쓴다. 회전 방식이 '일반 가구'일 때만 쓴다.")]
-    [FurnitureDirectionPreview]
+    [LabelText("옆면 (오른쪽)")]
+    [PropertyTooltip("오른쪽을 보는 옆면 그림. 비어 있으면 정면 그림을 쓴다. 회전 방식이 '일반 가구'일 때만 쓴다.")]
     [SerializeField] private Sprite mSide;
+    [LabelText("옆면 (왼쪽)")]
+    [PropertyTooltip("왼쪽을 보는 옆면 그림. 비어 있으면 오른쪽 옆면을 좌우반전해서 쓴다.")]
+    [FurnitureDirectionPreview]
+    [SerializeField] private Sprite mSideLeft;
+
+    // 상태 그림(꺼진 키오스크, 빈 우편함 등) 1개의 방향별 그림.
+    [System.Serializable]
+    public class StateDirectionSprites
+    {
+        [LabelText("상태 정면")]
+        [PropertyTooltip("프리팹의 시설 컴포넌트에 넣은 상태 그림(예: 꺼진 키오스크). 이 그림을 보여 줄 차례에 방향별 그림을 아래에서 고른다.")]
+        public Sprite State;
+        [LabelText("뒷면")]
+        public Sprite Back;
+        [LabelText("옆면 (오른쪽)")]
+        public Sprite Side;
+        [LabelText("옆면 (왼쪽)")]
+        public Sprite SideLeft;
+    }
+
+    [LabelText("앞쪽 그림 (뒷면)")]
+    [PropertyTooltip("안에 사람이 서는 가구(ㄷ자 계산대)만 쓴다. 안에 선 사람보다 앞에 겹쳐 그릴 부분이고, 그림 아래쪽이 가구 그림 아래쪽과 맞아야 한다.")]
+    [SerializeField] private Sprite mBackFrontLayer;
+    [LabelText("앞쪽 그림 (오른쪽)")]
+    [SerializeField] private Sprite mSideFrontLayer;
+    [LabelText("앞쪽 그림 (왼쪽)")]
+    [SerializeField] private Sprite mSideLeftFrontLayer;
+
+    [LabelText("상태별 방향 그림")]
+    [PropertyTooltip("상태에 따라 그림이 바뀌는 가구만 쓴다. 목록에 없거나 비어 있는 방향은 위의 기본 방향별 그림을 쓴다.")]
+    [SerializeField] private List<StateDirectionSprites> mStateDirections = new List<StateDirectionSprites>();
+
+    [Title("그림자")]
+    [LabelText("그림자 (정면)")]
+    [PropertyTooltip("가구 밑 바닥에 깔리는 그림자(FurnitureArt/Shadow, 아틀라스 FurnitureShadowAtlas). 비어 있으면 그림자가 없다.\n피벗은 가구 그림의 바닥 가운데와 같은 자리다.")]
+    [SerializeField] private Sprite mShadowFront;
+    [LabelText("그림자 (뒷면)")]
+    [SerializeField] private Sprite mShadowBack;
+    [LabelText("그림자 (오른쪽)")]
+    [SerializeField] private Sprite mShadowSide;
+    [LabelText("그림자 (왼쪽)")]
+    [PropertyTooltip("빛 방향이 바뀌면 안 되므로 오른쪽 그림자를 뒤집어 쓰지 않는다. 비어 있으면 정면 그림자를 쓴다(다른 방향도 같다).")]
+    [SerializeField] private Sprite mShadowSideLeft;
 
     [Title("바닥타일")]
     [LabelText("칠할 타일")]
@@ -74,6 +116,7 @@ public class FurnitureVisualData : ScriptableObject
     public Sprite Front => mFront;
     public Sprite Back => mBack;
     public Sprite Side => mSide;
+    public Sprite SideLeft => mSideLeft;
     public TileBase FloorTile => mFloorTile;
 
     public bool HasColorVariants => mColorVariants != null && mColorVariants.Count > 0;
@@ -96,6 +139,69 @@ public class FurnitureVisualData : ScriptableObject
     public Sprite GetFront(int colorIndex) => Pick(GetVariant(colorIndex)?.Front, mFront);
     public Sprite GetBack(int colorIndex) => Pick(GetVariant(colorIndex)?.Back, mBack);
     public Sprite GetSide(int colorIndex) => Pick(GetVariant(colorIndex)?.Side, mSide);
+
+    // 정면이 아닌 방향의 그림. state = 지금 보여 줄 상태 그림(없으면 null). 그 방향의 그림이 없으면 null.
+    // flipX: 왼쪽 옆면 그림이 따로 없어 오른쪽 옆면을 뒤집어 써야 하는지.
+    public Sprite GetDirectional(CTable.eFurnitureDirection direction, int colorIndex, Sprite state, out bool flipX)
+    {
+        flipX = false;
+        var set = FindStateDirection(state);
+        switch (direction)
+        {
+            case CTable.eFurnitureDirection.Up:
+                return Pick(set?.Back, GetBack(colorIndex));
+            case CTable.eFurnitureDirection.Right:
+                return Pick(set?.Side, GetSide(colorIndex));
+            case CTable.eFurnitureDirection.Left:
+                if (set != null && set.SideLeft != null)
+                    return set.SideLeft;
+                // 색별 옆면이 있으면 기본 색의 왼쪽 그림 대신 그 색을 뒤집어 쓴다.
+                bool hasOwnSide = (set != null && set.Side != null) || GetSide(colorIndex) != mSide;
+                if (!hasOwnSide && mSideLeft != null)
+                    return mSideLeft;
+                flipX = true;
+                return Pick(set?.Side, GetSide(colorIndex));
+            default:
+                return null;
+        }
+    }
+
+    // 안에 선 사람보다 앞에 겹쳐 그릴 부분. 정면은 사람이 가구 뒤에 서므로 없다.
+    public Sprite GetFrontLayer(CTable.eFurnitureDirection direction)
+    {
+        switch (direction)
+        {
+            case CTable.eFurnitureDirection.Up: return mBackFrontLayer;
+            case CTable.eFurnitureDirection.Right: return mSideFrontLayer;
+            case CTable.eFurnitureDirection.Left: return mSideLeftFrontLayer;
+            default: return null;
+        }
+    }
+
+    // 가구 밑에 깔 그림자. 그 방향의 그림자가 없으면 정면 그림자, 그것도 없으면 null(그림자 없음).
+    public Sprite GetShadow(CTable.eFurnitureDirection direction)
+    {
+        switch (direction)
+        {
+            case CTable.eFurnitureDirection.Up: return Pick(mShadowBack, mShadowFront);
+            case CTable.eFurnitureDirection.Right: return Pick(mShadowSide, mShadowFront);
+            case CTable.eFurnitureDirection.Left: return Pick(mShadowSideLeft, mShadowFront);
+            default: return mShadowFront;
+        }
+    }
+
+    private StateDirectionSprites FindStateDirection(Sprite state)
+    {
+        if (state == null || mStateDirections == null)
+            return null;
+
+        foreach (var set in mStateDirections)
+        {
+            if (set.State == state)
+                return set;
+        }
+        return null;
+    }
 
     private static Sprite Pick(Sprite colorSprite, Sprite baseSprite) => colorSprite != null ? colorSprite : baseSprite;
 

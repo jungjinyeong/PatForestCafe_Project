@@ -46,6 +46,7 @@ public enum eUIType
     PopupBook,
     PopupBreadSelect,
     PopupCoffeeMachine,
+    PopupDrinkExtra,
 
     HudController = eUILayerType.AlwaysOnTop << 16,
     Loading,

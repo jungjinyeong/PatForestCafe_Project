@@ -54,6 +54,12 @@ public class WorldGaugeBar
             mFillRenderer.color = color;
     }
 
+    public void SetPosition(Vector3 localPosition)
+    {
+        if (mRoot != null)
+            mRoot.transform.localPosition = localPosition;
+    }
+
     public void SetVisible(bool isVisible)
     {
         if (mRoot != null && mRoot.activeSelf != isVisible)

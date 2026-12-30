@@ -48,12 +48,13 @@ public class WorldBadge : MonoBehaviour
         return badge;
     }
 
-    private void Update() => transform.localPosition = mPosition + new Vector3(0f, WorldMotion.Float(), 0f);
+    // 대상이 Update에서 움직인 뒤에 자리를 맞춘다.
+    private void LateUpdate() => ApplyPosition();
 
     public void SetPosition(Vector3 localPosition)
     {
         mPosition = localPosition;
-        Update();
+        ApplyPosition();
     }
 
     // isYellow = 할 일이 있을 때의 노란 말풍선. text = 아이콘 옆 짧은 글자("+2").
@@ -83,15 +84,19 @@ public class WorldBadge : MonoBehaviour
 
         var size = new Vector2(Snap(width + PADDING * 2f), Snap(height + PADDING * 2f));
         mBubble.size = size;
-        mBubble.transform.localPosition = new Vector3(0f, TAIL + size.y * 0.5f, 0f);
+        // 폭이 홀수 칸이면 중심이 아니라 왼쪽 끝을 도트에 맞춰야 테두리가 깨지지 않는다.
+        float bubbleLeft = SnapDown(-size.x * 0.5f);
+        mBubble.transform.localPosition = new Vector3(bubbleLeft + size.x * 0.5f, TAIL + size.y * 0.5f, 0f);
+        float tailWidth = mTail.sprite.bounds.size.x;
+        mTail.transform.localPosition = new Vector3(SnapDown(-tailWidth * 0.5f) + tailWidth * 0.5f, mTail.transform.localPosition.y, 0f);
         mHitArea.size = new Vector2(size.x, size.y + TAIL);
-        mHitArea.offset = new Vector2(0f, mHitArea.size.y * 0.5f);
+        mHitArea.offset = new Vector2(bubbleLeft + size.x * 0.5f, mHitArea.size.y * 0.5f);
 
-        float left = -width * 0.5f;
+        float left = bubbleLeft + PADDING;
         float centerY = TAIL + PADDING + height * 0.5f;
-        mIcon.transform.localPosition = new Vector3(Snap(left + iconWidth * 0.5f), Snap(centerY), 0f);
-        mMark.transform.localPosition = new Vector3(Snap(left + iconWidth + GAP + (markWidth - GAP) * 0.5f), Snap(centerY), 0f);
-        mText.transform.localPosition = new Vector3(Snap(left + iconWidth + markWidth + GAP + (textWidth - GAP) * 0.5f), Snap(centerY), 0f);
+        PlaceSprite(mIcon, left, centerY);
+        PlaceSprite(mMark, left + iconWidth + GAP, centerY);
+        mText.transform.localPosition = new Vector3(SnapDown(left + iconWidth + markWidth + GAP) + (textWidth - GAP) * 0.5f, Snap(centerY), 0f);
     }
 
     public void Hide()
@@ -100,5 +105,23 @@ public class WorldBadge : MonoBehaviour
             gameObject.SetActive(false);
     }
 
+    // 프리팹마다 띄우는 높이가 다르고 캐릭터는 도트 사이로도 움직이므로, 월드 자리를 도트 격자에 맞춘다.
+    private void ApplyPosition()
+    {
+        var parent = transform.parent;
+        var position = parent != null ? parent.TransformPoint(mPosition) : mPosition;
+        transform.position = new Vector3(Snap(position.x), Snap(position.y) + WorldMotion.Float(), position.z);
+    }
+
+    // 그림의 왼쪽 아래 모서리를 도트 격자에 맞춰 놓는다.
+    private static void PlaceSprite(SpriteRenderer renderer, float left, float centerY)
+    {
+        if (renderer.sprite == null)
+            return;
+        var bounds = renderer.sprite.bounds;
+        renderer.transform.localPosition = new Vector3(SnapDown(left) - bounds.min.x, SnapDown(centerY - bounds.size.y * 0.5f) - bounds.min.y, 0f);
+    }
+
+    private static float SnapDown(float value) => Mathf.Floor(value / PIXEL + 0.001f) * PIXEL;
     private static float Snap(float value) => Mathf.Round(value / PIXEL) * PIXEL;
 }

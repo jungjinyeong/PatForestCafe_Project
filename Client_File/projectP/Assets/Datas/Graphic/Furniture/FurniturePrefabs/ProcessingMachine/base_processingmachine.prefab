@@ -234,6 +234,10 @@ MonoBehaviour:
   mSpriteRenderer: {fileID: 453939025725499600}
   mValidColor: {r: 1, g: 1, b: 1, a: 1}
   mInvalidColor: {r: 1, g: 0.4, b: 0.4, a: 0.6}
+  mRotatingParts: []
+  mFrontLayer: {fileID: 0}
+  mOverlayAnchors: []
+  mShadowMaterial: {fileID: 2100000, guid: 8e16b0b0e5ea7164cb3f67dff18234de, type: 2}
   mClearanceOffsets: []
 --- !u!114 &1044648174578965131
 MonoBehaviour:
@@ -248,6 +252,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Intaraction_ProcessingMachine
   mStaffSpot: {fileID: 7777274857891758586}
+  mWorkVisual: {fileID: 0}
   mGaugeOffset: {x: 0, y: -0.68, z: 0}
   mGaugeSize: {x: 1.5, y: 0.1875}
   mBadgeOffset: {x: 0, y: 2.1, z: 0}

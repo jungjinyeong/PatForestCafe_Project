@@ -145,6 +145,7 @@ RectTransform:
   - {fileID: 8385456853130215597}
   - {fileID: 5137282454767808423}
   - {fileID: 1219811535727476101}
+  - {fileID: 2711685993458992037}
   m_Father: {fileID: 609429094548125970}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -564,7 +565,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UIManager
   mCachedUIDic:
-    m_keys: 0100010012000200140002001700020018000200190002001a0002001b0002001c0002001d0002000400010000000100
+    m_keys: 0100010012000200140002001700020018000200190002001a0002001b0002001c0002001d00020004000100000001001e000200
     m_values:
     - {fileID: 8889270178869720429}
     - {fileID: 1951196854690189723}
@@ -578,6 +579,7 @@ MonoBehaviour:
     - {fileID: 8985761495304818339}
     - {fileID: 4848813570784291452}
     - {fileID: 6364670777028331278}
+    - {fileID: 8312458525800252089}
   mTargetCanvasDic:
     m_keys: 010000000200000003000000
     m_values:
@@ -825,6 +827,119 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: eaad8d5b859fd5243b5b000e4ccbe1ee, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UIHudController
+--- !u!1001 &1278106810356705639
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 4192493852982783016}
+    m_Modifications:
+    - target: {fileID: 3755271276631370434, guid: db350b920120c54428821afa01032312, type: 3}
+      propertyPath: m_Pivot.x
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 3755271276631370434, guid: db350b920120c54428821afa01032312, type: 3}
+      propertyPath: m_Pivot.y
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 3755271276631370434, guid: db350b920120c54428821afa01032312, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3755271276631370434, guid: db350b920120c54428821afa01032312, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3755271276631370434, guid: db350b920120c54428821afa01032312, type: 3}
+      propertyPath: m_AnchorMin.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3755271276631370434, guid: db350b920120c54428821afa01032312, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3755271276631370434, guid: db350b920120c54428821afa01032312, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3755271276631370434, guid: db350b920120c54428821afa01032312, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3755271276631370434, guid: db350b920120c54428821afa01032312, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3755271276631370434, guid: db350b920120c54428821afa01032312, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3755271276631370434, guid: db350b920120c54428821afa01032312, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3755271276631370434, guid: db350b920120c54428821afa01032312, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3755271276631370434, guid: db350b920120c54428821afa01032312, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3755271276631370434, guid: db350b920120c54428821afa01032312, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3755271276631370434, guid: db350b920120c54428821afa01032312, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3755271276631370434, guid: db350b920120c54428821afa01032312, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3755271276631370434, guid: db350b920120c54428821afa01032312, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3755271276631370434, guid: db350b920120c54428821afa01032312, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3755271276631370434, guid: db350b920120c54428821afa01032312, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3755271276631370434, guid: db350b920120c54428821afa01032312, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9087793833841529264, guid: db350b920120c54428821afa01032312, type: 3}
+      propertyPath: m_Name
+      value: UI_Popup_DrinkExtra
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: db350b920120c54428821afa01032312, type: 3}
+--- !u!224 &2711685993458992037 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 3755271276631370434, guid: db350b920120c54428821afa01032312, type: 3}
+  m_PrefabInstance: {fileID: 1278106810356705639}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &8312458525800252089 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 7126796480390392798, guid: db350b920120c54428821afa01032312, type: 3}
+  m_PrefabInstance: {fileID: 1278106810356705639}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f0f8ea183c6ee254b8db6f91c0697e7e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UIPopupDrinkExtra
 --- !u!1001 &1404665865356550474
 PrefabInstance:
   m_ObjectHideFlags: 0

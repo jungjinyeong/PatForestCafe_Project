@@ -480,7 +480,6 @@ Common_Farm,밭,장소
 Common_Ranch,목장,장소
 Common_Kitchen,조리실,장소
 Farm_SlotName,{0} {1}번,밭·목장 칸 이름 {0}=장소 {1}=번호
-Farm_EmptyName,빈 {0},심지 않은 칸의 이름표 {0}=장소
 Drink_PrefixIce,아이스,차가운 음료 이름 앞말(배달에서 뗀다)
 Drink_PrefixHot,핫,따뜻한 음료 이름 앞말(배달에서 뗀다)
 @--- v5 상단 바 ---,,
@@ -699,6 +698,7 @@ Facility_Stool,의자,시설
 Storage_TabRaw,원재료,탭
 Storage_TabProcessed,가공품,탭
 Storage_TabBread,빵,탭
+Storage_Empty,가지고 있는 것이 없어요,빈 목록
 Storage_Max,한 칸에 최대 {0}개,안내 {0}=최대
 Storage_CountFull,{0} / {1} 가득 참,수량 {0}=지금 {1}=최대
 Storage_Source,들어오는 곳,항목
@@ -953,6 +953,7 @@ Skin_Owned,가짐,상태
 Skin_OwnedInfo,가지고 있어요,안내
 Skin_BtnApply,바꾸기,버튼
 Skin_BtnBuy,구입하기,버튼
+Skin_NoRoom,자리가 좁아서 바꿀 수 없어요,알림
 @--- v5 책장 ---,,
 Book_TitleIngredient,재료,책 제목
 Book_TitleDessert,디저트,책 제목
@@ -992,17 +993,12 @@ Delivery_TabBase,기본,탭
 Delivery_TabExtra,추가,탭
 Delivery_Small,조금,추가 재료 양
 Delivery_Large,많이,추가 재료 양
-Delivery_Blend,블렌더,세기 항목
-Delivery_Tamp,탬핑,세기 항목
-Delivery_Low,약,세기
-Delivery_Mid,중,세기
-Delivery_High,강,세기
-Delivery_HintBlend1,가볍고,주문 힌트(블렌더 약)
-Delivery_HintBlend2,부드럽고,주문 힌트(블렌더 중)
-Delivery_HintBlend3,풍성하고,주문 힌트(블렌더 강)
-Delivery_HintTamp1,연하게,주문 힌트(탬핑 약)
-Delivery_HintTamp2,고소하게,주문 힌트(탬핑 중)
-Delivery_HintTamp3,진하게,주문 힌트(탬핑 강)
+Delivery_PickExtraTitle,추가 재료 고르기,창 제목
+Delivery_PickExtra,넣을 재료를 하나 골라 주세요,안내
+Delivery_ExtraNeed,{0} {1}개,고른 추가 재료 {0}=재료 {1}=드는 수
+Delivery_BtnAddExtra,넣기,버튼
+Delivery_BtnRemoveExtra,빼기,버튼
+Delivery_PickStrength,음료를 고르면 재료에 맞는 세기가 나와요,안내
 Delivery_EmptyOrder,진행 중인 배달이 없어요,빈 목록
 Delivery_SendHere,여기로 보내기,주문서
 Delivery_PickDrinkInfo,음료를 고르면 재료가 채워져요,알림
@@ -1024,8 +1020,8 @@ Delivery_ReviewHead,리뷰가 도착했어요!,리뷰 제목
 Delivery_ReviewPerfect,딱 원하던 맛이에요!,리뷰 3점
 Delivery_ReviewTemp,온도가 조금 달라요.,리뷰 2점
 Delivery_ReviewExtra,추가 재료가 달라요.,리뷰 2점
-Delivery_ReviewBlend,부드러운 정도가 달라요.,리뷰 1점
-Delivery_ReviewTamp,진한 정도가 달라요.,리뷰 1점
+Delivery_ReviewBlend,부드러운 정도가 달라요.,리뷰 1점(옛 세이브의 리뷰)
+Delivery_ReviewTamp,진한 정도가 달라요.,리뷰 1점(옛 세이브의 리뷰)
 Delivery_ReviewBoth,맛이 조금 달라요.,리뷰 1점
 Delivery_ReviewWrongDrink,주문한 음료가 아니에요…,리뷰 1점
 @--- v5 레시피 연구 ---,,

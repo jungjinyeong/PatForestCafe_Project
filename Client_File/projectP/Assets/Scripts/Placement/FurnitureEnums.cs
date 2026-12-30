@@ -21,7 +21,7 @@ namespace CTable
         [LabelText("회전 없음")]
         None,
         [LabelText("일반 가구 (방향별 그림)")]
-        DirectionalSprite,  // 일반 가구 — 방향별 스프라이트(앞/뒤/옆) + 한쪽 옆면은 FlipX, footprint도 같이 돈다
+        DirectionalSprite,  // 일반 가구 — 방향별 스프라이트(앞/뒤/오른쪽/왼쪽, 왼쪽이 없으면 오른쪽을 FlipX), footprint도 같이 돈다
         [LabelText("벽가구 (좌우반전)")]
         FlipXOnly,          // 벽가구 — 좌우반전만
         // 바닥타일은 회전하지 않는다(None). 예전 바닥타일 그림 회전(3)은 없앴다 — 새 값을 추가할 때 3을 재사용하지 말 것.

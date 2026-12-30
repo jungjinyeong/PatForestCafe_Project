@@ -2,7 +2,7 @@ using CTable;
 using TMPro;
 using UnityEngine;
 
-// 밭·목장의 칸 하나. 심은 것을 그리고, 할 일이 있을 때만 말풍선(더하기·수확할 재료·상자·직원·돌보기)을 띄운다.
+// 밭·목장의 칸 하나. 심은 것을 그리고, 할 일이 있을 때만 말풍선(더하기·수확할 재료·상자·직원·돌보기)을 띄운다. 열린 칸의 이름표("1번 젖소")는 그림 아래에 늘 보인다.
 // 칸 테두리와 진행 막대는 없다. 진행은 카드에서 본다. 동물은 칸 둘레를 돌아다니고, 콜라이더·말풍선·카드가 함께 따라간다.
 public class FarmSlotView : MonoBehaviour, IWorldTarget
 {
@@ -23,6 +23,10 @@ public class FarmSlotView : MonoBehaviour, IWorldTarget
     private AnimalWander mWander;
     private BoxCollider2D mCollider;
     private WorldBadge mBadge;
+    private WorldNameTag mNameTag;
+    // 이름표에 지금 적혀 있는 것(-1 = 아직 안 적음).
+    private int mNamedTid = -1;
+    private eLanguage mNamedLanguage;
     private Vector3 mBodyPosition;
     private bool mIsPressed;
 
@@ -39,16 +43,8 @@ public class FarmSlotView : MonoBehaviour, IWorldTarget
         }
     }
 
-    public string TargetName
-    {
-        get
-        {
-            if (!Slot.IsUnlocked.Value)
-                return FarmModel.GetSlotName(Slot);
-            var crop = GameInstance.Table.Get<IngredientRow>(Slot.ItemTid.Value);
-            return crop != null ? crop.GrowerName : Localize.Format("Farm_EmptyName", FarmModel.GetPlaceName(Slot.Place));
-        }
-    }
+    // 열린 칸은 이름표가 늘 붙어 있으므로 커서를 올렸을 때의 이름표는 띄우지 않는다.
+    public string TargetName => Slot.IsUnlocked.Value ? null : FarmModel.GetSlotName(Slot);
 
     public SpriteRenderer TargetRenderer => mBody;
     public bool HasClaim => Slot != null && Slot.State.Value == eFarmSlotState.Ready;
@@ -103,6 +99,7 @@ public class FarmSlotView : MonoBehaviour, IWorldTarget
         mCostText.gameObject.SetActive(isNextLocked);
 
         RefreshBadge(isUnlocked, state);
+        RefreshNameTag(isUnlocked);
     }
 
     public void SetPressed(bool isPressed) => mIsPressed = isPressed;
@@ -287,6 +284,30 @@ public class FarmSlotView : MonoBehaviour, IWorldTarget
                     mBadge?.Hide();
                 break;
         }
+    }
+
+    // 열린 칸에만 붙인다. 매 프레임 불리므로 글자는 심은 것이나 언어가 바뀔 때만 다시 쓴다.
+    private void RefreshNameTag(bool isUnlocked)
+    {
+        if (!isUnlocked)
+            return;
+
+        if (mNameTag == null)
+        {
+            mNameTag = WorldNameTag.Create(transform);
+            if (mNameTag == null)
+                return;
+        }
+
+        mNameTag.SetPosition(mBodyPosition + new Vector3(0f, mBody.sprite != null ? mBody.sprite.bounds.min.y : 0f, 0f));
+
+        int itemTid = Slot.ItemTid.Value;
+        var language = Localize.Language.Value;
+        if (mNamedTid == itemTid && mNamedLanguage == language)
+            return;
+        mNamedTid = itemTid;
+        mNamedLanguage = language;
+        mNameTag.SetText(FarmModel.GetGrowerName(Slot));
     }
 
     // 말풍선은 지금 그림의 위 끝에 붙는다(작물마다 키가 다르다).

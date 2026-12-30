@@ -189,6 +189,10 @@ MonoBehaviour:
   mSpriteRenderer: {fileID: 1517575795497368674}
   mValidColor: {r: 1, g: 1, b: 1, a: 1}
   mInvalidColor: {r: 1, g: 0.4, b: 0.4, a: 0.6}
+  mRotatingParts: []
+  mFrontLayer: {fileID: 0}
+  mOverlayAnchors: []
+  mShadowMaterial: {fileID: 2100000, guid: 8e16b0b0e5ea7164cb3f67dff18234de, type: 2}
   mClearanceOffsets: []
 --- !u!114 &4759779817523599971
 MonoBehaviour:
@@ -205,3 +209,5 @@ MonoBehaviour:
   mEmptySprite: {fileID: 0}
   mOrderSprite: {fileID: 0}
   mBadgeOffset: {x: 0, y: 1.55, z: 0}
+  mDoveOffset: {x: -0.3125, y: 1.1875, z: 0}
+  mLetterOffset: {x: 0, y: 0.875, z: 0}

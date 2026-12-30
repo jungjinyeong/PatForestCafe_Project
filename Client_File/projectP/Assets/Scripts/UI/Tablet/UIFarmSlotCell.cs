@@ -27,7 +27,7 @@ public class UIFarmSlotCell : MonoBehaviour
 
         var row = slot.Row;
         mIcon.Set(row != null ? GameInstance.Model.Storage.GetIcon(row.Tid) : mEmptySprite);
-        mTextName.SetTextEx(Localize.Format("Chat_SlotName", slot.Index, row != null ? row.GrowerName : Localize.Get("Chat_SlotNone")));
+        mTextName.SetTextEx(FarmModel.GetGrowerName(slot));
 
         var state = slot.State.Value;
         bool isGrowing = state == eFarmSlotState.Growing;
